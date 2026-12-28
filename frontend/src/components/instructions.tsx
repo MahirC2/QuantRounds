@@ -1,0 +1,45 @@
+import { useState } from 'react'
+import { BookOpen, CheckCircle2, ChevronDown, FileText, Lightbulb } from 'lucide-react'
+import type { Problem } from '@/lib/problems'
+import { useProblemFlags } from '@/lib/storage'
+import { Difficulty, SaveButton } from './problem-meta'
+import { Button } from './ui/button'
+
+type Props = { problem: Problem; onLoad: () => void; busy: boolean }
+
+export function Instructions({ problem, onLoad, busy }: Props) {
+  const [solution, setSolution] = useState(false)
+  const flags = useProblemFlags(problem.slug)
+  return <section className="panel instructions" aria-label="Problem">
+    <div className="panel-bar">
+      <button aria-pressed={!solution} onClick={() => setSolution(false)}><FileText size={16} /> Description</button>
+      <button aria-pressed={solution} onClick={() => setSolution(true)}><BookOpen size={16}/> Solution</button>
+      <div className="ml-auto"><SaveButton title={problem.title} {...flags}/></div>
+    </div>
+    <div className="reading" key={String(solution)}>
+      <h1>{problem.title}</h1>
+      <div className="my-4 flex flex-wrap items-center gap-4 text-[13px] text-muted-foreground">
+        <Difficulty level={problem.difficulty} />
+        <span>{problem.topic}</span>
+        {flags.solved && <span className="flex items-center gap-1.5 text-primary"><CheckCircle2 size={14} /> Solved</span>}
+      </div>
+      {solution ? <>
+        <h2>Approach</h2>
+        <p>{problem.explanation}</p>
+        <h2>Reference solution</h2>
+        <pre><code>{problem.reference}</code></pre>
+        <Button variant="outline" disabled={busy} onClick={onLoad}>Load solution in editor</Button>
+      </> : <>
+        {problem.description.map(text => <p key={text}>{text}</p>)}
+        <h2>Example</h2>
+        <pre><span>Input    </span>{problem.cases[0].input}{'\n'}<span>Output   </span>{problem.cases[0].expected}</pre>
+        <h2>Constraints</h2>
+        <ul>{problem.constraints.map(text => <li key={text}>{text}</li>)}</ul>
+        <details>
+          <summary><Lightbulb size={16}/> Hint <ChevronDown size={16} className="ml-auto"/></summary>
+          <p>{problem.hint}</p>
+        </details>
+      </>}
+    </div>
+  </section>
+}

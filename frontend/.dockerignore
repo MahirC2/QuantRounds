@@ -1,0 +1,7 @@
+node_modules
+.next
+*.tsbuildinfo
+public/clang
+public/monaco
+.env*
+*.log

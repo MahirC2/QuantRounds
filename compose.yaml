@@ -1,0 +1,15 @@
+name: quantrounds
+services:
+  api:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  web:
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://api:8080
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
