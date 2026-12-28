@@ -2,11 +2,13 @@
 
 A C++ practice site for quant developer and high-frequency trading interviews.
 
-The first release is a guest workspace. Start with **Market Data Gap**, where receiving messages 101, 102, and 104 should flag 103. Run the starter code to see the failing cases, implement the function, then compare your approach with the reference solution.
+Start with **Market Data Gap**, where receiving messages 101, 102, and 104 should flag 103. Run the starter code to see the failing cases, implement the function, then compare your approach with the reference solution. All challenges work as a guest. Accounts support optional GitHub and Google sign-in.
 
 ## Run locally
 
-With Docker Compose, run `docker compose up --build` from the repository root. Open [QuantRounds](http://127.0.0.1:3000) or the [first exercise](http://127.0.0.1:3000/problems/market-data-gap). Stop the stack with `docker compose down`.
+For the complete stack, copy [.env.example](.env.example) to `.env` at the repository root and set `POSTGRES_PASSWORD` to a private random value. Leave both provider pairs empty for guest mode, or follow the [sign-in setup](docs/accounts.md). Run `docker compose up --build`. Compose starts PostgreSQL 17, Spring Boot and Next.js. Stop the stack with `docker compose down`. The named volume retains the database.
+
+Open [QuantRounds](http://127.0.0.1:3000) or the [first exercise](http://127.0.0.1:3000/problems/market-data-gap). Use the same hostname as `APP_PUBLIC_URL` for the whole sign-in flow.
 
 For development, run the two services independently. Guest practice works with just the frontend.
 
@@ -24,7 +26,7 @@ The Next.js App Router serves the practice pages, fonts, Monaco editor and Clang
 
 ### API
 
-Use a JDK 25 installation and point `JAVA_HOME` to it. The Maven wrapper downloads Maven on first use.
+Use a JDK 25 installation and point `JAVA_HOME` to it. The Maven wrapper downloads Maven on first use. Provide an empty PostgreSQL 17 database named `quantrounds` owned by the `quantrounds` role. Export its password as `SPRING_DATASOURCE_PASSWORD` in the API process. Flyway applies the versioned schema on startup.
 
 ```powershell
 Set-Location backend
@@ -38,6 +40,10 @@ Open [the frontend health endpoint](http://127.0.0.1:3000/api/health) to verify 
 | Variable | Read by | Default |
 | --- | --- | --- |
 | `BACKEND_URL` | Next.js server | `http://127.0.0.1:8080` |
+| `SPRING_DATASOURCE_URL` | Spring Boot | `jdbc:postgresql://127.0.0.1:5432/quantrounds` |
+| `SPRING_DATASOURCE_USERNAME` | Spring Boot | `quantrounds` |
+| `SPRING_DATASOURCE_PASSWORD` | Spring Boot | Required for the local database |
+| `APP_PUBLIC_URL` | Spring Boot | `http://127.0.0.1:3000` |
 | `PORT` | Spring Boot | `8080` |
 | `PORT` | Next.js | `3000` |
 
@@ -71,9 +77,9 @@ npm run build
 npm start
 ```
 
-The tests load the same worker script and WASM compiler used in the browser. They check all 35 expected values, compiler diagnostics, output limits, cancellation and the health proxy. The production start script prepares the static assets for Next.js standalone mode.
+The tests load the same worker script and WASM compiler used in the browser. They check all 35 expected values, compiler diagnostics, output limits, cancellation, the health probe and the account proxy. The production start script prepares the static assets for Next.js standalone mode.
 
-In `backend/`, run `.\mvnw.cmd verify` on Windows or `sh ./mvnw verify` on Linux and macOS. The integration test starts the server on a random port and verifies the HTTP response.
+For the backend, create a separate database named `quantrounds_test` with the same owner and credentials. In your test shell, set `SPRING_DATASOURCE_URL` to `jdbc:postgresql://127.0.0.1:5432/quantrounds_test`. Run `.\mvnw.cmd verify` on Windows or `sh ./mvnw verify` on Linux and macOS from `backend/`. Tests exercise migrations, concurrent account creation, HTTP sessions and logout without using live provider credentials.
 
 ## Where to work
 
@@ -81,4 +87,5 @@ In `backend/`, run `.\mvnw.cmd verify` on Windows or `sh ./mvnw verify` on Linux
 - [Workspace](frontend/src/components/workspace.tsx) and [editor](frontend/src/components/code-editor.tsx)
 - [Runner and harness](frontend/src/lib/runner.ts) and [compiler worker](frontend/public/runner.js)
 - [Spring Boot application](backend/src/main/java/com/quantrounds)
+- [Sign-in and session setup](docs/accounts.md) and [database migrations](backend/src/main/resources/db/migration)
 - [Build plan](docs/roadmap.md) and [artwork source notes](docs/artwork.md)

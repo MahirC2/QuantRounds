@@ -8,6 +8,7 @@ import { useLocalValue, useProblemFlags } from '@/lib/storage'
 import { Difficulty, SaveButton } from './problem-meta'
 import { Button } from './ui/button'
 import { Brand } from './brand'
+import { AccountMenu } from './account-menu'
 
 const illustrations = {
   'market-data-gap': [Radio, 'mint'],
@@ -82,9 +83,12 @@ export function Header() {
         <a href="#how-it-works" onClick={() => setExpanded(false)}>How it works</a>
         <a href="#faq" onClick={() => setExpanded(false)}>FAQ</a>
       </nav>
-      <Button asChild variant="outline" className="editor-link"><Link href={'/problems/' + selected.slug}>
-        <CodeXml size={17} /> Open editor
-      </Link></Button>
+      <div className="header-actions">
+        <AccountMenu />
+        <Button asChild variant="outline" className="editor-link"><Link href={'/problems/' + selected.slug}>
+          <CodeXml size={17} /> Open editor
+        </Link></Button>
+      </div>
       <button className="menu-toggle" aria-expanded={expanded} aria-controls="site-nav" aria-label={expanded ? 'Close menu' : 'Open menu'} onClick={() => setExpanded(!expanded)}>
         {expanded ? <X size={23} /> : <svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" strokeWidth="1.7"><path d="M2 7h18M2 15h18"/></svg>}
       </button>

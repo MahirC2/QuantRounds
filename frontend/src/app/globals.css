@@ -26,6 +26,8 @@
 .site-header nav { display: flex; gap: 36px; color: #b5bdc6; font-size: 14px; font-weight: 500; }
 .site-header nav a { transition: color .2s; }
 .site-header nav a:hover { color: var(--color-primary); }
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.account-button { color: #c7cfd7; padding-inline: 10px; }
 .menu-toggle { display: none; }
 
 .hero { overflow: hidden; border-bottom: 1px solid #1b2126; }
@@ -98,6 +100,9 @@
   .hero p { width: 44vw; }
 }
 @media (max-width: 890px) {
+  .header-actions { gap: 6px; }
+  .account-button > span:nth-child(2) { display: none; }
+  .account-button { width: 34px; padding-inline: 0; }
   .site-header nav { gap: 22px; }
   .catalog-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .hero-actions a { padding-inline: 15px; font-size: 14px; }
@@ -112,7 +117,8 @@
     box-shadow: 0 30px 35px #0006; border-block: 1px solid #22282e; gap: 0;
   }
   .site-header nav a { padding-block: 13px; }
-  .editor-link { margin-left: auto; height: 35px; font-size: 13px; padding-inline: 12px; }
+  .header-actions { margin-left: auto; }
+  .editor-link { height: 35px; font-size: 13px; padding-inline: 12px; }
   .menu-toggle { display: grid; place-items: center; width: 32px; height: 40px; margin-left: 12px; }
   .wrap { width: 89%; }
   .hero .wrap { display: flex; flex-direction: column; padding-block: 50px 0; align-items: center; }
@@ -133,14 +139,19 @@
 }
 @media (max-width: 580px) {
   .catalog-grid { grid-template-columns: minmax(0,1fr); gap: 15px; }
-  .site-header a:first-child { font-size: 18px; gap: 6px; }
+  .site-header .wrap > a { font-size: 18px; gap: 6px; }
   .site-header img { width: 28px; }
 }
 @media (max-width: 405px) {
+  .header-actions { gap: 2px; }
+  .editor-link { padding-inline: 8px; font-size: 12px; }
   .editor-link svg, .hero-actions a:nth-child(2) svg { display: none; }
   .hero-actions a { font-size: 13px; padding-inline: 12px; gap: 6px; }
   .filters button { padding-inline: 5px; font-size: 12px; }
   .menu-toggle { margin-left: 6px; }
+}
+@media (max-width: 355px) {
+  .header-actions .editor-link { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

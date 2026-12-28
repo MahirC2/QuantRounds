@@ -8,6 +8,7 @@ import { problems } from '@/lib/problems'
 import { createRunner } from '@/lib/runner'
 import { useLocalValue, useProblemFlags } from '@/lib/storage'
 import { Brand } from './brand'
+import { AccountMenu } from './account-menu'
 import { Instructions } from './instructions'
 import { TestCases } from './test-cases'
 import { Button } from './ui/button'
@@ -85,8 +86,11 @@ export function Workspace({ index }: { index: number }) {
     <header className="workspace-header">
       <Brand />
       <ProblemNav index={index} />
-      {busy ? <Button variant="outline" onClick={() => runner.dispose()}><Square size={14} /> Stop</Button>
-        : <Button onClick={run} disabled={!code.trim()}><Play fill="currentColor" size={14} /> Run tests</Button>}
+      <div className="workspace-actions">
+        <AccountMenu compact />
+        {busy ? <Button variant="outline" onClick={() => runner.dispose()}><Square size={14} /> Stop</Button>
+          : <Button onClick={run} disabled={!code.trim()}><Play fill="currentColor" size={14} /> Run tests</Button>}
+      </div>
     </header>
     <main className="work-grid">
       <Instructions problem={problem} busy={busy} onLoad={() => replace(problem.reference)} />

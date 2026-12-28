@@ -4,7 +4,8 @@ WORKDIR /build
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
 COPY src src
-RUN --mount=type=cache,target=/root/.m2 sh ./mvnw --batch-mode --no-transfer-progress verify
+# The integration suite runs against PostgreSQL in CI, outside the image build.
+RUN --mount=type=cache,target=/root/.m2 sh ./mvnw --batch-mode --no-transfer-progress -DskipTests package
 
 FROM eclipse-temurin:25-jre-noble
 WORKDIR /app
