@@ -1,0 +1,55 @@
+{
+  "position": 12,
+  "slug": "peak-order-exposure",
+  "title": "Peak Order Exposure",
+  "summary": "Maintain the combined value of the largest live orders as a gateway processes replacements and cancellations.",
+  "topic": "Trading Systems",
+  "difficulty": "Hard",
+  "description": [
+    "An order gateway starts with no live orders. Each update [id, value] sets the current value of a single order in cents. A positive value creates the order or replaces its entire previous value. A zero cancels the order. Ignore cancellations for unknown IDs.",
+    "After each update, sum the k largest live order values. If fewer than k orders are live, sum them all. Equal values on different IDs count separately.",
+    "Return the largest such sum observed at any point, or 0 for an empty feed. An order can be replaced many times and its ID can be reused after cancellation."
+  ],
+  "constraints": [
+    "0 ≤ updates.size() ≤ 100,000",
+    "1 ≤ k ≤ 100,000",
+    "1 ≤ id ≤ 10⁹",
+    "0 ≤ value ≤ 10¹²",
+    "Aim for O(n log n) total time."
+  ],
+  "hint": "Split the live values into two ordered multisets and keep a running sum for the top group. When removing a value, erase only one copy.",
+  "starter": "#include <algorithm>\n#include <iterator>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long peakExposure(const std::vector<std::vector<long long>>& updates,\n                       std::size_t k) {\n    // TODO: Maintain the largest k live order values.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <iterator>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long peakExposure(const std::vector<std::vector<long long>>& updates,\n                       std::size_t k) {\n    std::map<long long, long long> live;\n    std::multiset<long long> top, rest;\n    long long sum = 0;\n    long long peak = 0;\n    for (const auto& update : updates) {\n        const long long id = update[0], value = update[1];\n        auto old = live.find(id);\n        if (old != live.end()) {\n            auto found = top.find(old->second);\n            if (found != top.end()) {\n                sum -= *found;\n                top.erase(found);\n                if (!rest.empty()) {\n                    auto largest = std::prev(rest.end());\n                    sum += *largest;\n                    top.insert(*largest);\n                    rest.erase(largest);\n                }\n            } else {\n                rest.erase(rest.find(old->second));\n            }\n            live.erase(old);\n        }\n        if (value > 0) {\n            live[id] = value;\n            top.insert(value);\n            sum += value;\n            if (top.size() > k) {\n                auto smallest = top.begin();\n                sum -= *smallest;\n                rest.insert(*smallest);\n                top.erase(smallest);\n            }\n        }\n        peak = std::max(peak, sum);\n    }\n    return peak;\n}",
+  "explanation": "Look up the old order value by ID. If it comes out of the top k, promote the largest remaining value before processing any replacement. Insert a new value into the top group, then move its minimum out if there are too many orders. Equal values are interchangeable, so removing one matching copy preserves the correct sum. Each update takes O(log n) time, for O(n log n) total time and O(n) space.",
+  "functionName": "peakExposure",
+  "cases": [
+    {
+      "input": "[[1, 8], [2, 6], [3, 5], [1, 2], [4, 10]], 2",
+      "expected": "16"
+    },
+    {
+      "input": "[[1, 9], [2, 9], [3, 9], [1, 0], [4, 12], [5, 13]], 3",
+      "expected": "34"
+    },
+    {
+      "input": "[[1, 30], [1, 7], [2, 24], [2, 0], [1, 0]], 2",
+      "expected": "31"
+    },
+    {
+      "input": "[[5, 0], [1, 12], [1, 0], [2, 8], [1, 15]], 5",
+      "expected": "23"
+    },
+    {
+      "input": "[[1, 8], [2, 3], [2, 2], [1, 0], [2, 4]], 1",
+      "expected": "8"
+    },
+    {
+      "input": "[[9, 1000000000000], [5, 300000000000], [4, 900000000000]], 2",
+      "expected": "1900000000000"
+    },
+    {
+      "input": "[], 2",
+      "expected": "0"
+    }
+  ]
+}

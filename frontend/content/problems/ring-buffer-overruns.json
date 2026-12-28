@@ -1,0 +1,53 @@
+{
+  "position": 4,
+  "slug": "ring-buffer-overruns",
+  "title": "Ring Buffer Overruns",
+  "summary": "Track unread messages as a fixed-size buffer fills up and overwrites older data.",
+  "topic": "Data Structures",
+  "difficulty": "Medium",
+  "description": [
+    "A feed handler writes message IDs to an initially empty ring buffer with the given capacity. Process events in order. A positive event writes that ID. If the buffer is full, the write overwrites the oldest unread ID.",
+    "A zero event reads and removes the oldest unread ID. Ignore reads from an empty buffer. Return the sum of all IDs successfully read, excluding any still buffered at the end."
+  ],
+  "constraints": [
+    "1 ≤ capacity ≤ 100,000",
+    "0 ≤ events.size() ≤ 200,000",
+    "0 ≤ events[i] ≤ 10¹⁰",
+    "Use O(capacity) storage and O(1) time per event."
+  ],
+  "hint": "Track the oldest unread slot and the number of occupied slots. A write to a full buffer also moves the oldest slot forward.",
+  "starter": "#include <vector>\n\nlong long readSum(int capacity, const std::vector<long long>& events) {\n    // TODO: Simulate reads and overwrites in a fixed-size buffer.\n    return 0;\n}",
+  "reference": "#include <vector>\n\nlong long readSum(int capacity, const std::vector<long long>& events) {\n    std::vector<long long> buffer(capacity);\n    int head = 0;\n    int size = 0;\n    long long sum = 0;\n    for (long long id : events) {\n        if (id == 0) {\n            if (size > 0) {\n                sum += buffer[head];\n                head = (head + 1) % capacity;\n                --size;\n            }\n        } else {\n            buffer[(head + size) % capacity] = id;\n            if (size == capacity) {\n                head = (head + 1) % capacity;\n            } else {\n                ++size;\n            }\n        }\n    }\n    return sum;\n}",
+  "explanation": "The head points to the next ID to read. The next write goes at (head + size) modulo capacity, which wraps back to the head when full. Advance the head on an overwrite or a successful read. Each event takes O(1) time and the buffer uses O(capacity) space.",
+  "functionName": "readSum",
+  "cases": [
+    {
+      "input": "2, [10, 20, 30, 0, 0]",
+      "expected": "50"
+    },
+    {
+      "input": "3, [0, 7, 8, 0, 9]",
+      "expected": "7"
+    },
+    {
+      "input": "1, [6, 9, 0, 0, 5, 0]",
+      "expected": "14"
+    },
+    {
+      "input": "3, [1, 2, 3, 0, 4, 5, 0, 6, 0]",
+      "expected": "8"
+    },
+    {
+      "input": "2, [1, 2, 3, 4]",
+      "expected": "0"
+    },
+    {
+      "input": "4, []",
+      "expected": "0"
+    },
+    {
+      "input": "2, [3000000000, 3000000000, 0, 0]",
+      "expected": "6000000000"
+    }
+  ]
+}

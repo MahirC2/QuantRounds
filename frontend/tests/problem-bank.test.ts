@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { getCatalog, getProblem, readBundledProblems } from '../src/lib/problem-source'
+import { toProblem, toSummary } from '../src/lib/problems'
+import { filterProblems, filterQuery, readFilters, topicsOf } from '../src/lib/problem-filter'
+
+test('the public bundle preserves original links and supplies a unique, runnable catalog', async () => {
+  const entries = await readBundledProblems()
+  const catalog = entries.map(toSummary)
+  assert.deepEqual(catalog.slice(0, 5).map(p => p.slug), [
+    'market-data-gap', 'tightest-spread', 'latency-percentile', 'ring-buffer-overruns', 'sweep-the-book',
+  ])
+  assert.ok(catalog.length >= 20)
+  assert.equal(new Set(entries.map(p => p.position)).size, entries.length)
+  assert.equal(new Set(entries.map(p => p.slug)).size, entries.length)
+  assert.ok(topicsOf(catalog).length >= 6)
+  for (const entry of entries) {
+    const problem = toProblem(entry)
+    assert.ok(problem.cases.length >= 7)
+    assert.ok(problem.starter.includes(entry.functionName + '('))
+    assert.ok(problem.reference.includes(entry.functionName + '('))
+    assert.ok(!('cases' in toSummary(entry)))
+    assert.ok(!('reference' in toSummary(entry)))
+    assert.ok(!('position' in problem))
+  }
+  assert.throws(() => toProblem({ ...entries[0], functionName: 'bad()' }))
+  assert.throws(() => toProblem({ ...entries[0], cases: [{ input: '1); bad()', expected: '0' }] }))
+})
+
+test('shareable queries combine keywords, topic, difficulty, status and local bookmarks', async () => {
+  const catalog = (await readBundledProblems()).map(toSummary)
+  const progress = { saved: new Set(['market-data-gap', 'tightest-spread']), solved: new Set(['tightest-spread']) }
+  const filters = readFilters(new URLSearchParams('q=GAP+exchange&difficulty=Easy&topic=Market+Data&saved=1&status=Unsolved&sort=Title'), topicsOf(catalog))
+  assert.deepEqual(readFilters(new URLSearchParams(filterQuery(filters)), topicsOf(catalog)), filters)
+  assert.deepEqual(filterProblems(catalog, filters, progress).map(item => item.slug), ['market-data-gap'])
+  assert.deepEqual(filterProblems(catalog, { ...filters, status: 'Solved' }, progress), [])
+  assert.deepEqual(filterProblems(catalog, { ...filters, topic: 'Order Books' }, progress), [])
+  const saved = { ...filters, q: '', topic: '', status: '' }
+  assert.deepEqual(filterProblems(catalog, saved, progress).map(item => item.slug), ['market-data-gap', 'tightest-spread'])
+  progress.saved.delete('market-data-gap')
+  assert.equal(filterProblems(catalog, saved, progress).length, 1)
+  assert.equal(filterProblems(catalog, saved, progress, 'market-data-gap').length, 2)
+})
+
+test('invalid filters are dropped and sorting never mutates the source', async () => {
+  const catalog = (await readBundledProblems()).map(toSummary)
+  const filters = readFilters(new URLSearchParams('topic=nope&sort=invalid&saved=0&status=x&difficulty=unknown'), topicsOf(catalog))
+  assert.equal(filterQuery(filters), '')
+  const progress = { saved: new Set<string>(), solved: new Set<string>() }
+  const sorted = filterProblems(catalog, { ...filters, sort: 'Difficulty' }, progress)
+  assert.equal(sorted.at(-1)?.difficulty, 'Hard')
+  const byName = filterProblems(catalog, { ...filters, sort: 'Title' }, progress)
+  assert.equal(byName[0].title, catalog.map(item => item.title).sort()[0])
+  assert.equal(catalog[0].slug, 'market-data-gap')
+})
+
+test('a managed deployment respects missing, unpublished and unavailable API results', async t => {
+  const original = process.env.BACKEND_URL
+  process.env.BACKEND_URL = 'http://bank.test'
+  t.after(() => {
+    if (original === undefined) delete process.env.BACKEND_URL
+    else process.env.BACKEND_URL = original
+  })
+  const [entry] = await readBundledProblems()
+  const fetch = t.mock.method(globalThis, 'fetch', async (url: URL) => {
+    assert.equal(url.origin, 'http://bank.test')
+    if (url.pathname === '/api/problems') return Response.json([toSummary(entry)])
+    if (url.pathname === '/api/problems/' + entry.slug) return Response.json(entry)
+    return new Response(null, { status: 404 })
+  })
+  assert.deepEqual(await getCatalog(), [toSummary(entry)])
+  assert.deepEqual(await getProblem(entry.slug), toProblem(entry))
+  assert.equal(await getProblem('tightest-spread'), undefined)
+  assert.equal(await getProblem('../me'), undefined)
+  assert.equal(fetch.mock.callCount(), 3)
+  fetch.mock.mockImplementation(async () => new Response(null, { status: 503 }))
+  assert.equal(await getCatalog(), null)
+  assert.equal(await getProblem(entry.slug), null)
+})

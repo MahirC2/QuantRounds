@@ -1,0 +1,51 @@
+{
+  "position": 2,
+  "slug": "tightest-spread",
+  "title": "Tightest Spread",
+  "summary": "Compare bid and ask prices to find the tightest valid spread in a stream of quotes.",
+  "topic": "Trading Systems",
+  "difficulty": "Easy",
+  "description": [
+    "Each index in bids and asks represents one quote. Its spread is the ask price minus the bid price, measured in ticks.",
+    "Return the zero-based index of the smallest nonnegative spread. Keep the earliest index on a tie. Skip quotes where the ask is below the bid, and return -1 if no valid quote remains."
+  ],
+  "constraints": [
+    "0 ≤ bids.size() = asks.size() ≤ 100,000",
+    "1 ≤ bids[i], asks[i] ≤ 10¹²"
+  ],
+  "hint": "A zero spread is valid. Update the best index only when the spread strictly improves.",
+  "starter": "#include <vector>\n\nint tightestSpread(const std::vector<long long>& bids,\n                   const std::vector<long long>& asks) {\n    // TODO: Find the earliest quote with the tightest valid spread.\n    return -1;\n}",
+  "reference": "#include <vector>\n\nint tightestSpread(const std::vector<long long>& bids,\n                   const std::vector<long long>& asks) {\n    int best = -1;\n    long long smallest = 0;\n    for (std::size_t i = 0; i < bids.size(); ++i) {\n        const long long spread = asks[i] - bids[i];\n        if (spread >= 0 && (best == -1 || spread < smallest)) {\n            best = static_cast<int>(i);\n            smallest = spread;\n        }\n    }\n    return best;\n}",
+  "explanation": "Track the index and width of the best valid quote so far. The first nonnegative spread initializes the result. A strict comparison keeps the earlier quote on ties. This takes O(n) time and O(1) extra space.",
+  "functionName": "tightestSpread",
+  "cases": [
+    {
+      "input": "[100, 102, 104], [105, 103, 107]",
+      "expected": "1"
+    },
+    {
+      "input": "[300, 303, 305], [302, 303, 307]",
+      "expected": "1"
+    },
+    {
+      "input": "[20, 31, 40], [21, 30, 41]",
+      "expected": "0"
+    },
+    {
+      "input": "[11, 20], [10, 19]",
+      "expected": "-1"
+    },
+    {
+      "input": "[], []",
+      "expected": "-1"
+    },
+    {
+      "input": "[3000000000, 4], [6000000000, 5]",
+      "expected": "1"
+    },
+    {
+      "input": "[2, 8, 9, 1], [1, 20, 8, 4]",
+      "expected": "3"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "position": 20,
+  "slug": "rolling-median",
+  "title": "Rolling Median",
+  "summary": "Maintain the median latency of the latest messages as old samples leave a moving window.",
+  "topic": "Data Structures",
+  "difficulty": "Hard",
+  "description": [
+    "A latency monitor receives samples in nanoseconds. For every window of width consecutive samples, compute the lower median. With the window sorted in ascending order, this is the element at zero-based index ⌊(width − 1) / 2⌋. Count duplicate samples separately.",
+    "Return the sum of these medians across all complete windows, sliding one sample at a time. If there is no complete window, return 0."
+  ],
+  "constraints": [
+    "0 ≤ samples.size() ≤ 200,000",
+    "0 ≤ samples[i] ≤ 10¹²",
+    "1 ≤ width ≤ 200,000",
+    "Aim for O(log(width + 1)) time per sample and O(width) extra space."
+  ],
+  "hint": "Keep the smaller half of the samples in one multiset and the larger half in another. Which half should get the extra sample when the size is odd?",
+  "functionName": "medianSum",
+  "explanation": "Keep the smaller samples in low and the larger samples in high, allowing equal values in both sets. Insert the new sample, erase one copy of the expired sample by iterator, then move boundary elements until low has the same size as high or one more. The largest value in low is the lower median. Each step moves at most one element between sets, taking O(log(width + 1)) time per sample and O(width) extra space.",
+  "starter": "#include <iterator>\n#include <set>\n#include <vector>\n\nlong long medianSum(const std::vector<long long>& samples, int width) {\n    // TODO: Sum the lower medians of every complete window.\n    return 0;\n}",
+  "reference": "#include <iterator>\n#include <set>\n#include <vector>\n\nlong long medianSum(const std::vector<long long>& samples, int width) {\n    std::multiset<long long> low, high;\n    long long sum = 0;\n    for (int i = 0; i < static_cast<int>(samples.size()); ++i) {\n        const long long value = samples[i];\n        if (low.empty() || value <= *low.rbegin()) {\n            low.insert(value);\n        } else {\n            high.insert(value);\n        }\n        if (i >= width) {\n            const long long old = samples[i - width];\n            auto it = low.find(old);\n            if (it != low.end()) {\n                low.erase(it);\n            } else {\n                high.erase(high.find(old));\n            }\n        }\n        while (low.size() > high.size() + 1) {\n            auto it = std::prev(low.end());\n            high.insert(*it);\n            low.erase(it);\n        }\n        while (high.size() > low.size()) {\n            low.insert(*high.begin());\n            high.erase(high.begin());\n        }\n        if (i + 1 >= width) {\n            sum += *low.rbegin();\n        }\n    }\n    return sum;\n}",
+  "cases": [
+    {
+      "input": "[4, 1, 7, 2, 3], 3",
+      "expected": "9"
+    },
+    {
+      "input": "[2, 9, 5, 1], 2",
+      "expected": "8"
+    },
+    {
+      "input": "[9, 9, 9, 1, 1, 9], 4",
+      "expected": "11"
+    },
+    {
+      "input": "[], 3",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 0, 5], 1",
+      "expected": "8"
+    },
+    {
+      "input": "[10, 8, 6, 4, 2, 0], 3",
+      "expected": "20"
+    },
+    {
+      "input": "[10000000000, 8000000000, 9000000000, 7000000000], 3",
+      "expected": "17000000000"
+    }
+  ]
+}

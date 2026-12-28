@@ -1,0 +1,54 @@
+{
+  "position": 17,
+  "slug": "lru-cache-misses",
+  "title": "LRU Cache Misses",
+  "summary": "Measure how often a feed handler has to reload symbol metadata from a slower store.",
+  "topic": "Data Structures",
+  "difficulty": "Medium",
+  "description": [
+    "A feed handler looks up symbol IDs in the given order. Its initially empty cache holds metadata for up to capacity distinct symbols. A lookup of a cached symbol makes that symbol the most recently used.",
+    "A lookup of an absent symbol counts as one miss. Load it into the cache as the most recently used symbol, first evicting the least recently used (LRU) symbol if the cache is full. With zero capacity every lookup misses and nothing is stored.",
+    "Return the total number of cache misses."
+  ],
+  "constraints": [
+    "0 ≤ symbols.size() ≤ 200,000",
+    "0 ≤ capacity ≤ 100,000",
+    "1 ≤ symbols[i] ≤ 10⁹",
+    "Aim for O(1) average time per lookup."
+  ],
+  "hint": "Store iterators into a list ordered by recency. Which list operation moves a node to the front without invalidating its iterator?",
+  "functionName": "cacheMisses",
+  "explanation": "Keep the most recently used ID at the front of a linked list and index the nodes by symbol in a hash map. On a hit, splice the existing node to the front. On a miss, remove the tail from both structures if the cache is full, then insert the new ID. The simulation takes O(n) average time and O(capacity) extra space.",
+  "starter": "#include <list>\n#include <unordered_map>\n#include <vector>\n\nint cacheMisses(const std::vector<int>& symbols, int capacity) {\n    // TODO: Count misses under least recently used eviction.\n    return 0;\n}",
+  "reference": "#include <list>\n#include <unordered_map>\n#include <vector>\n\nint cacheMisses(const std::vector<int>& symbols, int capacity) {\n    if (capacity == 0) {\n        return static_cast<int>(symbols.size());\n    }\n    std::list<int> recent;\n    std::unordered_map<int, std::list<int>::iterator> where;\n    int misses = 0;\n    for (int id : symbols) {\n        auto hit = where.find(id);\n        if (hit != where.end()) {\n            recent.splice(recent.begin(), recent, hit->second);\n            continue;\n        }\n        ++misses;\n        if (static_cast<int>(recent.size()) == capacity) {\n            where.erase(recent.back());\n            recent.pop_back();\n        }\n        recent.push_front(id);\n        where.emplace(id, recent.begin());\n    }\n    return misses;\n}",
+  "cases": [
+    {
+      "input": "[7, 8, 7, 9, 7, 8], 2",
+      "expected": "4"
+    },
+    {
+      "input": "[6, 6, 6], 1",
+      "expected": "1"
+    },
+    {
+      "input": "[9, 9, 5], 0",
+      "expected": "3"
+    },
+    {
+      "input": "[], 10",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 2, 3, 1, 2, 3], 2",
+      "expected": "6"
+    },
+    {
+      "input": "[3, 2, 2, 4, 4, 2], 1",
+      "expected": "4"
+    },
+    {
+      "input": "[1, 1000000000, 7, 1, 7], 3",
+      "expected": "3"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "position": 11,
+  "slug": "queue-fill",
+  "title": "Queue Fill",
+  "summary": "Track a resting order through cancellations and executions at one price level.",
+  "topic": "Order Books",
+  "difficulty": "Medium",
+  "description": [
+    "Your order for size shares joins a first-in, first-out queue behind ahead shares at a single price. Positive events are incoming trades. Each trade consumes the shares ahead of you first, then fills your order, and then passes any remainder to orders behind you.",
+    "A negative event cancels up to its absolute value in shares ahead of you. If the cancellation exceeds the remaining shares ahead, ignore the excess. Cancellations never fill or reduce your order.",
+    "Return the zero-based event index at which your order first fills completely. Return −1 if shares remain unfilled after the last event."
+  ],
+  "constraints": [
+    "0 ≤ ahead ≤ 10¹²",
+    "1 ≤ size ≤ 10¹²",
+    "0 ≤ events.size() ≤ 200,000",
+    "1 ≤ |events[i]| ≤ 10¹²"
+  ],
+  "hint": "A trade can reach your order partway through the event. Split its quantity into shares taken from ahead and shares left for you.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nint fillIndex(long long ahead, long long size,\n              const std::vector<long long>& events) {\n    // TODO: Find when the last share of your order trades.\n    return -1;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nint fillIndex(long long ahead, long long size,\n              const std::vector<long long>& events) {\n    for (std::size_t i = 0; i < events.size(); ++i) {\n        const long long qty = events[i];\n        if (qty < 0) {\n            ahead = std::max(0LL, ahead + qty);\n            continue;\n        }\n        const long long before = std::min(ahead, qty);\n        ahead -= before;\n        size -= qty - before;\n        if (size <= 0) {\n            return static_cast<int>(i);\n        }\n    }\n    return -1;\n}",
+  "explanation": "Only two quantities affect your fill, the shares still ahead and your own outstanding size. Clamp cancellations at zero shares ahead. When a trade arrives, its first min(ahead, qty) shares go to earlier orders. Any remainder reduces your outstanding size. Stop the moment that size reaches or passes zero. This takes O(n) time and O(1) extra space.",
+  "functionName": "fillIndex",
+  "cases": [
+    {
+      "input": "8, 5, [-3, 7, 2, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "0, 3, [9]",
+      "expected": "0"
+    },
+    {
+      "input": "9, 2, [9]",
+      "expected": "-1"
+    },
+    {
+      "input": "3, 4, [-10, 3, -1, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "4, 8, [5, -5, 6]",
+      "expected": "-1"
+    },
+    {
+      "input": "1000000000000, 500000000000, [900000000000, -50000000000, 550000000000]",
+      "expected": "2"
+    },
+    {
+      "input": "0, 1, []",
+      "expected": "-1"
+    }
+  ]
+}

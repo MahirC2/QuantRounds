@@ -100,7 +100,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
         {session === undefined ? <p role="status">Checking your session…</p> : <>
           {user ? <p>Signed in as <strong className="break-words text-white">{user.displayName}</strong>.</p>
             : session === null ? <p>Accounts are temporarily unavailable. You can still practice as a guest.</p>
-            : !enabled && <p>Sign-in hasn’t been set up on this server. You can practice all five challenges without an account.</p>}
+            : !enabled && <p>Sign-in hasn’t been set up on this server. You can practice every challenge without an account.</p>}
           <p>Drafts, bookmarks, and solved problems stay in this browser, even when you sign in.</p>
           {user ? <Button variant="outline" className="mt-2 w-full" disabled={signingOut} onClick={signOut}>
             {signingOut ? <LoaderCircle className="animate-spin" size={16} /> : <LogOut size={16} />} Sign out

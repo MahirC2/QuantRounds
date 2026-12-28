@@ -1,0 +1,54 @@
+{
+  "position": 6,
+  "slug": "peak-trade-volume",
+  "title": "Peak Trade Volume",
+  "summary": "Find the busiest interval on a trade tape using a sliding time window.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "A trade tape lists executions in time order. Each trade is a pair [time, quantity], where time is measured in milliseconds. Several trades may arrive at the same time.",
+    "Return the largest total quantity traded in any window of width milliseconds. A window ending at t includes every trade strictly after t − width and up to and including t. Return 0 for an empty tape."
+  ],
+  "constraints": [
+    "0 ≤ trades.size() ≤ 200,000",
+    "0 ≤ time ≤ 10¹², in nondecreasing order",
+    "1 ≤ quantity ≤ 10⁹",
+    "1 ≤ width ≤ 10¹²",
+    "Aim for O(n) time and O(1) extra space."
+  ],
+  "hint": "End a window at each incoming trade. What happens to a trade exactly one window width before the current trade?",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long peakVolume(const std::vector<std::vector<long long>>& trades,\n                     long long width) {\n    // TODO: Find the highest volume within one time window.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long peakVolume(const std::vector<std::vector<long long>>& trades,\n                     long long width) {\n    std::size_t left = 0;\n    long long volume = 0;\n    long long best = 0;\n    for (const auto& trade : trades) {\n        volume += trade[1];\n        while (trade[0] - trades[left][0] >= width) {\n            volume -= trades[left][1];\n            ++left;\n        }\n        best = std::max(best, volume);\n    }\n    return best;\n}",
+  "explanation": "Volume can only increase when a trade arrives. Add its quantity and evict every trade at or before the excluded left boundary. Checking after every addition includes the full group of trades at a shared timestamp on the last addition in that group. Each trade enters and leaves the window at most once, giving O(n) time and O(1) extra space.",
+  "functionName": "peakVolume",
+  "cases": [
+    {
+      "input": "[[1, 4], [3, 6], [6, 9], [9, 2]], 5",
+      "expected": "15"
+    },
+    {
+      "input": "[[0, 7], [5, 8]], 5",
+      "expected": "8"
+    },
+    {
+      "input": "[[3, 4], [3, 10], [3, 9], [4, 2]], 1",
+      "expected": "23"
+    },
+    {
+      "input": "[[9, 20], [10, 11], [11, 2], [120, 25]], 3",
+      "expected": "33"
+    },
+    {
+      "input": "[[1000000000000, 82]], 1000000000000",
+      "expected": "82"
+    },
+    {
+      "input": "[[0, 1000000000], [1, 1000000000], [2, 1000000000]], 3",
+      "expected": "3000000000"
+    },
+    {
+      "input": "[], 15",
+      "expected": "0"
+    }
+  ]
+}

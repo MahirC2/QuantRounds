@@ -1,0 +1,42 @@
+# Managing the problem bank
+
+Open [the bank](http://127.0.0.1:3000/problems) or a [filtered networking list](http://127.0.0.1:3000/problems?topic=Networking&sort=Title). Multiple search terms can match across the title, slug, summary, topic and difficulty. The URL records your search, filters and sort order. Each browser applies its own saved and solved flags. Previous and next follow the selected list. The current challenge stays in the navigation sequence while you solve or unbookmark it.
+
+## Add or change an exercise
+
+1. Copy [Market Data Gap](../frontend/content/problems/market-data-gap.json) into a new file in the same folder. Use a lowercase hyphenated slug for its filename and `slug` property. Assign a unique positive `position`. The default order and the first six cards on the home page follow this number.
+2. Add a short title, a summary, a topic and a difficulty of `Easy`, `Medium` or `Hard`. Describe the input, output, constraints and tie-breaking rules. Make the first example easy to follow because it also appears in the description.
+3. Provide a compilable C++20 starter, a reference implementation, a hint and an explanation with complexity. Keep the function signature stable when editing existing problems. Links, drafts, bookmarks and solved flags use the slug as the key.
+4. Set `functionName` to the C++ function identifier. Include at least seven public `cases`. Each `input` is a string containing comma-separated integer arguments or arrays, such as `"[1, 3, 4], 2"`. Use a signed decimal integer string for `expected`. The web app converts brackets to C++ initializer lists for the harness. Include boundary cases, ties and large values where relevant.
+5. Run `npm test` from `frontend/`. The compiler test runs each reference solution against every public example. Run the [backend checks](../README.md#verify-changes) against a separate test database. Use a clean Maven build when deleting or renaming files so stale resources are removed.
+6. From the repository root, run `docker compose up -d --build api web`. New entries are published by default. Check the list and open the new challenge on a fresh page load.
+
+**Everything in these files is public.** Keep grading cases, private solutions and credentials outside this folder. The importer rejects unknown fields. Neither the list nor detail endpoint accepts edits.
+
+## Publishing in Docker
+
+The API imports the bundle in one transaction on startup. Changed content increments its revision. Rebuilding the same content preserves the revision and the publishing decision. Entries missing from a clean build are retired but retained in PostgreSQL.
+
+To temporarily hide a challenge, open a database session from the repository root.
+
+```sh
+docker compose exec postgres psql -U quantrounds -d quantrounds
+```
+
+Inspect the current status and update just the target slug.
+
+```sql
+SELECT slug, published, bundled, revision FROM problems ORDER BY slug;
+UPDATE problems SET published = false WHERE slug = 'rolling-median';
+```
+
+Set `published` back to `true` to restore it. The entry must also be present in the current bundle. Reload the bank to verify. An open browser can retain previously downloaded public content.
+
+## Read API
+
+| Spring endpoint | Response |
+| --- | --- |
+| `GET /api/problems` | Published summaries in position order with topic, difficulty and public case count |
+| `GET /api/problems/{slug}` | A single challenge with public examples, starter, hint and worked solution. Unknown, hidden and retired slugs return 404. |
+
+Next.js reads these endpoints on the server when `BACKEND_URL` is configured, including in Compose. Filtering runs in the browser on the summaries. A failed API request offers a retry without exposing unpublished entries. A frontend running without `BACKEND_URL` uses the checked-in public files directly and has no database publication controls.

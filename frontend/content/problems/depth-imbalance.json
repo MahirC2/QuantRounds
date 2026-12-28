@@ -1,0 +1,52 @@
+{
+  "position": 7,
+  "slug": "depth-imbalance",
+  "title": "Depth Imbalance",
+  "summary": "Compare the resting quantities on both sides of the book at the nearest price levels.",
+  "topic": "Order Books",
+  "difficulty": "Easy",
+  "description": [
+    "A snapshot lists the available quantities on the bid and ask sides, each ordered from best price to worst. The two sides can have different numbers of levels.",
+    "Compute the signed imbalance over the first depth levels on each side. Sum the bid quantities, then subtract the sum of the ask quantities. Treat missing levels as zero. A negative answer means there are more shares for sale."
+  ],
+  "constraints": [
+    "0 ≤ bids.size(), asks.size() ≤ 100,000",
+    "0 ≤ depth ≤ 100,000",
+    "1 ≤ bids[i], asks[i] ≤ 10⁹"
+  ],
+  "hint": "Sum each side independently to handle unequal lengths. Use a signed 64-bit total.",
+  "starter": "#include <vector>\n\nlong long depthImbalance(const std::vector<int>& bids,\n                         const std::vector<int>& asks, std::size_t depth) {\n    // TODO: Compare quantities across the requested levels.\n    return 0;\n}",
+  "reference": "#include <vector>\n\nlong long depthImbalance(const std::vector<int>& bids,\n                         const std::vector<int>& asks, std::size_t depth) {\n    long long balance = 0;\n    for (std::size_t i = 0; i < depth && i < bids.size(); ++i) {\n        balance += bids[i];\n    }\n    for (std::size_t i = 0; i < depth && i < asks.size(); ++i) {\n        balance -= asks[i];\n    }\n    return balance;\n}",
+  "explanation": "With a depth of two, bids of 8 and 5 contribute 13, while asks of 3 and 6 subtract 9. Stop each loop when it reaches the requested depth or runs out of levels. The two passes take O(depth) time at most and use O(1) extra space.",
+  "functionName": "depthImbalance",
+  "cases": [
+    {
+      "input": "[8, 5, 1], [3, 6, 20], 2",
+      "expected": "4"
+    },
+    {
+      "input": "[5], [7, 3, 9], 2",
+      "expected": "-5"
+    },
+    {
+      "input": "[4, 6, 11], [8], 7",
+      "expected": "13"
+    },
+    {
+      "input": "[], [30], 1",
+      "expected": "-30"
+    },
+    {
+      "input": "[8], [1], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 4], [6, 8], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[1000000000, 1000000000, 1000000000], [], 3",
+      "expected": "3000000000"
+    }
+  ]
+}

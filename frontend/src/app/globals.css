@@ -25,7 +25,7 @@
 .site-header { height: 76px; border-bottom: 1px solid #1b2025; }
 .site-header nav { display: flex; gap: 36px; color: #b5bdc6; font-size: 14px; font-weight: 500; }
 .site-header nav a { transition: color .2s; }
-.site-header nav a:hover { color: var(--color-primary); }
+.site-header nav a:hover, .site-header nav a[aria-current] { color: var(--color-primary); }
 .header-actions { display: flex; align-items: center; gap: 12px; }
 .account-button { color: #c7cfd7; padding-inline: 10px; }
 .menu-toggle { display: none; }
@@ -92,7 +92,7 @@
 .difficulty { display: inline-flex; align-items: center; gap: 6px; color: #56dbac; font-weight: 500; font-size: 13px; }
 .difficulty[data-level=Medium] { color: #f0b454; }
 .difficulty[data-level=Hard] { color: #fb8d8d; }
-.problem-card ~ .empty-saved { display: none; }
+.topic-icon[data-color=cyan] { color: #60d6f4; }
 
 @media (max-width: 1050px) {
   .wrap { width: 91%; }

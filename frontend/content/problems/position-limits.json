@@ -1,0 +1,52 @@
+{
+  "position": 8,
+  "slug": "position-limits",
+  "title": "Position Limits",
+  "summary": "Reject orders that would take a trading account beyond its long or short limit.",
+  "topic": "Trading Systems",
+  "difficulty": "Easy",
+  "description": [
+    "Start with a position of zero shares. Each incoming order is a signed quantity. A positive order buys shares and a negative order sells shares.",
+    "Accept an order in full if the resulting position stays between −limit and +limit, including both endpoints. Otherwise reject the entire order and leave the position unchanged. Process orders in arrival order and return the number rejected."
+  ],
+  "constraints": [
+    "0 ≤ orders.size() ≤ 200,000",
+    "1 ≤ |orders[i]| ≤ 10⁹",
+    "0 ≤ limit ≤ 10¹²"
+  ],
+  "hint": "Calculate the proposed position before changing the current one. Later orders can still be valid after a rejection.",
+  "starter": "#include <vector>\n\nint rejectedOrders(const std::vector<int>& orders, long long limit) {\n    // TODO: Count orders rejected by the position check.\n    return 0;\n}",
+  "reference": "#include <vector>\n\nint rejectedOrders(const std::vector<int>& orders, long long limit) {\n    long long position = 0;\n    int rejected = 0;\n    for (int order : orders) {\n        const long long next = position + order;\n        if (next < -limit || next > limit) {\n            ++rejected;\n        } else {\n            position = next;\n        }\n    }\n    return rejected;\n}",
+  "explanation": "The running position includes only accepted orders. For a limit of 10, buying 8 and then trying to buy 4 leaves the position at 8. Selling 18 next moves it to −10, right on the allowed boundary. A single pass with a 64-bit position uses O(n) time and O(1) extra space.",
+  "functionName": "rejectedOrders",
+  "cases": [
+    {
+      "input": "[8, 4, -18, -1], 10",
+      "expected": "2"
+    },
+    {
+      "input": "[10, -20, 20], 10",
+      "expected": "0"
+    },
+    {
+      "input": "[-8, -4, 18, 1], 10",
+      "expected": "2"
+    },
+    {
+      "input": "[6, 5, 4, -10], 10",
+      "expected": "1"
+    },
+    {
+      "input": "[-1, 1, 8], 0",
+      "expected": "3"
+    },
+    {
+      "input": "[1000000000, 1000000000, 1000000000, 1], 3000000000",
+      "expected": "1"
+    },
+    {
+      "input": "[], 25",
+      "expected": "0"
+    }
+  ]
+}

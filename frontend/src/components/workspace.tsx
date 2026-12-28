@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { ChevronLeft, ChevronRight, CodeXml, List, Maximize2, Minimize2, Play, RotateCcw, Square } from 'lucide-react'
-import { problems } from '@/lib/problems'
+import { useSearchParams } from 'next/navigation'
+import type { Problem, ProblemSummary } from '@/lib/problems'
+import { filterProblems, filterQuery, readFilters, topicsOf } from '@/lib/problem-filter'
 import { createRunner } from '@/lib/runner'
-import { useLocalValue, useProblemFlags } from '@/lib/storage'
+import { useLocalValue, useProblemFlags, useProgress } from '@/lib/storage'
 import { Brand } from './brand'
 import { AccountMenu } from './account-menu'
 import { Instructions } from './instructions'
@@ -15,27 +17,34 @@ import { Button } from './ui/button'
 
 const CodeEditor = dynamic(() => import('./code-editor'), { ssr: false })
 
-function ProblemNav({ index }: { index: number }) {
+function ProblemNav({ catalog, slug }: { catalog: ProblemSummary[]; slug: string }) {
+  const params = useSearchParams()
+  const filters = readFilters(params, topicsOf(catalog))
+  const query = filterQuery(filters)
+  const progress = useProgress(catalog)
+  // Keep the current problem in the sequence if solving or unsaving it
+  // causes it to disappear from the filtered bank.
+  const problems = filterProblems(catalog, filters, progress, slug)
+  const index = problems.findIndex(item => item.slug === slug)
   const previous = problems[(index + problems.length - 1) % problems.length]
   const next = problems[(index + 1) % problems.length]
   return <nav aria-label="Problem navigation" className="flex items-center gap-0.5 text-sm text-muted-foreground">
     <Button asChild variant="ghost" size="sm">
-      <Link href="/#problems" aria-label="Browse problems"><List size={17} /><span>Problems</span></Link>
+      <Link href={'/problems' + query} aria-label="Browse problems"><List size={17} /><span>Problems</span></Link>
     </Button>
-    <Button asChild variant="ghost" size="icon">
-      <Link href={'/problems/' + previous.slug} aria-label="Previous problem" title={previous.title}><ChevronLeft size={17}/></Link>
-    </Button>
+    {problems.length > 1 && <Button asChild variant="ghost" size="icon">
+      <Link href={'/problems/' + previous.slug + query} aria-label="Previous problem" title={previous.title}><ChevronLeft size={17}/></Link>
+    </Button>}
     <span className="font-mono text-xs">{index + 1} / {problems.length}</span>
-    <Button asChild variant="ghost" size="icon">
-      <Link href={'/problems/' + next.slug} aria-label="Next problem" title={next.title}><ChevronRight size={17}/></Link>
-    </Button>
+    {problems.length > 1 && <Button asChild variant="ghost" size="icon">
+      <Link href={'/problems/' + next.slug + query} aria-label="Next problem" title={next.title}><ChevronRight size={17}/></Link>
+    </Button>}
   </nav>
 }
 
 type Result = { source: string; outputs?: string[]; error?: string }
 
-export function Workspace({ index }: { index: number }) {
-  const problem = problems[index]
+export function Workspace({ problem, problems }: { problem: Problem; problems: ProblemSummary[] }) {
   const [code, saveCode] = useLocalValue('draft:' + problem.slug, problem.starter)
   const [, setLast] = useLocalValue('last', '')
   const { markSolved } = useProblemFlags(problem.slug)
@@ -85,7 +94,7 @@ export function Workspace({ index }: { index: number }) {
   return <div className="workspace" data-focus={expanded}>
     <header className="workspace-header">
       <Brand />
-      <ProblemNav index={index} />
+      <ProblemNav catalog={problems} slug={problem.slug} />
       <div className="workspace-actions">
         <AccountMenu compact />
         {busy ? <Button variant="outline" onClick={() => runner.dispose()}><Square size={14} /> Stop</Button>

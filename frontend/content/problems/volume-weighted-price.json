@@ -1,0 +1,51 @@
+{
+  "position": 10,
+  "slug": "volume-weighted-price",
+  "title": "Volume-Weighted Price",
+  "summary": "Calculate the volume-weighted average price of a trade tape and round it to a whole tick.",
+  "topic": "Market Data",
+  "difficulty": "Easy",
+  "description": [
+    "Each execution is a pair [price, quantity], where price is measured in ticks and quantity is the number of shares traded. The volume-weighted average price (VWAP) is the total value traded divided by the total number of shares.",
+    "Round the result to the nearest whole tick, rounding an exact half up. Return −1 for an empty tape. Use integer arithmetic throughout."
+  ],
+  "constraints": [
+    "0 ≤ trades.size() ≤ 100,000",
+    "1 ≤ price, quantity ≤ 1,000,000"
+  ],
+  "hint": "Promote one factor to long long before multiplying. Think about how adding half the denominator changes integer division.",
+  "starter": "#include <vector>\n\nlong long roundedVwap(const std::vector<std::vector<int>>& trades) {\n    // TODO: Compute VWAP in ticks and round once.\n    return -1;\n}",
+  "reference": "#include <vector>\n\nlong long roundedVwap(const std::vector<std::vector<int>>& trades) {\n    long long value = 0;\n    long long volume = 0;\n    for (const auto& trade : trades) {\n        value += 1LL * trade[0] * trade[1];\n        volume += trade[1];\n    }\n    if (volume == 0) {\n        return -1;\n    }\n    return (value + volume / 2) / volume;\n}",
+  "explanation": "Multiply each price by its share count, using 64-bit arithmetic even for the product. The first example gives a value of 406 across four shares, so 101.5 rounds up to 102. Adding floor(volume / 2) before division rounds a positive fraction up exactly when its remainder is at least half the denominator. This takes O(n) time and O(1) extra space.",
+  "functionName": "roundedVwap",
+  "cases": [
+    {
+      "input": "[[100, 1], [102, 3]]",
+      "expected": "102"
+    },
+    {
+      "input": "[[100, 2], [101, 1]]",
+      "expected": "100"
+    },
+    {
+      "input": "[[100, 1], [101, 2]]",
+      "expected": "101"
+    },
+    {
+      "input": "[[7, 9]]",
+      "expected": "7"
+    },
+    {
+      "input": "[[50, 5], [60, 1], [90, 2]]",
+      "expected": "61"
+    },
+    {
+      "input": "[[1000000, 1000000], [900000, 1000000]]",
+      "expected": "950000"
+    },
+    {
+      "input": "[]",
+      "expected": "-1"
+    }
+  ]
+}

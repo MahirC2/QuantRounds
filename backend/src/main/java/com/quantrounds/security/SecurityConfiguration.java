@@ -27,6 +27,7 @@ class SecurityConfiguration {
     SecurityFilterChain security(HttpSecurity http, LoginProviders providers, AccountService accounts) {
         http.authorizeHttpRequests(access -> access
                         .requestMatchers(HttpMethod.GET, "/api/health", "/api/session").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/problems", "/api/problems/{slug}").permitAll()
                         .anyRequest().authenticated())
                 .requestCache(cache -> cache.disable())
                 .exceptionHandling(errors -> errors

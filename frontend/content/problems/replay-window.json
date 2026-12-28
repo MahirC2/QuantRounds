@@ -1,0 +1,53 @@
+{
+  "position": 9,
+  "slug": "replay-window",
+  "title": "Replay Window",
+  "summary": "Count duplicate feed messages using a bounded history of recent arrivals.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "An exchange sends the same message ID over redundant feeds. Flag an arrival as a duplicate if its ID appears among the previous window arrivals. The first arrival is always new.",
+    "Count every arrival in the history, including ones already flagged as duplicates. Return the total number of flagged arrivals. A window of zero disables duplicate detection."
+  ],
+  "constraints": [
+    "0 ≤ ids.size() ≤ 200,000",
+    "1 ≤ ids[i] ≤ 10¹²",
+    "0 ≤ window ≤ 200,000",
+    "Use memory proportional to the number of IDs in the active window."
+  ],
+  "hint": "Store frequencies so that expiring one copy of a message leaves any more recent copies in the history.",
+  "starter": "#include <unordered_map>\n#include <vector>\n\nint countReplays(const std::vector<long long>& ids, std::size_t window) {\n    // TODO: Count IDs seen in the preceding window.\n    return 0;\n}",
+  "reference": "#include <unordered_map>\n#include <vector>\n\nint countReplays(const std::vector<long long>& ids, std::size_t window) {\n    std::unordered_map<long long, int> recent;\n    int replays = 0;\n    for (std::size_t i = 0; i < ids.size(); ++i) {\n        if (++recent[ids[i]] > 1) {\n            ++replays;\n        }\n        if (i >= window) {\n            const long long expired = ids[i - window];\n            if (--recent[expired] == 0) {\n                recent.erase(expired);\n            }\n        }\n    }\n    return replays;\n}",
+  "explanation": "At the start of each step the map counts IDs in the previous window. Increment the new ID first. A count above one means another copy was present. Then expire the oldest entry to prepare for the next arrival. Each step uses a constant number of hash operations, giving O(n) average time and O(min(n, window) + 1) extra space.",
+  "functionName": "countReplays",
+  "cases": [
+    {
+      "input": "[7, 8, 7, 9, 7, 8], 2",
+      "expected": "2"
+    },
+    {
+      "input": "[5, 5, 5, 5], 1",
+      "expected": "3"
+    },
+    {
+      "input": "[2, 3, 4, 2], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 2, 1], 2",
+      "expected": "2"
+    },
+    {
+      "input": "[9, 9, 9], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[1000000000000, 1, 2, 1, 1000000000000], 9",
+      "expected": "2"
+    },
+    {
+      "input": "[], 10",
+      "expected": "0"
+    }
+  ]
+}

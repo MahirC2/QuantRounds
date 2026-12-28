@@ -1,0 +1,55 @@
+{
+  "position": 5,
+  "slug": "sweep-the-book",
+  "title": "Sweep the Book",
+  "summary": "Match incoming buy orders against sell orders at the best available prices.",
+  "topic": "Order Books",
+  "difficulty": "Hard",
+  "description": [
+    "Process events on an initially empty sell order book. Each event is a pair [price, quantity]. A positive price sets the total quantity available at that price, replacing any previous quantity. A quantity of zero removes that price level.",
+    "A negative price is a buy order with a limit of its absolute value. Buy up to the requested quantity from the cheapest available prices first, paying each level’s price. Never pay more than the limit.",
+    "Reduce the available quantities after each fill. Discard any unfilled part of a buy order immediately. Return the total amount spent across all buy orders."
+  ],
+  "constraints": [
+    "0 ≤ events.size() ≤ 100,000",
+    "Each event has exactly two integers.",
+    "1 ≤ |price| ≤ 1,000,000",
+    "0 ≤ quantity ≤ 1,000,000",
+    "Aim for O(n log n) total time."
+  ],
+  "hint": "Keep active prices in an ordered map. A buy can remove several levels, but each level must have been added before it can be removed.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long totalSpent(const std::vector<std::vector<long long>>& events) {\n    // TODO: Apply price updates and fill buy orders.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long totalSpent(const std::vector<std::vector<long long>>& events) {\n    std::map<long long, long long> asks;\n    long long spent = 0;\n    for (const auto& event : events) {\n        const long long price = event[0];\n        long long quantity = event[1];\n        if (price > 0) {\n            if (quantity == 0) {\n                asks.erase(price);\n            } else {\n                asks[price] = quantity;\n            }\n            continue;\n        }\n        while (quantity > 0 && !asks.empty()) {\n            auto best = asks.begin();\n            if (best->first > -price) {\n                break;\n            }\n            const long long fill = std::min(quantity, best->second);\n            spent += fill * best->first;\n            quantity -= fill;\n            best->second -= fill;\n            if (best->second == 0) {\n                asks.erase(best);\n            }\n        }\n    }\n    return spent;\n}",
+  "explanation": "An ordered map exposes the cheapest active sell price at its first entry. Stop a buy as soon as its quantity runs out, the book empties, or the best price exceeds the limit. Each fill finishes a buy or removes an existing level, so there are O(n) fills in total. Map updates bring the total time to O(n log n) with O(n) space.",
+  "functionName": "totalSpent",
+  "cases": [
+    {
+      "input": "[[102, 4], [100, 2], [-102, 3]]",
+      "expected": "302"
+    },
+    {
+      "input": "[[10, 4], [-9, 2], [-10, 1], [-10, 5]]",
+      "expected": "40"
+    },
+    {
+      "input": "[[11, 8], [11, 2], [12, 1], [-12, 6]]",
+      "expected": "34"
+    },
+    {
+      "input": "[[3, 5], [3, 0], [8, 1], [-9, 2]]",
+      "expected": "8"
+    },
+    {
+      "input": "[[-50, 7], [40, 3], [-40, 1]]",
+      "expected": "40"
+    },
+    {
+      "input": "[]",
+      "expected": "0"
+    },
+    {
+      "input": "[[1000000, 1000000], [-1000000, 1000000]]",
+      "expected": "1000000000000"
+    }
+  ]
+}

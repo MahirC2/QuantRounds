@@ -1,0 +1,51 @@
+{
+  "position": 15,
+  "slug": "packet-batching",
+  "title": "Packet Batching",
+  "summary": "Pack an ordered stream of market updates into as few network packets as possible.",
+  "topic": "Networking",
+  "difficulty": "Easy",
+  "description": [
+    "A feed publisher sends messages in their original order. Each packet has room for up to limit bytes of payload. Each entry in sizes is the size of one complete message in bytes.",
+    "Return the minimum number of packets needed. A message must fit entirely in one packet. Return -1 if any message is too large, or 0 for an empty stream."
+  ],
+  "constraints": [
+    "0 ≤ sizes.size() ≤ 200,000",
+    "1 ≤ sizes[i], limit ≤ 65,535"
+  ],
+  "hint": "When the next message fits in the current packet, could closing that packet early help pack the remaining messages?",
+  "functionName": "packetCount",
+  "explanation": "Fill each packet with the longest prefix of remaining messages that fits. Any other first packet can hold at most that prefix. Moving more messages into it leaves the later packets with at most their original load. Repeat the argument for each new packet. This takes O(n) time and O(1) extra space.",
+  "starter": "#include <vector>\n\nint packetCount(const std::vector<int>& sizes, int limit) {\n    // TODO: Pack the messages in order and reject oversized messages.\n    return 0;\n}",
+  "reference": "#include <vector>\n\nint packetCount(const std::vector<int>& sizes, int limit) {\n    int packets = 0;\n    int remaining = 0;\n    for (int bytes : sizes) {\n        if (bytes > limit) {\n            return -1;\n        }\n        if (bytes > remaining) {\n            ++packets;\n            remaining = limit;\n        }\n        remaining -= bytes;\n    }\n    return packets;\n}",
+  "cases": [
+    {
+      "input": "[600, 500, 400, 200], 1200",
+      "expected": "2"
+    },
+    {
+      "input": "[600, 600, 400, 400], 1000",
+      "expected": "3"
+    },
+    {
+      "input": "[60, 40, 100], 100",
+      "expected": "2"
+    },
+    {
+      "input": "[50, 101, 20], 100",
+      "expected": "-1"
+    },
+    {
+      "input": "[], 1500",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1], 1",
+      "expected": "3"
+    },
+    {
+      "input": "[65535], 65535",
+      "expected": "1"
+    }
+  ]
+}

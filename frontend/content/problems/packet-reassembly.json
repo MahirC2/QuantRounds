@@ -1,0 +1,54 @@
+{
+  "position": 19,
+  "slug": "packet-reassembly",
+  "title": "Packet Reassembly",
+  "summary": "Measure peak buffer usage while out-of-order and overlapping packets arrive on a byte stream.",
+  "topic": "Networking",
+  "difficulty": "Hard",
+  "description": [
+    "A receiver expects a stream starting at byte offset 0. Each packet [start, end] contains the bytes from start up to but excluding end. Packets arrive in the given order and may overlap or repeat.",
+    "After each arrival, immediately deliver every consecutive byte from the next expected offset until the first gap. Count only distinct received bytes still waiting beyond that gap. Ignore copies of previously delivered bytes.",
+    "Return the largest number of buffered bytes measured after these deliveries. For example, packets [4, 8] and [6, 10] leave six distinct bytes waiting. Receiving [0, 5] then lets the receiver deliver all ten bytes."
+  ],
+  "constraints": [
+    "0 ≤ packets.size() ≤ 100,000",
+    "Each packet contains exactly two offsets.",
+    "0 ≤ start < end ≤ 10¹²",
+    "Aim for O(n log n) total time without storing individual bytes."
+  ],
+  "hint": "Track the union of all ranges seen so far, including the delivered prefix. What does subtracting the length of the range that starts at zero give you?",
+  "functionName": "peakBuffered",
+  "explanation": "Store disjoint half-open ranges ordered by start. Check the predecessor for overlap, then merge every overlapping or adjacent range, replacing its contribution to the total received length. A range starting at zero is exactly the prefix delivered so far. Subtract its length to find the bytes still buffered. Each arrival inserts one range, and each range is erased at most once. This gives O(n log n) total time and O(n) extra space.",
+  "starter": "#include <algorithm>\n#include <iterator>\n#include <map>\n#include <vector>\n\nlong long peakBuffered(const std::vector<std::vector<long long>>& packets) {\n    // TODO: Merge received ranges and track the peak undelivered byte count.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <iterator>\n#include <map>\n#include <vector>\n\nlong long peakBuffered(const std::vector<std::vector<long long>>& packets) {\n    std::map<long long, long long> ranges;\n    long long received = 0;\n    long long peak = 0;\n    for (const auto& packet : packets) {\n        long long start = packet[0], end = packet[1];\n        auto it = ranges.lower_bound(start);\n        if (it != ranges.begin() && std::prev(it)->second >= start) {\n            --it;\n        }\n        while (it != ranges.end() && it->first <= end) {\n            start = std::min(start, it->first);\n            end = std::max(end, it->second);\n            received -= it->second - it->first;\n            it = ranges.erase(it);\n        }\n        ranges.emplace(start, end);\n        received += end - start;\n        const auto& [left, right] = *ranges.begin();\n        const long long delivered = left == 0 ? right : 0;\n        peak = std::max(peak, received - delivered);\n    }\n    return peak;\n}",
+  "cases": [
+    {
+      "input": "[[4, 8], [6, 10], [0, 5]]",
+      "expected": "6"
+    },
+    {
+      "input": "[[0, 8], [8, 11], [3, 10]]",
+      "expected": "0"
+    },
+    {
+      "input": "[[3, 6], [3, 6], [4, 5], [0, 3]]",
+      "expected": "3"
+    },
+    {
+      "input": "[[0, 2], [5, 8], [10, 12], [7, 11], [2, 5]]",
+      "expected": "7"
+    },
+    {
+      "input": "[[8, 10], [2, 6], [0, 4], [6, 9], [12, 20]]",
+      "expected": "8"
+    },
+    {
+      "input": "[]",
+      "expected": "0"
+    },
+    {
+      "input": "[[1, 5000000001], [0, 1]]",
+      "expected": "5000000000"
+    }
+  ]
+}

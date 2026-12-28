@@ -8,9 +8,9 @@ Start with **Market Data Gap**, where receiving messages 101, 102, and 104 shoul
 
 For the complete stack, copy [.env.example](.env.example) to `.env` at the repository root and set `POSTGRES_PASSWORD` to a private random value. Leave both provider pairs empty for guest mode, or follow the [sign-in setup](docs/accounts.md). Run `docker compose up --build`. Compose starts PostgreSQL 17, Spring Boot and Next.js. Stop the stack with `docker compose down`. The named volume retains the database.
 
-Open [QuantRounds](http://127.0.0.1:3000) or the [first exercise](http://127.0.0.1:3000/problems/market-data-gap). Use the same hostname as `APP_PUBLIC_URL` for the whole sign-in flow.
+Open [QuantRounds](http://127.0.0.1:3000), the [problem bank](http://127.0.0.1:3000/problems) or the [first exercise](http://127.0.0.1:3000/problems/market-data-gap). Use the same hostname as `APP_PUBLIC_URL` for the whole sign-in flow.
 
-For development, run the two services independently. Guest practice works with just the frontend.
+For development, run the two services independently. Guest practice works with just the frontend, which reads the bundled public problems by default. To use the PostgreSQL catalog during local development, set `BACKEND_URL=http://127.0.0.1:8080` in the web server environment. Compose already configures this.
 
 ### Web
 
@@ -39,7 +39,7 @@ Open [the frontend health endpoint](http://127.0.0.1:3000/api/health) to verify 
 
 | Variable | Read by | Default |
 | --- | --- | --- |
-| `BACKEND_URL` | Next.js server | `http://127.0.0.1:8080` |
+| `BACKEND_URL` | Next.js server | Bundled problems, `http://127.0.0.1:8080` for accounts and health |
 | `SPRING_DATASOURCE_URL` | Spring Boot | `jdbc:postgresql://127.0.0.1:5432/quantrounds` |
 | `SPRING_DATASOURCE_USERNAME` | Spring Boot | `quantrounds` |
 | `SPRING_DATASOURCE_PASSWORD` | Spring Boot | Required for the local database |
@@ -51,15 +51,18 @@ Set port overrides separately for the two processes. Compose uses its internal s
 
 ## Practice workspace
 
-| Problem | Focus | Difficulty |
-| --- | --- | --- |
-| Market Data Gap | Detect lost messages | Easy |
-| Tightest Spread | Compare valid quotes | Easy |
-| Latency Percentile | Select a nearest-rank sample | Medium |
-| Ring Buffer Overruns | Handle wraparound and overwrites | Medium |
-| Sweep the Book | Fill buy orders across price levels | Hard |
+Search 20 problems by title, summary and topic. Combine difficulty, topic, solved status and bookmark filters. Share a filtered URL or open a problem and step through the matching results in the editor. Bookmarks, solved state and drafts stay in the current browser.
 
-Each exercise has seven public cases, a hint and a worked C++20 solution. Desktop uses Monaco. Narrow screens use a plain code field. Drafts, bookmarks and completion flags stay in the browser for the current origin. If local storage is unavailable, changes last only for the current page session.
+| Topic | Example | Difficulty |
+| --- | --- | --- |
+| Market Data | Market Data Gap | Easy |
+| Trading Systems | Position Limits | Easy |
+| Performance | Latency Percentile | Medium |
+| Data Structures | LRU Cache Misses | Medium |
+| Order Books | Auction Clearing Price | Hard |
+| Networking | Packet Reassembly | Hard |
+
+Each exercise has seven public cases, a hint and a worked C++20 solution. Desktop uses Monaco. Narrow screens use a plain code field. If local storage is unavailable, changes last only for the current page session.
 
 **Execution model.** On first run, a Web Worker loads about 30 MB of compiler assets from this application. It compiles the submitted function and a small harness to WebAssembly using Clang. Each case starts in a fresh WASI instance. The UI compares printed integers with expected values and highlights the first failure. The worker can be stopped and has time and output limits. No submitted code goes to the Java service.
 
@@ -77,13 +80,13 @@ npm run build
 npm start
 ```
 
-The tests load the same worker script and WASM compiler used in the browser. They check all 35 expected values, compiler diagnostics, output limits, cancellation, the health probe and the account proxy. The production start script prepares the static assets for Next.js standalone mode.
+The tests load the same worker script and WASM compiler used in the browser. They check all 140 expected values, the problem catalog, filters, compiler diagnostics, output limits, cancellation, the health probe and the account proxy. The production start script prepares the static assets for Next.js standalone mode.
 
 For the backend, create a separate database named `quantrounds_test` with the same owner and credentials. In your test shell, set `SPRING_DATASOURCE_URL` to `jdbc:postgresql://127.0.0.1:5432/quantrounds_test`. Run `.\mvnw.cmd verify` on Windows or `sh ./mvnw verify` on Linux and macOS from `backend/`. Tests exercise migrations, concurrent account creation, HTTP sessions and logout without using live provider credentials.
 
 ## Where to work
 
-- [Problem definitions, test cases and solutions](frontend/src/lib/problems.ts)
+- [Challenge files](frontend/content/problems) and [how to publish them](docs/problems.md)
 - [Workspace](frontend/src/components/workspace.tsx) and [editor](frontend/src/components/code-editor.tsx)
 - [Runner and harness](frontend/src/lib/runner.ts) and [compiler worker](frontend/public/runner.js)
 - [Spring Boot application](backend/src/main/java/com/quantrounds)

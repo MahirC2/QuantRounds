@@ -4,7 +4,8 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { createContext, runInContext } from 'node:vm'
-import { problems } from '../src/lib/problems'
+import { readBundledProblems } from '../src/lib/problem-source'
+import { toProblem } from '../src/lib/problems'
 import { createRunner } from '../src/lib/runner'
 
 const bundle = createRequire(import.meta.url).resolve('@live-codes/clang-wasm/iife/toolchain')
@@ -42,6 +43,7 @@ class LocalWorker {
 }
 
 test('C++ practice runner', async (t) => {
+  const problems = (await readBundledProblems()).map(toProblem)
   const runner = createRunner()
   Object.assign(globalThis, { Worker: LocalWorker })
   t.after(() => {

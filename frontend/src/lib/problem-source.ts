@@ -1,0 +1,58 @@
+import { readdir, readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { cache } from 'react'
+import { toProblem, toSummary, type Problem, type ProblemContent, type ProblemSummary } from './problems'
+
+const directory = join(process.cwd(), 'content', 'problems')
+type FileProblem = ProblemContent & { position: number }
+
+export async function readBundledProblems(): Promise<FileProblem[]> {
+  const files = (await readdir(directory)).filter(file => file.endsWith('.json'))
+  const problems = await Promise.all(files.map(async file => {
+    const problem: FileProblem = JSON.parse(await readFile(join(directory, file), 'utf8'))
+    if (file !== problem.slug + '.json') throw new Error(`Invalid problem filename: ${file}`)
+    return problem
+  }))
+  return problems.sort((a, b) => a.position - b.position)
+}
+
+const bundled = cache(readBundledProblems)
+
+async function request(path: string) {
+  return fetch(new URL('/api/problems' + path, process.env.BACKEND_URL), {
+    cache: 'no-store',
+    redirect: 'error',
+    signal: AbortSignal.timeout(4000),
+  })
+}
+
+// File mode keeps the frontend-only workflow. A managed bank never falls back
+// to its seed files, even if the API is down or a problem was unpublished.
+export const getCatalog = cache(async (): Promise<ProblemSummary[] | null> => {
+  if (!process.env.BACKEND_URL) return (await bundled()).map(toSummary)
+  try {
+    const response = await request('')
+    if (!response.ok) return null
+    const summaries: ProblemSummary[] = await response.json()
+    return Array.isArray(summaries) ? summaries : null
+  } catch {
+    return null
+  }
+})
+
+export const getProblem = cache(async (slug: string): Promise<Problem | undefined | null> => {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return undefined
+  if (!process.env.BACKEND_URL) {
+    const problem = (await bundled()).find(item => item.slug === slug)
+    return problem && toProblem(problem)
+  }
+  try {
+    const response = await request('/' + slug)
+    if (response.status === 404) return undefined
+    if (!response.ok) return null
+    const content: ProblemContent = await response.json()
+    return content.slug === slug ? toProblem(content) : null
+  } catch {
+    return null
+  }
+})

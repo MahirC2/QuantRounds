@@ -1,0 +1,55 @@
+{
+  "position": 18,
+  "slug": "token-bucket",
+  "title": "Token Bucket",
+  "summary": "Count the messages a gateway accepts under a burst limit and periodic token refills.",
+  "topic": "Networking",
+  "difficulty": "Medium",
+  "description": [
+    "A gateway starts at time 0 with a full bucket of capacity tokens. It adds one token at each positive multiple of interval microseconds. Any token added to a full bucket is lost. The refill schedule stays fixed, even while the bucket is full.",
+    "Each timestamp in arrivals represents one message. Apply any refill at that timestamp before processing the messages in input order. Accept a message and spend one token if possible. Otherwise drop it immediately.",
+    "Return the number of accepted messages. Long idle periods may separate arrivals."
+  ],
+  "constraints": [
+    "0 ≤ arrivals.size() ≤ 200,000",
+    "0 ≤ arrivals[i] ≤ 10¹², in nondecreasing order",
+    "1 ≤ capacity ≤ 100,000",
+    "1 ≤ interval ≤ 10⁹",
+    "Do not loop over individual refills."
+  ],
+  "hint": "Divide each timestamp by the interval. The difference between consecutive quotients tells you how many refill ticks passed, even across a long idle period.",
+  "functionName": "acceptedMessages",
+  "explanation": "At time t, exactly ⌊t / interval⌋ refill ticks have occurred. Subtract the previous tick count, add those tokens and cap the result at capacity. Updating the tick count on every arrival discards excess refills permanently. This takes O(n) time and O(1) extra space.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nint acceptedMessages(const std::vector<long long>& arrivals,\n                     int capacity, int interval) {\n    // TODO: Simulate refills and count accepted messages.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nint acceptedMessages(const std::vector<long long>& arrivals,\n                     int capacity, int interval) {\n    long long tokens = capacity;\n    long long previousTick = 0;\n    int accepted = 0;\n    for (long long time : arrivals) {\n        const long long tick = time / interval;\n        tokens = std::min<long long>(capacity, tokens + tick - previousTick);\n        previousTick = tick;\n        if (tokens > 0) {\n            --tokens;\n            ++accepted;\n        }\n    }\n    return accepted;\n}",
+  "cases": [
+    {
+      "input": "[0, 0, 1, 5, 5, 10], 2, 5",
+      "expected": "4"
+    },
+    {
+      "input": "[4, 5, 9, 10], 1, 5",
+      "expected": "3"
+    },
+    {
+      "input": "[0, 1, 2, 3, 4], 1, 10",
+      "expected": "1"
+    },
+    {
+      "input": "[40, 40, 40, 41, 42], 2, 2",
+      "expected": "3"
+    },
+    {
+      "input": "[1, 3, 6, 9, 12], 1, 4",
+      "expected": "4"
+    },
+    {
+      "input": "[], 5, 1",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 0, 1000000000000, 1000000000000, 1000000000000], 2, 1",
+      "expected": "4"
+    }
+  ]
+}

@@ -1,4 +1,8 @@
 import Image from 'next/image'
+import Link from 'next/link'
+import { connection } from 'next/server'
+import { getCatalog } from '@/lib/problem-source'
+import { BankNotice } from '@/components/bank-notice'
 import { ChevronDown, CheckCheck, CodeXml, Grid2X2, MousePointerClick, Terminal } from 'lucide-react'
 import { Brand } from '@/components/brand'
 import { Catalog, Header, StartButton } from '@/components/catalog'
@@ -12,14 +16,16 @@ const steps = [
 
 const questions = [
   ['Do I need to install a compiler?', 'No. On the first run, your browser downloads about 30 MB of compiler files. Clang compiles your C++20 solution to WebAssembly and runs the tests locally.'],
-  ['Do I need an account?', 'You can try all five problems without signing up. Drafts, bookmarks, and completed problems are saved in this browser when local storage is available.'],
+  ['Do I need an account?', 'You can try every problem without signing up. Drafts, bookmarks, and completed problems are saved in this browser when local storage is available.'],
   ['What C++ experience do I need?', 'Start with the easy problems if you know functions, loops, and vectors. The harder problems ask you to reason about data structures, execution order, and edge cases.'],
   ['Can I measure the latency of my solution?', 'These tests check correctness. Browser execution times depend on the device and WebAssembly runtime, so they cannot predict the latency of a native trading system.'],
 ]
 
-export default function Home() {
+export default async function Home() {
+  await connection()
+  const problems = await getCatalog()
   return <>
-    <Header />
+    <Header problems={problems ?? []} />
     <main>
       <section className="hero">
         <div className="wrap">
@@ -31,13 +37,13 @@ export default function Home() {
             <h1>Master low-latency<br/><span>C++ engineering.</span></h1>
             <p>Prepare for high-frequency trading interviews with C++ challenges on market data, latency, and order books.</p>
             <div className="hero-actions">
-              <StartButton />
-              <Button asChild variant="outline" size="lg"><a href="#problems"><Grid2X2 size={16}/> Browse problems</a></Button>
+              <StartButton problems={problems ?? []} />
+              <Button asChild variant="outline" size="lg"><Link href="/problems"><Grid2X2 size={16}/> Browse problems</Link></Button>
             </div>
           </div>
         </div>
       </section>
-      <Catalog />
+      {problems?.length ? <Catalog problems={problems} /> : <BankNotice unavailable={problems === null} />}
       <section id="how-it-works" className="wrap section-pad border-t border-border" aria-labelledby="how-heading">
         <h2 id="how-heading">How it works</h2>
         <div className="mt-9 grid gap-8 md:grid-cols-3 md:gap-14">
@@ -62,7 +68,7 @@ export default function Home() {
     </main>
     <footer className="border-t border-border">
       <div className="wrap flex flex-wrap items-center justify-between gap-5 py-8"><Brand />
-        <a href="#problems" className="text-sm text-muted-foreground hover:text-white">Back to problems ↑</a>
+        <Link href="/problems" className="text-sm text-muted-foreground hover:text-white">Browse problems →</Link>
       </div>
     </footer>
   </>

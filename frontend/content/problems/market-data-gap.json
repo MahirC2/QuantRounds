@@ -1,0 +1,52 @@
+{
+  "position": 1,
+  "slug": "market-data-gap",
+  "title": "Market Data Gap",
+  "summary": "Detect the first missing message in a stream of exchange sequence numbers.",
+  "topic": "Market Data",
+  "difficulty": "Easy",
+  "description": [
+    "An exchange numbers each message one higher than the previous one. Your feed handler receives a strictly increasing list of sequence numbers, but some messages may have been lost.",
+    "Return the first missing sequence number between the first and last received messages. Return -1 if there is no gap or if fewer than two messages arrived."
+  ],
+  "constraints": [
+    "0 ≤ seq.size() ≤ 100,000",
+    "1 ≤ seq[i] ≤ 10¹²",
+    "seq[i] < seq[i + 1] for every adjacent pair"
+  ],
+  "hint": "For each adjacent pair, what number should have followed the smaller one?",
+  "starter": "#include <vector>\n\nlong long firstGap(const std::vector<long long>& seq) {\n    // TODO: Find the first missing sequence number.\n    return -1;\n}",
+  "reference": "#include <vector>\n\nlong long firstGap(const std::vector<long long>& seq) {\n    for (std::size_t i = 1; i < seq.size(); ++i) {\n        const long long expected = seq[i - 1] + 1;\n        if (seq[i] != expected) {\n            return expected;\n        }\n    }\n    return -1;\n}",
+  "explanation": "Scan the sorted feed from left to right. At the first jump, the previous sequence number plus one is the earliest missing message. Starting at index 1 also handles empty and single-message feeds. The scan takes O(n) time and O(1) extra space.",
+  "functionName": "firstGap",
+  "cases": [
+    {
+      "input": "[101, 102, 104]",
+      "expected": "103"
+    },
+    {
+      "input": "[7, 8, 9, 10]",
+      "expected": "-1"
+    },
+    {
+      "input": "[2, 6, 7, 10]",
+      "expected": "3"
+    },
+    {
+      "input": "[]",
+      "expected": "-1"
+    },
+    {
+      "input": "[42]",
+      "expected": "-1"
+    },
+    {
+      "input": "[2147483647, 2147483649]",
+      "expected": "2147483648"
+    },
+    {
+      "input": "[91, 92, 93, 94, 99]",
+      "expected": "95"
+    }
+  ]
+}
