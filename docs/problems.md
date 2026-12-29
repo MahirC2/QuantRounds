@@ -1,6 +1,6 @@
 # Managing the problem bank
 
-Open [the bank](http://127.0.0.1:3000/problems) or a [filtered networking list](http://127.0.0.1:3000/problems?topic=Networking&sort=Title). Multiple search terms can match across the title, slug, summary, topic and difficulty. The URL records your search, filters and sort order. Each browser applies its own saved and solved flags. Previous and next follow the selected list. The current challenge stays in the navigation sequence while you solve or unbookmark it.
+Open [the bank](http://127.0.0.1:3000/problems) or a [filtered networking list](http://127.0.0.1:3000/problems?topic=Networking&sort=Title). Multiple search terms can match across the title, slug, summary, topic and difficulty. The URL records your search, filters and sort order. Each viewer sees their own [progress](progress.md) and bookmarks. Previous and next follow the selected list. The current challenge stays in the navigation sequence while you solve or unbookmark it.
 
 ## Add or change an exercise
 

@@ -1,6 +1,6 @@
 # QuantRounds accounts
 
-All practice pages work as a guest. The account button appears in the site header and the editor. With no provider configured it shows guest mode. With either credential pair configured, it offers the available sign-in methods. Drafts, bookmarks and solved flags stay in local storage for now. A shared browser profile shares those items across sign-ins.
+All practice pages work as a guest. The account button appears in the site header and the editor. With no provider configured it shows guest mode. With either credential pair configured, it offers the available sign-in methods. Signed-in drafts, bookmarks, practice and [submission history](progress.md) belong to the account. Guest data stays in the browser profile unless you choose drafts to copy from the dashboard.
 
 ## Configure a development provider
 

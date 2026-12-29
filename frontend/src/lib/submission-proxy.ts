@@ -1,18 +1,18 @@
 import { maxSourceBytes, problemSlug, submissionId, submissionView } from './submissions'
 
 const maxRequestBytes = 128 * 1024
-const headers = {
+export const privateHeaders = {
   'Cache-Control': 'private, no-store',
   'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff',
 }
 
-function reject(status: number) {
-  return new Response(null, { status, headers })
+export function reject(status: number) {
+  return new Response(null, { status, headers: privateHeaders })
 }
 
 // Bound streamed bodies too. Content-Length is optional for a POST.
-async function readPayload(request: Request) {
+export async function readJsonBody(request: Request): Promise<Record<string, unknown> | Response> {
   if (Number(request.headers.get('Content-Length')) > maxRequestBytes) return reject(413)
   const reader = request.body?.getReader()
   if (!reader) return reject(400)
@@ -30,10 +30,8 @@ async function readPayload(request: Request) {
       }
       body += decoder.decode(value, { stream: true })
     }
-    const { slug, source } = JSON.parse(body + decoder.decode())
-    if (typeof slug !== 'string' || !problemSlug.test(slug) || typeof source !== 'string' || !source.trim()) return reject(400)
-    if (new TextEncoder().encode(source).length > maxSourceBytes) return reject(413)
-    return { slug, source }
+    const data = JSON.parse(body + decoder.decode())
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : reject(400)
   } catch {
     return reject(400)
   } finally {
@@ -57,9 +55,17 @@ export async function proxySubmission(request: Request) {
     const csrf = request.headers.get('X-CSRF-TOKEN')
     if (!csrf) return reject(403)
     if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return reject(400)
-    const payload = await readPayload(request)
+    const payload = await readJsonBody(request)
     if (payload instanceof Response) return payload
-    submission = payload
+    const { slug, source } = payload
+    if (typeof slug !== 'string' || !problemSlug.test(slug) || typeof source !== 'string' || !source.trim()) return reject(400)
+    if (new TextEncoder().encode(source).length > maxSourceBytes) return reject(413)
+    submission = { slug, source }
+    const owner = request.headers.get('X-Progress-Owner')
+    if (owner) {
+      if (owner !== 'guest' && !submissionId.test(owner)) return reject(400)
+      outgoing.set('X-Progress-Owner', owner)
+    }
     outgoing.set('X-CSRF-TOKEN', csrf)
     outgoing.set('Content-Type', 'application/json')
   }
@@ -74,7 +80,7 @@ export async function proxySubmission(request: Request) {
     if (response.status !== (create ? 202 : 200) || !response.headers.get('content-type')?.includes('application/json')) return reject(503)
     const view = submissionView(await response.json())
     if (!view || (submission ? view.slug !== submission.slug : view.id !== id)) return reject(503)
-    return Response.json(view, { status: response.status, headers })
+    return Response.json(view, { status: response.status, headers: privateHeaders })
   } catch {
     return reject(503)
   }

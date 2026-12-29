@@ -21,16 +21,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContextImpl;
-import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
-import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import static com.quantrounds.security.AccountSessions.signedIn;
 import static com.quantrounds.submission.SubmissionQueue.Status.*;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -130,19 +126,65 @@ class SubmissionTest {
         }
     }
 
-    private MockHttpSession signedIn(UUID account) {
-        var roles = List.of(new SimpleGrantedAuthority("ROLE_USER"));
-        var user = new DefaultOAuth2User(roles, Map.of("accountId", account), "accountId");
-        var context = new SecurityContextImpl(new OAuth2AuthenticationToken(user, roles, "github"));
-        var session = new MockHttpSession();
-        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
-        return session;
+    @Test
+    void submissionOwnerHintPreventsCrossSessionWrites() throws Exception {
+        var account = accounts.signIn("google", UUID.randomUUID().toString(), "Coder");
+        try {
+            var guest = new MockHttpSession();
+            var owner = signedIn(account.id());
+            mvc.perform(submit(guest, SLUG, SOURCE).header("X-Progress-Owner", account.id()))
+                    .andExpect(status().isForbidden());
+            mvc.perform(submit(owner, SLUG, SOURCE).header("X-Progress-Owner", "guest"))
+                    .andExpect(status().isForbidden());
+            mvc.perform(submit(owner, SLUG, SOURCE).header("X-Progress-Owner", UUID.randomUUID()))
+                    .andExpect(status().isForbidden());
+            mvc.perform(submit(owner, SLUG, SOURCE).header("X-Progress-Owner", account.id()))
+                    .andExpect(status().isAccepted());
+        } finally {
+            jdbc.sql("DELETE FROM accounts WHERE id = ?").param(account.id()).update();
+        }
+    }
+
+    @Test
+    void onlyAccountSourceSurvivesGradingAndGuestExpiry() throws Exception {
+        var account = accounts.signIn("github", UUID.randomUUID().toString(), "Coder");
+        UUID archived;
+        try {
+            var owner = signedIn(account.id());
+            archived = enqueue(owner);
+            var job = queue.claim().orElseThrow();
+            assertThat(job.id()).isEqualTo(archived);
+            queue.complete(archived, new Verdict(ACCEPTED, 12));
+            UUID guest = enqueue(new MockHttpSession());
+            assertThat(queue.claim().orElseThrow().id()).isEqualTo(guest);
+            queue.complete(guest, new Verdict(WRONG_ANSWER, 1));
+
+            assertThat(jdbc.sql("SELECT source IS NULL FROM submissions WHERE id=?")
+                    .param(guest).query(Boolean.class).single()).isTrue();
+            jdbc.sql("UPDATE submissions SET finished_at = now() - interval '2 days' WHERE id IN (?, ?)")
+                    .params(archived, guest).update();
+            queue.expire();
+            assertThat(jdbc.sql("SELECT count(*) FROM submissions WHERE id=?").param(guest)
+                    .query(Integer.class).single()).isZero();
+            assertThat(jdbc.sql("SELECT program IS NULL AND expected IS NULL FROM submissions WHERE id=?")
+                    .param(archived).query(Boolean.class).single()).isTrue();
+            mvc.perform(get("/api/history/" + archived).session(signedIn(account.id())))
+                    .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                    .andExpect(jsonPath("$.source").value(SOURCE)).andExpect(jsonPath("$.hasSource").value(true))
+                    .andExpect(jsonPath("$.program").doesNotExist()).andExpect(jsonPath("$.expected").doesNotExist());
+            mvc.perform(get("/api/history/" + archived).session(signedIn(UUID.randomUUID())))
+                    .andExpect(status().isNotFound());
+        } finally {
+            jdbc.sql("DELETE FROM accounts WHERE id = ?").param(account.id()).update();
+        }
+        assertThat(jdbc.sql("SELECT count(*) FROM submissions WHERE id = ?")
+                .param(archived).query(Integer.class).single()).isZero();
     }
 
     @Test
     void concurrentClaimsAndAbandonedWorkAreHandledOnce() throws Exception {
         var owner = new Owner(null, UUID.randomUUID());
-        var entry = queue.offer(owner, SLUG, programs.create(SLUG, SOURCE).orElseThrow()).orElseThrow();
+        var entry = queue.offer(owner, SLUG, SOURCE, programs.create(SLUG, SOURCE).orElseThrow()).orElseThrow();
         ids.add(entry.id());
         try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
             var a = pool.submit(queue::claim);

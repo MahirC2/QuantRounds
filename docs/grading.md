@@ -7,7 +7,7 @@ Start the full stack from the repository root with `docker compose up -d --build
 3. To check the full flow, submit the original starter, then open **Solution**, select **Load solution in editor** and submit again. The starter should receive **Wrong answer**. The reference should show **Accepted** with 12/12. Loading a solution replaces the draft, so save any work you want to keep first.
 4. If you edit during grading, the result is labeled as belonging to an earlier draft. A refresh in the same tab can recover a pending job by ID. **Check status** polls an existing job without sending code again.
 
-The server reports an aggregate verdict and pass count. A compiler error, crash, timeout or incorrect number of output lines yields zero passes. Use the browser tests for diagnostics. Browser bookmarks and solved flags still live on the current device. An accepted submission also marks a problem solved there.
+The server reports an aggregate verdict and pass count. A compiler error, crash, timeout or incorrect number of output lines yields zero passes. Use the browser tests for diagnostics. An accepted submission marks the problem solved. Signed-in users can reopen submitted code in [dashboard history](progress.md).
 
 ## Local execution
 
@@ -41,7 +41,7 @@ The browser sends same-origin requests through Next.js. Spring enforces CSRF on 
 
 The source cap is 32 KiB UTF-8 and the request cap is 128 KiB. The PostgreSQL queue accepts at most one active job per owner, ten submissions per owner per minute and sixteen active jobs overall. Overload returns 429. Each API instance claims work with `FOR UPDATE SKIP LOCKED`, commits the claim and contacts the grader outside the transaction. The local grader accepts one job at a time. Use one API replica for this setup.
 
-Queue entries capture the exact program and expected output when accepted. The worker clears both fields on completion or expiry. Verdict metadata expires after a day. Cleanup runs periodically. A queue wait over three minutes or an abandoned running job over 100 seconds fails closed. The API never automatically resends a possibly executed job. For a grader failure, check `docker compose ps` and `docker compose logs --tail 40 api grader`. Keep logs private.
+Queue entries capture the full grading program and expected output. The worker clears both fields on completion or expiry. Cleanup removes guest verdicts after one day. Signed-in submissions keep the original learner code and verdict in PostgreSQL for account history. A queue wait over three minutes or an abandoned running job over 100 seconds fails closed. The API never automatically resends a possibly executed job. For a grader failure, check `docker compose ps` and `docker compose logs --tail 40 api grader`. Keep logs private.
 
 ## Adding grading cases
 

@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Activity, ArrowRight, ArrowUpRight, Bookmark, ChartNoAxesColumn, CheckCircle2, CodeXml, Layers, Network, Radio, Repeat2, X } from 'lucide-react'
 import type { ProblemSummary } from '@/lib/problems'
 import { filterQuery } from '@/lib/problem-filter'
-import { useLocalValue, useProblemFlags, useProgress } from '@/lib/storage'
+import { useAccountProgress, useLocalValue, useProblemFlags, useProgress } from '@/lib/storage'
 import { Difficulty, SaveButton } from './problem-meta'
 import { Button } from './ui/button'
 import { Brand } from './brand'
@@ -73,7 +73,7 @@ export function Catalog({ problems }: CatalogProps) {
       {!matches.length && <div className="col-span-full rounded-xl border border-dashed border-border p-10 text-center">
         <Bookmark size={22} className="mx-auto mb-3 text-primary" />
         <h3 className="mb-3 text-lg font-medium">{filter === 'Saved' ? 'No saved problems yet' : 'No problems at this difficulty'}</h3>
-        {filter === 'Saved' && <p className="mb-5 text-sm text-muted-foreground">Use the bookmark on a problem to keep it here in this browser.</p>}
+        {filter === 'Saved' && <p className="mb-5 text-sm text-muted-foreground">Use the bookmark on a problem to keep it here.</p>}
         <Button variant="outline" onClick={() => setFilter('All')}>Show all problems</Button>
       </div>}
     </div>
@@ -85,15 +85,17 @@ export function Catalog({ problems }: CatalogProps) {
   </section>
 }
 
-export function Header({ problems, bank = false }: CatalogProps & { bank?: boolean }) {
+export function Header({ problems, bank = false, dashboard = false }: CatalogProps & { bank?: boolean; dashboard?: boolean }) {
+  const { user, syncFailed, retrySync, error, refresh } = useAccountProgress()
   const [expanded, setExpanded] = useState(false)
   const [last] = useLocalValue('last', '')
   const selected = problems.find(p => p.slug === last) || problems[0]
-  return <header className="site-header">
+  return <><header className="site-header">
     <div className="wrap relative flex h-full items-center justify-between">
       <Brand />
       <nav id="site-nav" aria-label="Main navigation" data-open={expanded}>
         <Link href="/problems" aria-current={bank ? 'page' : undefined} onClick={() => setExpanded(false)}>Problems</Link>
+        <Link href="/dashboard" aria-current={dashboard ? 'page' : undefined} onClick={() => setExpanded(false)}>Dashboard</Link>
         <Link href="/#how-it-works" onClick={() => setExpanded(false)}>How it works</Link>
         <Link href="/#faq" onClick={() => setExpanded(false)}>FAQ</Link>
       </nav>
@@ -108,6 +110,10 @@ export function Header({ problems, bank = false }: CatalogProps & { bank?: boole
       </button>
     </div>
   </header>
+  {user && (syncFailed || error) && <div role="alert" className="flex flex-wrap items-center justify-center gap-3 bg-amber-300/10 p-3 text-sm text-amber-200">
+    {error ? 'Progress couldn’t load.' : 'Some changes haven’t synced. Check your drafts for conflicts.'}
+    <button className="underline" onClick={() => error ? void refresh() : void retrySync()}>Retry</button>
+  </div>}</>
 }
 
 export function StartButton({ problems }: CatalogProps) {

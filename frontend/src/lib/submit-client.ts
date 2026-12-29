@@ -17,14 +17,14 @@ async function request(path: string, signal: AbortSignal, options: RequestInit =
 
 // Only an explicit Submit action may create a job. A failed POST could have
 // reached the queue, so polling and network recovery never repeat it.
-export async function enqueue(slug: string, source: string, signal: AbortSignal) {
+export async function enqueue(slug: string, source: string, signal: AbortSignal, owner = 'guest') {
   if (new TextEncoder().encode(source).length > maxSourceBytes) throw new SubmissionFailure(413)
-  const { csrfToken } = await request('/api/session', signal)
-  if (!csrfToken || typeof csrfToken !== 'string') throw new SubmissionFailure(403)
+  const { csrfToken, user } = await request('/api/session', signal)
+  if (!csrfToken || typeof csrfToken !== 'string' || (user?.id ?? 'guest') !== owner) throw new SubmissionFailure(403)
   signal.throwIfAborted()
   const view = submissionView(await request('/api/submissions', signal, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken, 'X-Progress-Owner': owner },
     body: JSON.stringify({ slug, source }),
   }))
   if (!view || view.slug !== slug) throw new SubmissionFailure(503)

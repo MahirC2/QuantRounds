@@ -13,10 +13,10 @@ type Attempt = {
 
 // Keep only a pending identifier in tab storage. After a reload we can show
 // the earlier verdict but cannot claim it belongs to the current editor text.
-export function useSubmission(slug: string) {
+export function useSubmission(slug: string, owner: string) {
   const [attempt, setAttempt] = useState<Attempt>()
   const active = useRef<AbortController | null>(null)
-  const key = 'quantrounds:v1:pending:' + slug
+  const key = 'quantrounds:v1:pending:' + (owner === 'guest' ? '' : owner + ':') + slug
 
   const track = useCallback(async (source: string | undefined, resumeId?: string) => {
     if (active.current) return
@@ -35,7 +35,7 @@ export function useSubmission(slug: string) {
       setAttempt({ source })
       if (!id) {
         if (source === undefined) return
-        const view = await enqueue(slug, source, signal)
+        const view = await enqueue(slug, source, signal, owner)
         if (signal.aborted) return
         setAttempt({ source, view })
         if (!pending(view)) return
@@ -53,7 +53,7 @@ export function useSubmission(slug: string) {
     } finally {
       if (active.current === task) active.current = null
     }
-  }, [slug, key])
+  }, [slug, key, owner])
 
   useEffect(() => {
     let mounted = true

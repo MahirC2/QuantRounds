@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { ArrowUpDown, Bookmark, CheckCircle2, ChevronDown, ChevronRight, Search, SearchX, X } from 'lucide-react'
 import { difficulties, type ProblemSummary } from '@/lib/problems'
-import { filterProblems, filterQuery, readFilters, topicsOf, type Filters } from '@/lib/problem-filter'
+import { filterProblems, filterQuery, readFilters, statuses, topicsOf, type Filters } from '@/lib/problem-filter'
 import { useProblemFlags, useProgress } from '@/lib/storage'
 import { Difficulty, SaveButton } from './problem-meta'
 import { TopicIcon } from './catalog'
@@ -32,6 +32,8 @@ function ProblemRow({ problem, query }: { problem: ProblemSummary; query: string
         {flags.solved && <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
           <CheckCircle2 size={14} aria-hidden="true"/> Solved
         </span>}
+        {!flags.solved && (flags.attempted ? <span className="text-xs text-amber-300">Attempted</span>
+          : flags.practiced && <span className="text-xs text-sky-300">Practiced</span>)}
       </h2>
       <p>{problem.summary}</p>
     </div>
@@ -66,12 +68,12 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] }) {
         <h1>Problem bank</h1>
         <p>{problems.length} C++ challenges across {topics.length} topics</p>
       </div>
-      <div className="bank-progress" title="Progress is saved in this browser">
+      <div className="bank-progress" title="Solved means an accepted submission on all public and hidden cases">
         <div className="flex items-center justify-between gap-5">
           <span className="flex items-center gap-2"><CheckCircle2 size={15} className="text-primary"/> Solved</span>
           <span className="tabular-nums"><strong>{count}</strong> / {problems.length}</span>
         </div>
-        <progress aria-label="Solved in this browser" max={problems.length} value={count} />
+        <progress aria-label="Solved problems" max={problems.length} value={count} />
       </div>
     </div>
     <div className="bank-tools" role="search" aria-label="Filter problems">
@@ -85,7 +87,7 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] }) {
       </div>
       <Choice label="All topics" options={topics} value={filters.topic} change={topic => update({ topic })}/>
       <Choice label="Difficulty" options={difficulties} value={filters.difficulty} change={difficulty => update({ difficulty })}/>
-      <Choice label="Status" options={['Solved', 'Unsolved']} value={filters.status} change={status => update({ status })}/>
+      <Choice label="Status" options={statuses} value={filters.status} change={status => update({ status })}/>
       <button className="bank-saved" aria-pressed={filters.saved} onClick={() => update({ saved: !filters.saved })}>
         <Bookmark size={16} fill={filters.saved ? 'currentColor' : 'none'} /> Saved
       </button>
@@ -108,7 +110,7 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] }) {
       {emptySaved ? <Bookmark className="mx-auto mb-4 text-primary"/> : <SearchX className="mx-auto mb-4 text-primary"/>}
       <h2 className="text-xl">{emptySaved ? 'No saved problems yet' : 'No matching problems'}</h2>
       <p className="mt-2 mb-5 text-sm text-muted-foreground">
-        {emptySaved ? 'Use the bookmark on a problem to keep it here in this browser.' : 'Try a different search or clear your filters.'}
+        {emptySaved ? 'Use the bookmark on a problem to keep it here.' : 'Try a different search or clear your filters.'}
       </p>
       <Button variant="outline" onClick={() => update(null)}>Show all problems</Button>
     </div>}

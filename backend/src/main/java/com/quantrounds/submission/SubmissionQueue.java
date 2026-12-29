@@ -33,7 +33,7 @@ class SubmissionQueue {
     }
 
     @Transactional
-    Optional<View> offer(Owner owner, String slug, Program program) {
+    Optional<View> offer(Owner owner, String slug, String source, Program program) {
         // Serialize just the short admission check across API replicas.
         jdbc.sql("SELECT pg_advisory_xact_lock(37041)").query((rs, row) -> true).single();
         boolean busy = jdbc.sql("""
@@ -45,11 +45,12 @@ class SubmissionQueue {
                 """).param("owner", owner.id()).query(Boolean.class).single();
         if (busy) return Optional.empty();
         return jdbc.sql("""
-                INSERT INTO submissions(id, slug, account_id, guest_id, program, expected, total)
-                VALUES (:id, :slug, :account, :guest, :program, :expected, :total)
+                INSERT INTO submissions(id, slug, account_id, guest_id, source, program, expected, total)
+                VALUES (:id, :slug, :account, :guest, :source, :program, :expected, :total)
                 RETURNING id, slug, status, passed, total
                 """).param("id", UUID.randomUUID()).param("slug", slug)
                 .param("account", owner.accountId(), Types.OTHER).param("guest", owner.guestId(), Types.OTHER)
+                .param("source", owner.accountId() == null ? null : source, Types.VARCHAR)
                 .param("program", program.source()).param("expected", String.join("\n", program.answers()))
                 .param("total", program.answers().size()).query(View.class).optional();
     }
@@ -88,6 +89,7 @@ class SubmissionQueue {
                 WHERE (status = 'RUNNING' AND started_at < now() - interval '100 seconds')
                    OR (status = 'QUEUED' AND created_at <= now() - interval '3 minutes')
                 """).update();
-        jdbc.sql("DELETE FROM submissions WHERE finished_at < now() - interval '1 day'").update();
+        jdbc.sql("DELETE FROM submissions WHERE guest_id IS NOT NULL AND finished_at < now() - interval '1 day'")
+                .update();
     }
 }

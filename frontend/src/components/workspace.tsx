@@ -8,7 +8,9 @@ import { useSearchParams } from 'next/navigation'
 import type { Problem, ProblemSummary } from '@/lib/problems'
 import { filterProblems, filterQuery, readFilters, topicsOf } from '@/lib/problem-filter'
 import { createRunner } from '@/lib/runner'
-import { useLocalValue, useProblemFlags, useProgress } from '@/lib/storage'
+import { useAccountProgress, useDraft, useLocalValue, useProblemFlags, useProgress } from '@/lib/storage'
+import { pending } from '@/lib/submissions'
+import { DraftAlert, RestoreSubmission, saveLabels } from './draft-tools'
 import { Brand } from './brand'
 import { AccountMenu } from './account-menu'
 import { Instructions } from './instructions'
@@ -45,17 +47,37 @@ function ProblemNav({ catalog, slug }: { catalog: ProblemSummary[]; slug: string
 
 type Result = { source: string; outputs?: string[]; error?: string }
 
-export function Workspace({ problem, problems }: { problem: Problem; problems: ProblemSummary[] }) {
-  const [code, saveCode] = useLocalValue('draft:' + problem.slug, problem.starter)
+type WorkspaceProps = { problem: Problem; problems: ProblemSummary[] }
+
+export function Workspace(props: WorkspaceProps) {
+  const { user, ready, error, refresh } = useAccountProgress()
+  if (!ready || (user && error)) return <main className="wrap py-8">
+    <Brand />
+    {!ready ? <p role="status" className="mt-12 text-sm text-muted-foreground">Loading your draft…</p> :
+      <div role="alert" className="mt-12 space-y-4">
+        <h1 className="text-xl font-semibold">Couldn’t load your saved draft</h1>
+        <Button onClick={() => void refresh()}>Try again</Button>
+        <AccountMenu />
+      </div>}
+  </main>
+  const owner = user?.id ?? 'guest'
+  return <EditorSession key={owner + ':' + props.problem.slug} {...props} owner={owner}/>
+}
+
+function EditorSession({ problem, problems, owner }: WorkspaceProps & { owner: string }) {
+  const draft = useDraft(problem.slug, problem.starter)
+  const { code, saveCode } = draft
   const [, setLast] = useLocalValue('last', '')
-  const { solved, markSolved } = useProblemFlags(problem.slug)
+  const { markPracticed, markAttempted, markAccepted } = useProblemFlags(problem.slug)
   const [expanded, setExpanded] = useState(false)
   const [runner] = useState(createRunner)
   const [status, setStatus] = useState('')
   const [selected, select] = useState(0)
   const [result, setResult] = useState<Result>()
   const [panel, setPanel] = useState<'tests' | 'submission'>()
-  const submission = useSubmission(problem.slug)
+  const submission = useSubmission(problem.slug, owner)
+  const recorded = useRef<string | null>(null)
+  const restoreId = useSearchParams().get('submission')
   const showSubmission = panel ? panel === 'submission' : !!submission.attempt
   const [replacement, setReplacement] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -68,8 +90,12 @@ export function Workspace({ problem, problems }: { problem: Problem; problems: P
   }, [runner, problem.slug, setLast])
 
   useEffect(() => {
-    if (!solved && submission.attempt?.view?.status === 'ACCEPTED') markSolved()
-  }, [solved, submission.attempt, markSolved])
+    const view = submission.attempt?.view
+    if (!view || pending(view) || view.id === recorded.current || view.status === 'GRADER_ERROR') return
+    recorded.current = view.id
+    if (view.status === 'ACCEPTED') markAccepted()
+    else markAttempted()
+  }, [submission.attempt, markAccepted, markAttempted])
 
   function replace(next: string) {
     if (code === next) return
@@ -101,7 +127,7 @@ export function Workspace({ problem, problems }: { problem: Problem; problems: P
       const failure = problem.cases.findIndex((test, i) => outputs[i] !== test.expected)
       select(Math.max(failure, 0))
       setResult({ source: code, outputs })
-      if (failure < 0) markSolved()
+      if (failure < 0) markPracticed()
     } catch (error) {
       setResult({ source: code, error: error instanceof Error ? error.message : 'Unable to run tests.' })
     } finally {
@@ -131,7 +157,8 @@ export function Workspace({ problem, problems }: { problem: Problem; problems: P
       <section className="panel editor" aria-label="Code">
         <div className="panel-bar">
           <h2><CodeXml size={17} /> Code</h2>
-          <span className="ml-auto font-mono text-xs text-muted-foreground">C++20</span>
+          <span className="ml-auto text-xs text-muted-foreground">{saveLabels[draft.status]}</span>
+          <span className="hidden font-mono text-xs text-muted-foreground min-[450px]:inline">C++20</span>
           <Button size="icon" variant="ghost" disabled={busy || code === problem.starter} title="Reset starter code" aria-label="Reset starter code" onClick={() => replace(problem.starter)}>
             <RotateCcw size={15}/>
           </Button>
@@ -140,6 +167,7 @@ export function Workspace({ problem, problems }: { problem: Problem; problems: P
             {expanded ? <Minimize2 size={15}/> : <Maximize2 size={15}/>}
           </Button>
         </div>
+        <DraftAlert draft={draft} />
         <div className="editor-body"><CodeEditor code={code} changeCode={saveCode} busy={busy}/></div>
       </section>
       <TestCases cases={problem.cases} status={status} outputs={current?.outputs} error={current?.error}
@@ -147,6 +175,7 @@ export function Workspace({ problem, problems }: { problem: Problem; problems: P
         <SubmissionPanel attempt={submission.attempt} code={code} retry={submission.retry}/>
       </TestCases>
     </main>
+    {restoreId && <RestoreSubmission key={restoreId} id={restoreId} signedIn={owner !== 'guest'} slug={problem.slug} saveCode={saveCode} />}
     <dialog ref={dialog} aria-labelledby="replace-heading" className="m-auto w-[min(90%,390px)] rounded-xl border border-border bg-[#13191e] p-6 text-white backdrop:bg-black/70">
       <h2 id="replace-heading" className="text-xl">Replace your draft?</h2>
       <p className="mt-3 mb-6 text-sm text-muted-foreground">This will replace your edits with the {replacement === problem.reference ? 'reference solution' : 'original starter code'}.</p>

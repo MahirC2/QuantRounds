@@ -49,6 +49,11 @@ class SubmissionController {
         if (!judge.configured()) return error(503);
         Owner owner = owner(user, request.getSession(false));
         if (owner == null) return error(401);
+        // A tab can still hold a draft from an earlier session. This hint
+        // guards against an account switch, never grants access.
+        String expectedOwner = request.getHeader("X-Progress-Owner");
+        String actualOwner = owner.accountId() == null ? "guest" : owner.accountId().toString();
+        if (expectedOwner != null && !actualOwner.equals(expectedOwner)) return error(403);
         if (request.getContentLengthLong() > MAX_BODY) return error(413);
         byte[] body = request.getInputStream().readNBytes(MAX_BODY + 1);
         if (body.length > MAX_BODY) return error(413);
@@ -73,7 +78,7 @@ class SubmissionController {
             return error(503);
         }
         if (program == null) return error(404);
-        return queue.offer(owner, slug, program)
+        return queue.offer(owner, slug, source, program)
                 .map(view -> ResponseEntity.accepted().cacheControl(noStore()).body(view))
                 .orElseGet(() -> error(429));
     }

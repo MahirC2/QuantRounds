@@ -22,6 +22,8 @@ export function Instructions({ problem, onLoad, busy }: Props) {
         <Difficulty level={problem.difficulty} />
         <span>{problem.topic}</span>
         {flags.solved && <span className="flex items-center gap-1.5 text-primary"><CheckCircle2 size={14} /> Solved</span>}
+        {!flags.solved && (flags.attempted ? <span className="text-amber-300">Attempted</span>
+          : flags.practiced && <span className="text-sky-300" title="Public tests passed. Submit to solve.">Practiced</span>)}
       </div>
       {solution ? <>
         <h2>Approach</h2>
