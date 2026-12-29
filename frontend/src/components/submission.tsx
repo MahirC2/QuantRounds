@@ -102,6 +102,10 @@ const problems: Record<number, string> = {
   503: 'The server couldn’t confirm your submission. You can still run public tests in this browser.',
 }
 
+export function submissionErrorMessage(status: number) {
+  return problems[status] ?? problems[503]
+}
+
 export function SubmissionPanel({ attempt, code, retry }: {
   attempt?: Attempt; code: string; retry: () => void
 }) {
@@ -114,7 +118,7 @@ export function SubmissionPanel({ attempt, code, retry }: {
   const waiting = !error && (!view || pending(view))
   const success = view?.status === 'ACCEPTED'
   const [title, message] = error
-    ? [retryId ? 'Status unavailable' : 'Submission unavailable', problems[error] ?? problems[503]]
+    ? [retryId ? 'Status unavailable' : 'Submission unavailable', submissionErrorMessage(error)]
     : view ? verdicts[view.status] : [source === undefined ? 'Checking status' : 'Submitting', 'Connecting to the grader…']
   return <div className="case-body verdict" role="status" aria-atomic="true">
     <h3 className={waiting ? '' : success ? 'success' : 'failure'}>

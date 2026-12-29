@@ -9,21 +9,25 @@ type Props = {
   error?: string
   selected: number
   select: (i: number) => void
-  showSubmission: boolean
-  setPanel: (panel: 'tests' | 'submission') => void
-  children: ReactNode
+  submission?: {
+    visible: boolean
+    select: (panel: 'tests' | 'submission') => void
+    content: ReactNode
+  }
 }
 
-export function TestCases({ cases, status, outputs, error, selected, select, showSubmission, setPanel, children }: Props) {
+export function TestCases({ cases, status, outputs, error, selected, select, submission }: Props) {
   const passed = cases.map(({ expected }, i) => outputs?.[i] === expected)
   const count = passed.filter(Boolean).length
   const allPassed = count === cases.length
 
-  return <section id="test-cases" aria-label="Test cases and submission" className="panel cases">
+  return <section id="test-cases" aria-label={submission ? 'Test cases and submission' : 'Public test cases'} className="panel cases">
     <div className="panel-bar">
-      <button aria-pressed={!showSubmission} onClick={() => setPanel('tests')}><FlaskConical size={16} /> Test cases</button>
-      <button aria-pressed={showSubmission} onClick={() => setPanel('submission')}><CloudUpload size={16}/> Submission</button>
-      {!showSubmission && <div className="test-status ml-auto flex items-center gap-2 text-[13px]" role="status">
+      {submission ? <>
+        <button aria-pressed={!submission.visible} onClick={() => submission.select('tests')}><FlaskConical size={16} /> Test cases</button>
+        <button aria-pressed={submission.visible} onClick={() => submission.select('submission')}><CloudUpload size={16}/> Submission</button>
+      </> : <h2><FlaskConical size={16} /> Public test cases</h2>}
+      {!submission?.visible && <div className="test-status ml-auto flex items-center gap-2 text-[13px]" role="status">
         {status ? <><LoaderCircle size={15} className="animate-spin text-primary" /> {status}</>
           : error ? <span className="failure">Run failed</span>
           : outputs && <span className={allPassed ? 'success' : 'failure'}>
@@ -31,7 +35,7 @@ export function TestCases({ cases, status, outputs, error, selected, select, sho
           </span>}
       </div>}
     </div>
-    {showSubmission ? children : <div className="case-body" key={error ? 'diagnostics' : 'examples'}>
+    {submission?.visible ? submission.content : <div className="case-body" key={error ? 'diagnostics' : 'examples'}>
       {error ? <pre className="whitespace-pre-wrap text-[#ffaba1]">{error}</pre> : <>
         <div className="case-picker" role="group" aria-label="Choose a test case">
           {cases.map((test, i) =>

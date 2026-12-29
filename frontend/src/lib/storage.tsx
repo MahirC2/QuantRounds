@@ -112,10 +112,13 @@ export function useLocalValue(key: string, fallback: string) {
   const name = id ? 'account:' + id + ':' + key : key
   const value = useSyncExternalStore(subscribe,
     () => state.ready && !state.error ? read(name) ?? fallback : fallback, () => fallback)
-  const save = useCallback((next: string) => {
+  const save = useCallback((next: string | ((previous: string) => string)) => {
     const current = store.snapshot()
-    if (current.ready && !current.error && current.user?.id === id) write(name, next)
-  }, [store, id, name])
+    if (!current.ready || current.error || current.user?.id !== id) return
+    const previous = read(name) ?? fallback
+    const value = typeof next === 'function' ? next(previous) : next
+    if (value !== previous) write(name, value)
+  }, [store, id, name, fallback])
   return [value, save] as const
 }
 

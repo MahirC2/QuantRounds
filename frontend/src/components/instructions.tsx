@@ -7,6 +7,16 @@ import { Button } from './ui/button'
 
 type Props = { problem: Problem; onLoad: () => void; busy: boolean }
 
+export function ProblemDescription({ problem }: { problem: Pick<Problem, 'description' | 'cases' | 'constraints'> }) {
+  return <>
+    {problem.description.map(text => <p key={text}>{text}</p>)}
+    <h2>Example</h2>
+    <pre><span>Input    </span>{problem.cases[0].input}{'\n'}<span>Output   </span>{problem.cases[0].expected}</pre>
+    <h2>Constraints</h2>
+    <ul>{problem.constraints.map(text => <li key={text}>{text}</li>)}</ul>
+  </>
+}
+
 export function Instructions({ problem, onLoad, busy }: Props) {
   const [solution, setSolution] = useState(false)
   const flags = useProblemFlags(problem.slug)
@@ -32,11 +42,7 @@ export function Instructions({ problem, onLoad, busy }: Props) {
         <pre><code>{problem.reference}</code></pre>
         <Button variant="outline" disabled={busy} onClick={onLoad}>Load solution in editor</Button>
       </> : <>
-        {problem.description.map(text => <p key={text}>{text}</p>)}
-        <h2>Example</h2>
-        <pre><span>Input    </span>{problem.cases[0].input}{'\n'}<span>Output   </span>{problem.cases[0].expected}</pre>
-        <h2>Constraints</h2>
-        <ul>{problem.constraints.map(text => <li key={text}>{text}</li>)}</ul>
+        <ProblemDescription problem={problem} />
         <details>
           <summary><Lightbulb size={16}/> Hint <ChevronDown size={16} className="ml-auto"/></summary>
           <p>{problem.hint}</p>

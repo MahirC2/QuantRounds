@@ -21,4 +21,6 @@ Open [Learn](http://127.0.0.1:3000/learn) for short lessons and ordered exercise
 
 The [HRT software engineering prep guide](http://127.0.0.1:3000/learn/hrt-software-engineering) groups original practice by coding, debugging, and technical design. It uses the same solved status as the problem bank, so an accepted submission counts in both the guide and the main path.
 
+The [timed coding assessment](http://127.0.0.1:3000/learn/assessment) includes two C++ problems and a single 45-minute practice clock. The clock and assessment drafts stay in the current browser, including after a reload. Submit each solution before the round ends. Review shows the last submission per problem and keeps any unsubmitted draft available. A submission in the grader can finish after the clock expires.
+
 Keep Spring Boot as a modular monolith. Only isolated grading services may compile user submissions. The public deployment needs a separate execution host. Phase 5.5 reports whole-run CPU time and memory. Phase 9 needs a separate workload for repeatable latency benchmarks.

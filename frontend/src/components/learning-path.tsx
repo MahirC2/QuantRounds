@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { ArrowDown, ArrowRight, CheckCircle2, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { assessmentHref } from '@/lib/assessment'
 import { hrtPrepHref } from '@/lib/hrt-prep'
 import { pathProblemHref, pathProgress, type PathModule } from '@/lib/learning-path'
 import { statusOf, type Progress } from '@/lib/problem-filter'
@@ -97,9 +98,14 @@ export function QuantDeveloperPath({ modules }: { modules: PathModule[] }) {
       <div>
         <h1 id="path-title">Quant Developer Path</h1>
         <p>Learn how trading systems handle data, manage orders, and respond under tight latency constraints. Apply each lesson in the C++ editor.</p>
-        <Link href={hrtPrepHref} className="path-related">
-          HRT software engineering prep <ArrowRight size={15} aria-hidden="true" />
-        </Link>
+        <div className="flex flex-wrap gap-x-5">
+          <Link href={assessmentHref} className="path-related">
+            Timed coding assessment <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+          <Link href={hrtPrepHref} className="path-related">
+            HRT software engineering prep <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
       <PracticeProgress summary={pathProgress(modules, progress.solved)} ready={ready} error={error} />
     </section>
