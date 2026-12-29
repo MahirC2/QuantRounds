@@ -21,6 +21,19 @@ RUN set -eu; \
       'int main(){std::cout << std::popcount(7u);}' > /tmp/test.cpp; \
     /usr/local/qr/usr/bin/g++ --sysroot=/usr/local/qr -B/usr/local/qr/usr/bin/ -static -std=c++20 -pthread /tmp/test.cpp -o /tmp/test; \
     test "$(/tmp/test)" = 3; rm /tmp/test /tmp/test.cpp
+
+# CE 1.13.1 calls prune_dead_workers on a remote Resque worker from the
+# server's PID namespace. It deregisters healthy workers it cannot see.
+# Keep /workers read-only and ignore expired Redis heartbeats instead.
+RUN set -eu; \
+    controller=/api/app/controllers/health_controller.rb; \
+    grep -Fq 'Resque.workers.first.try(:prune_dead_workers)' "$controller"; \
+    grep -Fq 'Resque.workers.each do |worker|' "$controller"; \
+    sed -i \
+      -e 's/Resque\.workers\.first\.try(:prune_dead_workers)/expired = Resque::Worker.all_workers_with_expired_heartbeats.map { |w| w.id }/' \
+      -e '/Resque\.workers\.each do |worker|/a\      next if expired.include?(worker.id)' \
+      "$controller"; \
+    ruby -c "$controller"
 USER judge0
 ENTRYPOINT ["/bin/bash", "/api/qr-start"]
 CMD ["server"]

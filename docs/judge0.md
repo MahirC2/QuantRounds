@@ -21,6 +21,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\judge0.ps1 ver
 
 The verification job calls the [Judge0 submissions API](https://ce.judge0.com/) on the internal network. Its C++20 program requires a Linux x86-64 target and uses `std::popcount`. It checks the output, time and memory and deletes the temporary submission.
 
+The image registers the empty queue at startup. It also patches the CE 1.13.1 `/workers` health check to ignore expired Redis heartbeats without unregistering workers. The original check searches the API container for process IDs that only exist in the worker container.
+
 For a full application test, use Node.js 24 in a local development stack with guest submissions enabled. No npm install is needed. The test uses two fresh guest sessions, sends concurrent starter and reference submissions and checks a deliberate compiler error. Add `--all` to try all 20 reference solutions, with a pause for the per-owner submission quota.
 
 ```powershell
