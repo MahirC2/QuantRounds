@@ -9,7 +9,11 @@ Start the full stack from the repository root with `docker compose up -d --build
 
 The server reports an aggregate verdict and pass count. A compiler error, crash, timeout or incorrect number of output lines yields zero passes. Use the browser tests for diagnostics. An accepted submission marks the problem solved. Signed-in users can reopen submitted code in [dashboard history](progress.md).
 
-## Local execution
+## Native execution
+
+The [Judge0 Compose setup](judge0.md) runs Judge0 CE, native GCC, two workers, PostgreSQL and Redis locally. The API asks for CPU time and memory in addition to status and output. The editor and history show these measurements when available. Timings cover the full program across all cases and exclude compilation and queue wait. Older results and the bundled WebAssembly service omit them.
+
+## Default WebAssembly execution
 
 Compose starts a separate [local grader](../grader) with the pinned Clang WebAssembly toolchain. It implements the small subset of the [Judge0 CE submission API](https://ce.judge0.com/) used by Spring. No external account or API key is required. The default setup sends code only to this local stack.
 
@@ -28,7 +32,7 @@ Point the backend at an operator-controlled Judge0 instance only if it is author
 | `JUDGE0_AUTH_TOKEN` | Optional server-side `X-Auth-Token` value. Leave blank for the bundled service. |
 | `SUBMISSIONS_ALLOW_GUESTS` | Defaults to `true` in local Compose. Set to `false` to require sign-in. |
 
-Run `docker compose up -d --force-recreate api` after changing settings. The adapter sends a Base64 program to `POST /submissions?base64_encoded=true&wait=false`, polls the returned token, and requests only status and stdout. The remote instance must accept the compiler option, disabled networking, a 2-second CPU limit, 3-second wall limit, 131072 KiB memory and 16 KiB file limit. The API never sends the answer key. It compares output lines itself and withholds diagnostics, tokens, generated code and individual hidden results. A remote service may retain its copy of the program. Use a service with appropriate isolation and retention settings.
+Run `docker compose up -d --force-recreate api` after changing external settings. The adapter sends a Base64 program to `POST /submissions?base64_encoded=true&wait=false`, polls the returned token, and requests status, stdout, time and memory. The remote instance must accept the compiler option, disabled networking, a 2-second CPU limit, 3-second wall limit, 131072 KiB memory and 16 KiB file limit. The API never sends the answer key. It compares output lines itself and withholds diagnostics, tokens, generated code and individual hidden results. A remote service may retain its copy of the program. Use a service with appropriate isolation and retention settings.
 
 ## Queue and session behavior
 
@@ -36,7 +40,7 @@ The browser sends same-origin requests through Next.js. Spring enforces CSRF on 
 
 | Request | Result |
 | --- | --- |
-| `POST /api/submissions` with `X-CSRF-TOKEN` and JSON `{ "slug": "...", "source": "..." }` | 202 with `id`, `slug`, `status`, `passed` and `total` |
+| `POST /api/submissions` with `X-CSRF-TOKEN` and JSON `{ "slug": "...", "source": "..." }` | 202 with `id`, `slug`, `status`, `passed` and `total`. Finished jobs may also have `timeMs` and `memoryKiB`. |
 | `GET /api/submissions/{id}` | 200 with the same fields for the owner. An unknown or inaccessible ID returns 404 for another valid session. |
 
 The source cap is 32 KiB UTF-8 and the request cap is 128 KiB. The PostgreSQL queue accepts at most one active job per owner, ten submissions per owner per minute and sixteen active jobs overall. Overload returns 429. Each API instance claims work with `FOR UPDATE SKIP LOCKED`, commits the claim and contacts the grader outside the transaction. The local grader accepts one job at a time. Use one API replica for this setup.

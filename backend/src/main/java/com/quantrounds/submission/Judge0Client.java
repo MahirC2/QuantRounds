@@ -1,6 +1,7 @@
 package com.quantrounds.submission;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -13,6 +14,8 @@ import java.util.Map;
 import com.quantrounds.submission.SubmissionQueue.Job;
 import com.quantrounds.submission.SubmissionQueue.Verdict;
 import jakarta.annotation.PreDestroy;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -23,19 +26,23 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 @Component
 class Judge0Client {
+    private static final Logger log = LoggerFactory.getLogger(Judge0Client.class);
     private final String base;
     private final String token;
     private final int language;
+    private final boolean deleteFinished;
     private final ObjectMapper json;
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(3)).followRedirects(HttpClient.Redirect.NEVER).build();
 
     Judge0Client(@Value("${JUDGE0_URL:}") String base,
                  @Value("${JUDGE0_AUTH_TOKEN:}") String token,
-                 @Value("${JUDGE0_CPP_LANGUAGE_ID:54}") int language, ObjectMapper json) {
+                 @Value("${JUDGE0_CPP_LANGUAGE_ID:54}") int language,
+                 @Value("${JUDGE0_DELETE_FINISHED:false}") boolean deleteFinished, ObjectMapper json) {
         this.base = base.replaceFirst("/+$", "");
         this.token = token;
         this.language = language;
+        this.deleteFinished = deleteFinished;
         this.json = json;
         if (configured()) {
             URI uri = URI.create(this.base);
@@ -48,6 +55,12 @@ class Judge0Client {
 
     boolean configured() {
         return !base.isBlank();
+    }
+
+    int workers(int requested) {
+        if (requested < 1 || requested > 4) throw new IllegalArgumentException("JUDGE0_WORKERS must be 1 to 4");
+        // The Compose WebAssembly service accepts one request at a time.
+        return configured() && !"grader".equalsIgnoreCase(URI.create(base).getHost()) ? requested : 1;
     }
 
     @PreDestroy
@@ -77,10 +90,11 @@ class Judge0Client {
         while (System.nanoTime() - start < Duration.ofSeconds(70).toNanos()) {
             Thread.sleep(interval);
             interval = Math.min(1000, interval * 2);
-            var result = send(builder("/" + handle + "?base64_encoded=true&fields=status,stdout").GET(), 200);
+            var result = send(builder("/" + handle + "?base64_encoded=true&fields=status,stdout,time,memory").GET(), 200);
             int status = result.path("status").path("id").asInt(0);
             if (status == 1 || status == 2) continue;
-            return switch (status) {
+            if (deleteFinished && status >= 3 && status <= 14) deleteResult(handle);
+            Verdict verdict = switch (status) {
                 case 3 -> compare(job.answers(), result.path("stdout").asString(""));
                 case 4 -> Verdict.error(WRONG_ANSWER);
                 case 5 -> Verdict.error(TIME_LIMIT_EXCEEDED);
@@ -88,8 +102,45 @@ class Judge0Client {
                 case 7, 8, 9, 10, 11, 12, 14 -> Verdict.error(RUNTIME_ERROR);
                 default -> Verdict.error(GRADER_ERROR);
             };
+            return measured(verdict, result);
         }
         return Verdict.error(GRADER_ERROR);
+    }
+
+    // Judge0 stores the full harness. Our private deployment authorizes deletion
+    // with the same internal credential. Cleanup cannot invalidate a received result.
+    private void deleteResult(String handle) {
+        try {
+            var request = builder("/" + handle + "?fields=status&base64_encoded=true")
+                    .timeout(Duration.ofSeconds(2)).DELETE();
+            if (!token.isBlank()) request.header("X-Auth-User", token);
+            var response = client.send(request.build(), BodyHandlers.limiting(BodyHandlers.discarding(), 65536));
+            if (response.statusCode() == 200 || response.statusCode() == 204 || response.statusCode() == 404) return;
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        } catch (IOException | RuntimeException ignored) {
+            // Omit the URL, body, and exception text, which might contain credentials.
+        }
+        log.warn("Could not confirm Judge0 submission cleanup");
+    }
+
+    // Judge0 serializes CPU seconds as a decimal string. Missing or malformed
+    // telemetry must never turn a valid grading result into an outage.
+    static Verdict measured(Verdict verdict, JsonNode result) {
+        if (verdict.status() == GRADER_ERROR || verdict.status() == COMPILATION_ERROR) return verdict;
+        BigDecimal timeMs = null;
+        Integer memoryKiB = null;
+        String seconds = result.path("time").asString("");
+        if (seconds.matches("[0-9]{1,2}(\\.[0-9]{1,6})?")) {
+            BigDecimal ms = new BigDecimal(seconds).movePointRight(3);
+            if (ms.compareTo(BigDecimal.valueOf(60000)) <= 0) timeMs = ms;
+        }
+        JsonNode memory = result.path("memory");
+        if (memory.isIntegralNumber() && memory.canConvertToInt()) {
+            int kib = memory.asInt();
+            if (kib >= 0 && kib <= 1048576) memoryKiB = kib;
+        }
+        return new Verdict(verdict.status(), verdict.passed(), timeMs, memoryKiB);
     }
 
     private HttpRequest.Builder builder(String suffix) {

@@ -1,11 +1,13 @@
 package com.quantrounds.progress;
 
+import java.math.BigDecimal;
 import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -13,10 +15,13 @@ import org.springframework.stereotype.Repository;
 class SubmissionHistory {
     private static final int PAGE_SIZE = 20;
 
-    record Entry(UUID id, String slug, String status, int passed, int total,
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record Entry(UUID id, String slug, String status, int passed, int total, BigDecimal timeMs, Integer memoryKiB,
                  OffsetDateTime createdAt, boolean hasSource) {}
-    record Detail(UUID id, String slug, String status, int passed, int total,
-                  OffsetDateTime createdAt, boolean hasSource, String source) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record Detail(UUID id, String slug, String status, int passed, int total, BigDecimal timeMs, Integer memoryKiB,
+                  OffsetDateTime createdAt, boolean hasSource,
+                  @JsonInclude(JsonInclude.Include.ALWAYS) String source) {}
     record Page(List<Entry> items, UUID nextCursor) {}
 
     private final JdbcClient jdbc;
@@ -38,7 +43,8 @@ class SubmissionHistory {
             if (cutoff == null) return Optional.empty();
         }
         var rows = jdbc.sql("""
-                SELECT id, slug, status, passed, total, created_at, source IS NOT NULL AS has_source
+                SELECT id, slug, status, passed, total, time_ms, memory_kib AS "memoryKiB",
+                       created_at, source IS NOT NULL AS has_source
                 FROM submissions
                 WHERE account_id = :account AND (:slug IS NULL OR slug = :slug)
                   AND (CAST(:before AS uuid) IS NULL OR (created_at, id) < (:cutoff, :before))
@@ -53,7 +59,8 @@ class SubmissionHistory {
 
     Optional<Detail> find(UUID account, UUID id) {
         return jdbc.sql("""
-                SELECT id, slug, status, passed, total, created_at, source IS NOT NULL AS has_source, source
+                SELECT id, slug, status, passed, total, time_ms, memory_kib AS "memoryKiB",
+                       created_at, source IS NOT NULL AS has_source, source
                 FROM submissions WHERE account_id = ? AND id = ?
                 """).params(account, id).query(Detail.class).optional();
     }

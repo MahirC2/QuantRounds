@@ -10,6 +10,16 @@ For the complete stack, copy [.env.example](.env.example) to `.env` at the repos
 
 Open [QuantRounds](http://127.0.0.1:3000), the [problem bank](http://127.0.0.1:3000/problems) or the [first exercise](http://127.0.0.1:3000/problems/market-data-gap). Use the same hostname as `APP_PUBLIC_URL` for the whole sign-in flow.
 
+### Native C++20 with Judge0
+
+For native Linux grading on x86-64, start Docker Desktop in Linux container mode. Keep your existing `.env` and run the following command from the repository root.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\judge0.ps1 up
+```
+
+The [Judge0 guide](docs/judge0.md) covers requirements, verification, resource limits and switching back. The script checks native compilation before starting QuantRounds with Judge0. Use it for subsequent starts too. Plain `docker compose up` selects the default WebAssembly grader. **Run tests** always runs in the browser.
+
 For development, run the two services independently. Guest practice works with just the frontend, which reads the bundled public problems by default. To use the PostgreSQL catalog during local development, set `BACKEND_URL=http://127.0.0.1:8080` in the web server environment. Compose already configures this.
 
 ### Web

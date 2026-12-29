@@ -6,7 +6,8 @@ import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAler
   CircleX, Clock3, CodeXml, Copy, History as HistoryIcon, LoaderCircle, RefreshCw, X } from 'lucide-react'
 import { fetchHistoryDetail, fetchHistoryPage, hasNewVerdict, HistoryError, type HistoryItem } from '@/lib/history'
 import type { ProblemSummary } from '@/lib/problems'
-import { pending, type Submission } from '@/lib/submissions'
+import { hasMetrics, pending, type Submission } from '@/lib/submissions'
+import { ExecutionMetrics } from './execution-metrics'
 import { Button } from './ui/button'
 import './history.css'
 
@@ -97,6 +98,7 @@ function SavedCode({ item, problem, onSessionExpired }: {
   if (!data) return <RequestState {...state} />
   const source = data.source
   if (!source || data.slug !== item.slug) return <p className="history-notice">This submission has no saved code.</p>
+  const latest = pending(data) && item.status !== 'QUEUED' ? item : data
   async function copy(code: string) {
     try {
       await navigator.clipboard.writeText(code)
@@ -107,9 +109,10 @@ function SavedCode({ item, problem, onSessionExpired }: {
   }
   return <>
     <div className="history-code-meta">
-      <Verdict status={pending(data) && item.status !== 'QUEUED' ? item.status : data.status} />
+      <Verdict status={latest.status} />
       <time dateTime={data.createdAt}>{timestamps.format(new Date(data.createdAt))}</time>
     </div>
+    <ExecutionMetrics view={latest} />
     <pre tabIndex={0} aria-label="Submitted C++20 source"><code>{source}</code></pre>
     {copied === 'failed' && <p className="history-copy-error" role="alert">Select the code above to copy it manually.</p>}
     <div className="history-code-actions">
@@ -146,10 +149,12 @@ function HistoryRows({ problems, slug, before, page, onPage, onSessionExpired, o
       <Link href={slug ? '/problems/' + slug : '/problems'}>{slug ? 'Open problem' : 'Browse problems'} <ChevronRight size={15}/></Link>
     </Button>
   </div>
+  const measured = data.items.some(hasMetrics)
   return <>
     <table className="history-table" aria-label="Submissions, newest first">
       <thead><tr>
         <th scope="col">Problem</th><th scope="col">Verdict</th><th scope="col">Passed</th>
+        {measured && <th scope="col">Execution</th>}
         <th scope="col">Submitted</th><th scope="col"><span className="sr-only">Saved code</span></th>
       </tr></thead>
       <tbody>
@@ -164,6 +169,9 @@ function HistoryRows({ problems, slug, before, page, onPage, onSessionExpired, o
             <td>{pending(item) || item.status === 'GRADER_ERROR' ? '—' : <>
               {item.passed} / {item.total}<span className="sr-only"> cases passed</span>
             </>}</td>
+            {measured && <td className="history-metrics">
+              {hasMetrics(item) ? <ExecutionMetrics view={item} compact/> : <span className="history-unmeasured">—</span>}
+            </td>}
             <td><time dateTime={item.createdAt}>{date}</time></td>
             <td>{item.hasSource ? <Button size="sm" variant="ghost" aria-haspopup="dialog"
               aria-label={'View code for ' + (problem?.title ?? item.slug) + ', ' + date}

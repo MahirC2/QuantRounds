@@ -19,7 +19,7 @@ const questions = [
   ['What happens when I submit?', 'Run tests checks the public examples in this browser. Passing them marks the problem as practiced. Submit sends your code to the grader. Passing every public and hidden case marks the problem as solved. Signed-in submissions are saved in your history.'],
   ['Do I need an account?', 'You can try every problem as a guest. Guest drafts and bookmarks stay in this browser. Sign in to sync drafts and bookmarks, track your streak and review past submissions. You can choose which guest drafts to import.'],
   ['What C++ experience do I need?', 'Start with the easy problems if you know functions, loops, and vectors. The harder problems ask you to reason about data structures, execution order, and edge cases.'],
-  ['Can I measure the latency of my solution?', 'These tests check correctness. Browser execution times depend on the device and WebAssembly runtime, so they cannot predict the latency of a native trading system.'],
+  ['Can I measure the latency of my solution?', 'When the grader reports CPU time or peak memory, you’ll see those measurements for the entire test run. They include the test code and can vary between runs. Measuring the latency of a single operation requires a separate benchmark.'],
 ]
 
 export default async function Home() {

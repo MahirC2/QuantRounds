@@ -57,6 +57,15 @@ test('rejects malformed results, repeated entries, unrelated problems and untrus
   }
 })
 
+test('history and saved code retain per-run measurements alongside older unmeasured entries', () => {
+  const measured = { ...entry, timeMs: 0.012, memoryKiB: 3480 }
+  const legacy = { ...entry, id: other, hasSource: false }
+  const detail = { ...measured, source, ...internal, stdout: 'private' }
+  assert.deepEqual(historyPage({ items: [detail, { ...legacy, timeMs: null, memoryKiB: null }], nextCursor: null }),
+    { items: [measured, legacy], nextCursor: null })
+  assert.deepEqual(historyDetail(detail, entry.id), { ...measured, source })
+})
+
 test('fetches only validated list and detail routes without caching or following redirects', async t => {
   const signal = new AbortController().signal
   const requests: string[] = []

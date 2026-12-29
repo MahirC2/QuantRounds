@@ -1,11 +1,14 @@
 package com.quantrounds.submission;
 
+import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -30,6 +33,8 @@ import static com.quantrounds.security.AccountSessions.signedIn;
 import static com.quantrounds.submission.SubmissionQueue.Status.*;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -154,7 +159,7 @@ class SubmissionTest {
             archived = enqueue(owner);
             var job = queue.claim().orElseThrow();
             assertThat(job.id()).isEqualTo(archived);
-            queue.complete(archived, new Verdict(ACCEPTED, 12));
+            queue.complete(archived, new Verdict(ACCEPTED, 12, new BigDecimal("1.125"), 3064));
             UUID guest = enqueue(new MockHttpSession());
             assertThat(queue.claim().orElseThrow().id()).isEqualTo(guest);
             queue.complete(guest, new Verdict(WRONG_ANSWER, 1));
@@ -168,8 +173,13 @@ class SubmissionTest {
                     .query(Integer.class).single()).isZero();
             assertThat(jdbc.sql("SELECT program IS NULL AND expected IS NULL FROM submissions WHERE id=?")
                     .param(archived).query(Boolean.class).single()).isTrue();
+            mvc.perform(get("/api/history").session(signedIn(account.id())))
+                    .andExpect(jsonPath("$.items[0].timeMs").value(1.125))
+                    .andExpect(jsonPath("$.items[0].memoryKiB").value(3064))
+                    .andExpect(jsonPath("$.items[0].source").doesNotExist());
             mvc.perform(get("/api/history/" + archived).session(signedIn(account.id())))
                     .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                    .andExpect(jsonPath("$.timeMs").value(1.125)).andExpect(jsonPath("$.memoryKiB").value(3064))
                     .andExpect(jsonPath("$.source").value(SOURCE)).andExpect(jsonPath("$.hasSource").value(true))
                     .andExpect(jsonPath("$.program").doesNotExist()).andExpect(jsonPath("$.expected").doesNotExist());
             mvc.perform(get("/api/history/" + archived).session(signedIn(UUID.randomUUID())))
@@ -205,6 +215,10 @@ class SubmissionTest {
         var program = programs.create(SLUG, SOURCE).orElseThrow();
         var posted = new AtomicReference<JsonNode>();
         var auth = new AtomicReference<String>();
+        var query = new AtomicReference<String>();
+        var deleted = new AtomicReference<String>();
+        var authz = new AtomicReference<String>();
+        var deleteAuth = new AtomicReference<String>();
         var polls = new AtomicInteger();
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/submissions", exchange -> {
@@ -213,33 +227,141 @@ class SubmissionTest {
             if (create) {
                 posted.set(json.readTree(exchange.getRequestBody()));
                 auth.set(exchange.getRequestHeaders().getFirst("X-Auth-Token"));
+                authz.set(exchange.getRequestHeaders().getFirst("X-Auth-User"));
                 body = Map.of("token", "test-token");
+            } else if (exchange.getRequestMethod().equals("DELETE")) {
+                deleted.set(exchange.getRequestURI().toString());
+                deleteAuth.set(exchange.getRequestHeaders().getFirst("X-Auth-Token") + " "
+                        + exchange.getRequestHeaders().getFirst("X-Auth-User"));
+                // A cleanup failure must preserve the verdict and never resubmit the job.
+                exchange.sendResponseHeaders(503, -1);
+                exchange.close();
+                return;
             } else if (!exchange.getRequestURI().getPath().equals("/submissions/test-token")) {
                 body = Map.of("status", Map.of("id", 13));
             } else if (polls.incrementAndGet() == 1) {
                 body = Map.of("status", Map.of("id", 2));
             } else {
-                body = Map.of("status", Map.of("id", 3), "stdout", encode(String.join("\n", program.answers()) + "\n"));
+                query.set(exchange.getRequestURI().getQuery());
+                body = Map.of("status", Map.of("id", 3), "stdout", encode(String.join("\n", program.answers()) + "\n"),
+                        "time", "0.003125", "memory", 4560, "stderr", "private diagnostic");
             }
             byte[] bytes = json.writeValueAsBytes(body);
             exchange.sendResponseHeaders(create ? 201 : 200, bytes.length);
             try (var out = exchange.getResponseBody()) { out.write(bytes); }
         });
         server.start();
-        var judge = new Judge0Client("http://127.0.0.1:" + server.getAddress().getPort(), "test-only", 54, json);
+        var judge = new Judge0Client("http://127.0.0.1:" + server.getAddress().getPort(), "test-only", 54, true, json);
         try {
-            new SubmissionWorker(queue, judge).process();
+            new SubmissionWorker(queue, judge, 1).process();
             assertThat(auth.get()).isEqualTo("test-only");
+            assertThat(authz.get()).isNull();
+            assertThat(deleted.get()).isEqualTo("/submissions/test-token?fields=status&base64_encoded=true");
+            assertThat(deleteAuth.get()).isEqualTo("test-only test-only");
             assertThat(posted.get().has("expected_output")).isFalse();
             assertThat(posted.get().get("enable_network").asBoolean()).isFalse();
+            assertThat(posted.get().get("compiler_options").asString()).isEqualTo("-std=c++20");
             assertThat(posted.get().get("source_code").asString()).isEqualTo(encode(program.source()));
             assertThat(polls.get()).isEqualTo(2);
+            assertThat(query.get()).isEqualTo("base64_encoded=true&fields=status,stdout,time,memory");
             mvc.perform(get(URL + "/" + id).session(session)).andExpect(jsonPath("$.status").value("ACCEPTED"))
-                    .andExpect(jsonPath("$.passed").value(12));
+                    .andExpect(jsonPath("$.passed").value(12)).andExpect(jsonPath("$.timeMs").value(3.125))
+                    .andExpect(jsonPath("$.memoryKiB").value(4560)).andExpect(jsonPath("$.stderr").doesNotExist())
+                    .andExpect(jsonPath("$.stdout").doesNotExist()).andExpect(jsonPath("$.token").doesNotExist());
         } finally {
             judge.close();
             server.stop(0);
         }
+    }
+
+    @Test
+    void measurementsAreOptionalBoundedAndIndependentOfCorrectness() throws Exception {
+        var verdict = new Verdict(WRONG_ANSWER, 4);
+        for (String invalid : List.of("{}", "{\"time\":null,\"memory\":null}",
+                "{\"time\":\"not a measurement\",\"memory\":-1}",
+                "{\"time\":\"-0.003\",\"memory\":32.5}",
+                "{\"time\":\"60.001\",\"memory\":1048577}",
+                "{\"time\":\"1e99999\",\"memory\":4294967296}")) {
+            assertThat(Judge0Client.measured(verdict, json.readTree(invalid))).isEqualTo(verdict);
+        }
+        var result = json.readTree("{\"time\":0.001,\"memory\":2088}");
+        assertThat(Judge0Client.measured(verdict, result)).isEqualTo(new Verdict(WRONG_ANSWER, 4, BigDecimal.ONE, 2088));
+        assertThat(Judge0Client.measured(Verdict.error(TIME_LIMIT_EXCEEDED), result).timeMs())
+                .isEqualByComparingTo(BigDecimal.ONE);
+        assertThat(Judge0Client.measured(Verdict.error(GRADER_ERROR), result)).isEqualTo(Verdict.error(GRADER_ERROR));
+        assertThat(Judge0Client.measured(Verdict.error(COMPILATION_ERROR), result))
+                .isEqualTo(Verdict.error(COMPILATION_ERROR));
+        assertThat(Judge0Client.measured(verdict, json.readTree("{\"time\":\"0.000\"}")))
+                .isEqualTo(new Verdict(WRONG_ANSWER, 4, BigDecimal.ZERO, null));
+        assertThat(Judge0Client.measured(verdict, json.readTree("{\"memory\":0}")))
+                .isEqualTo(new Verdict(WRONG_ANSWER, 4, null, 0));
+    }
+
+    @Test
+    void bundledWasmGraderAlwaysUsesOneSlotAndWorkerCountIsBounded() {
+        var bundled = new Judge0Client("http://grader:2358/", "", 54, false, json);
+        try {
+            assertThat(bundled.workers(4)).isEqualTo(1);
+            assertThatIllegalArgumentException().isThrownBy(() -> bundled.workers(0));
+            assertThatIllegalArgumentException().isThrownBy(() -> bundled.workers(5));
+        } finally {
+            bundled.close();
+        }
+    }
+
+    @Test
+    void concurrentWorkersClaimOnlyAsManySubmissionsAsThereAreSlots() throws Exception {
+        for (int i = 0; i < 3; i++) enqueue(new MockHttpSession());
+        var program = programs.create(SLUG, SOURCE).orElseThrow();
+        var bothRunning = new CountDownLatch(2);
+        var release = new CountDownLatch(1);
+        var posts = new AtomicInteger();
+        var deletes = new AtomicInteger();
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/submissions", exchange -> {
+            boolean create = exchange.getRequestMethod().equals("POST");
+            if (exchange.getRequestMethod().equals("DELETE")) deletes.incrementAndGet();
+            if (create) {
+                exchange.getRequestBody().readAllBytes();
+                posts.incrementAndGet();
+                bothRunning.countDown();
+                try {
+                    release.await(5, TimeUnit.SECONDS);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+            byte[] bytes = json.writeValueAsBytes(create ? Map.of("token", UUID.randomUUID().toString())
+                    : Map.of("status", Map.of("id", 3), "stdout", encode(String.join("\n", program.answers()))));
+            exchange.sendResponseHeaders(create ? 201 : 200, bytes.length);
+            try (var out = exchange.getResponseBody()) { out.write(bytes); }
+        });
+        var judge = new Judge0Client("http://127.0.0.1:" + server.getAddress().getPort(), "", 54, false, json);
+        var worker = new SubmissionWorker(queue, judge, 2);
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            server.setExecutor(executor);
+            server.start();
+            worker.start();
+            try {
+                assertThat(bothRunning.await(4, TimeUnit.SECONDS)).isTrue();
+                assertThat(currentStatuses()).containsExactlyInAnyOrder("RUNNING", "RUNNING", "QUEUED");
+                release.countDown();
+                await().atMost(8, TimeUnit.SECONDS).untilAsserted(() ->
+                        assertThat(currentStatuses()).containsOnly("ACCEPTED").hasSize(3));
+                assertThat(posts.get()).isEqualTo(3);
+                assertThat(deletes.get()).isZero();
+            } finally {
+                release.countDown();
+                worker.stop();
+                server.stop(0);
+                judge.close();
+            }
+        }
+    }
+
+    private List<String> currentStatuses() {
+        return jdbc.sql("SELECT status FROM submissions WHERE id IN (:ids)")
+                .param("ids", ids).query(String.class).list();
     }
 
     private static String encode(String value) {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { CircleAlert, CircleCheck, CloudUpload, LoaderCircle, RefreshCw } from 'lucide-react'
 import { enqueue, pollSubmission, SubmissionFailure } from '@/lib/submit-client'
 import { pending, submissionId, type Submission } from '@/lib/submissions'
+import { ExecutionMetrics } from './execution-metrics'
 import { Button } from './ui/button'
 
 type Attempt = {
@@ -126,6 +127,7 @@ export function SubmissionPanel({ attempt, code, retry }: {
       {source === undefined ? 'Restored submission. Your draft may have changed.' : 'This submission is for an earlier draft.'}
     </p>}
     <p>{message}</p>
+    {view && <ExecutionMetrics view={view} />}
     {retryId && <Button size="sm" variant="outline" className="mt-3" onClick={retry}>
       <RefreshCw size={14}/> Check status
     </Button>}

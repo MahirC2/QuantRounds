@@ -1,10 +1,12 @@
 package com.quantrounds.submission;
 
+import java.math.BigDecimal;
 import java.sql.Types;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.quantrounds.problem.GradingPrograms.Program;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -18,11 +20,13 @@ class SubmissionQueue {
     record Owner(UUID accountId, UUID guestId) {
         UUID id() { return accountId != null ? accountId : guestId; }
     }
-    record View(UUID id, String slug, Status status, int passed, int total) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record View(UUID id, String slug, Status status, int passed, int total, BigDecimal timeMs, Integer memoryKiB) {}
     record Job(UUID id, String program, String expected) {
         List<String> answers() { return expected.lines().toList(); }
     }
-    record Verdict(Status status, int passed) {
+    record Verdict(Status status, int passed, BigDecimal timeMs, Integer memoryKiB) {
+        Verdict(Status status, int passed) { this(status, passed, null, null); }
         static Verdict error(Status status) { return new Verdict(status, 0); }
     }
 
@@ -47,7 +51,7 @@ class SubmissionQueue {
         return jdbc.sql("""
                 INSERT INTO submissions(id, slug, account_id, guest_id, source, program, expected, total)
                 VALUES (:id, :slug, :account, :guest, :source, :program, :expected, :total)
-                RETURNING id, slug, status, passed, total
+                RETURNING id, slug, status, passed, total, time_ms, memory_kib AS "memoryKiB"
                 """).param("id", UUID.randomUUID()).param("slug", slug)
                 .param("account", owner.accountId(), Types.OTHER).param("guest", owner.guestId(), Types.OTHER)
                 .param("source", owner.accountId() == null ? null : source, Types.VARCHAR)
@@ -57,7 +61,7 @@ class SubmissionQueue {
 
     Optional<View> find(UUID id, Owner owner) {
         return jdbc.sql("""
-                SELECT id, slug, status, passed, total FROM submissions
+                SELECT id, slug, status, passed, total, time_ms, memory_kib AS "memoryKiB" FROM submissions
                 WHERE id = :id AND COALESCE(account_id, guest_id) = :owner
                   AND (account_id IS NOT NULL) = :signedIn
                 """).param("id", id).param("owner", owner.id()).param("signedIn", owner.accountId() != null)
@@ -77,9 +81,11 @@ class SubmissionQueue {
 
     void complete(UUID id, Verdict verdict) {
         jdbc.sql("""
-                UPDATE submissions SET status = ?, passed = ?, finished_at = now(), program = NULL, expected = NULL
+                UPDATE submissions SET status = ?, passed = ?, time_ms = ?, memory_kib = ?,
+                    finished_at = now(), program = NULL, expected = NULL
                 WHERE id = ? AND status = 'RUNNING'
-                """).params(verdict.status().name(), verdict.passed(), id).update();
+                """).params(verdict.status().name(), verdict.passed(), verdict.timeMs(), verdict.memoryKiB(), id)
+                .update();
     }
 
     // Fail closed after a crash. Resubmitting an uncertain remote job can double-charge the operator.

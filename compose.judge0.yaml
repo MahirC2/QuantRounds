@@ -1,0 +1,129 @@
+# Opt in with scripts/judge0.ps1. Keep Judge0 off the host and app DB networks.
+x-judge0-environment: &judge0-environment
+  POSTGRES_HOST: judge0-db
+  POSTGRES_DB: judge0
+  POSTGRES_USER: judge0
+  POSTGRES_PASSWORD: ${QR_JUDGE_DB_PASSWORD:?Run scripts/judge0.ps1 first}
+  REDIS_HOST: judge0-redis
+  REDIS_PASSWORD: ${QR_JUDGE_REDIS_PASSWORD:?Run scripts/judge0.ps1 first}
+  SECRET_KEY_BASE: ${QR_JUDGE_SECRET:?Run scripts/judge0.ps1 first}
+  AUTHN_TOKEN: ${QR_JUDGE_TOKEN:?Run scripts/judge0.ps1 first}
+  AUTHZ_TOKEN: ${QR_JUDGE_TOKEN:?Run scripts/judge0.ps1 first}
+  JUDGE0_TELEMETRY_ENABLE: "false"
+  COUNT: "2"
+  RAILS_SERVER_PROCESSES: "1"
+  RAILS_MAX_THREADS: "4"
+  ENABLE_COMPILER_OPTIONS: "true"
+  ALLOWED_LANGUAGES_FOR_COMPILER_OPTIONS: "C++"
+  ENABLE_SUBMISSION_DELETE: "true"
+  ENABLE_WAIT_RESULT: "false"
+  ENABLE_BATCHED_SUBMISSIONS: "false"
+  ENABLE_CALLBACKS: "false"
+  ENABLE_COMMAND_LINE_ARGUMENTS: "false"
+  ENABLE_ADDITIONAL_FILES: "false"
+  ALLOW_ENABLE_NETWORK: "false"
+  ENABLE_NETWORK: "false"
+  # Judge0 1.13.1 uses isolate's per-process limits when both are enabled.
+  # This works on cgroup v2 without remounting cgroups on the Docker host.
+  ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT: "true"
+  ENABLE_PER_PROCESS_AND_THREAD_MEMORY_LIMIT: "true"
+  MAX_PROCESSES_AND_OR_THREADS: "8"
+  MAX_MAX_PROCESSES_AND_OR_THREADS: "32"
+  MAX_MEMORY_LIMIT: "524288"
+  MAX_CPU_TIME_LIMIT: "20"
+  MAX_WALL_TIME_LIMIT: "35"
+  MAX_MAX_FILE_SIZE: "8192"
+  MAX_QUEUE_SIZE: "16"
+  SUBMISSION_CACHE_DURATION: "0"
+
+services:
+  grader:
+    profiles: [wasm]
+  api:
+    environment:
+      JUDGE0_URL: http://judge0:2358
+      JUDGE0_AUTH_TOKEN: ${QR_JUDGE_TOKEN:?Run scripts/judge0.ps1 first}
+      JUDGE0_CPP_LANGUAGE_ID: "1054"
+      JUDGE0_WORKERS: "2"
+      JUDGE0_DELETE_FINISHED: "true"
+    depends_on:
+      judge0-workers:
+        condition: service_healthy
+
+  judge0-db:
+    image: postgres:17-alpine
+    networks: [judge0-jobs]
+    environment:
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: ${QR_JUDGE_DB_PASSWORD:?Run scripts/judge0.ps1 first}
+    tmpfs:
+      - /var/lib/postgresql/data:size=384m
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U judge0 -d judge0 -h 127.0.0.1"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  judge0-redis:
+    image: redis:7.4-alpine
+    networks: [judge0-jobs]
+    environment:
+      REDIS_PASSWORD: ${QR_JUDGE_REDIS_PASSWORD:?Run scripts/judge0.ps1 first}
+    command: [sh, -ec, 'exec docker-entrypoint.sh redis-server --appendonly no --save "" --requirepass "$$REDIS_PASSWORD"']
+    tmpfs:
+      - /data:size=32m
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  judge0:
+    build: ./judge0
+    image: quantrounds-judge0:1.13.1-cpp20
+    pull_policy: build
+    networks: [grading, judge0-jobs]
+    environment: *judge0-environment
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 640m
+    pids_limit: 128
+    depends_on:
+      judge0-db:
+        condition: service_healthy
+      judge0-redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "ruby", "/api/qr-health.rb", "server"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 60s
+
+  judge0-workers:
+    image: quantrounds-judge0:1.13.1-cpp20
+    pull_policy: never
+    command: ["workers"]
+    networks: [judge0-jobs]
+    environment: *judge0-environment
+    # isolate creates its own mount, IPC, PID and network namespaces.
+    cap_add: [SYS_ADMIN]
+    mem_limit: 2g
+    cpus: 2.0
+    pids_limit: 192
+    depends_on:
+      judge0:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "ruby", "/api/qr-health.rb", "workers"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+networks:
+  judge0-jobs:
+    internal: true

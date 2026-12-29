@@ -87,6 +87,29 @@ test('only a valid new CSRF session can enqueue and failed creates are never ret
   assert.equal(fetch.mock.callCount(), 3)
 })
 
+test('status requests expose only optional bounded execution metrics alongside the verdict', async t => {
+  const verdict = { ...queued, status: 'ACCEPTED', passed: 12 }
+  const measured = { ...verdict, timeMs: 1.125, memoryKiB: 2345 }
+  t.mock.method(globalThis, 'fetch', async () => Response.json({
+    ...measured, time: 123, memory: 1, stdout: 'private', stderr: 'private', token: 'private',
+  }))
+  const result = await proxySubmission(request('GET', '/' + id))
+  assert.equal(result.status, 200)
+  assert.deepEqual(await result.json(), measured)
+  assert.deepEqual(submissionView({ ...verdict, timeMs: 0, memoryKiB: 0 }), { ...verdict, timeMs: 0, memoryKiB: 0 })
+  assert.deepEqual(submissionView({ ...verdict, timeMs: null, memoryKiB: null }), verdict)
+  assert.deepEqual(submissionView({ ...verdict, timeMs: 0.001, memoryKiB: -1 }), { ...verdict, timeMs: 0.001 })
+  assert.deepEqual(submissionView({ ...verdict, timeMs: -1, memoryKiB: 16 }), { ...verdict, memoryKiB: 16 })
+  for (const invalid of [
+    { timeMs: '10', memoryKiB: '20' }, { timeMs: Infinity, memoryKiB: NaN },
+    { timeMs: 60_001, memoryKiB: 1_048_577 }, { timeMs: 1.1234, memoryKiB: 0.1 },
+  ]) assert.deepEqual(submissionView({ ...verdict, ...invalid }), verdict)
+  for (const status of ['QUEUED', 'RUNNING', 'GRADER_ERROR', 'COMPILATION_ERROR']) {
+    const entry = { ...queued, status }
+    assert.deepEqual(submissionView({ ...entry, timeMs: 1, memoryKiB: 2 }), entry)
+  }
+})
+
 test('polling follows only the given ID and stops at a terminal verdict', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const replies = [queued, { ...queued, status: 'RUNNING' }, { ...queued, status: 'ACCEPTED', passed: 12 }]
