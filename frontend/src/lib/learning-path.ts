@@ -55,7 +55,7 @@ export function pathModules(catalog: readonly ProblemSummary[]) {
 
 export type PathModule = ReturnType<typeof pathModules>[number]
 
-export function pathProgress(modules: readonly PathModule[], solved: ReadonlySet<string>) {
+export function pathProgress(modules: readonly Pick<PathModule, 'problems'>[], solved: ReadonlySet<string>) {
   const problems = modules.flatMap(module => module.problems)
   return {
     total: problems.length,
@@ -64,6 +64,6 @@ export function pathProgress(modules: readonly PathModule[], solved: ReadonlySet
   }
 }
 
-export function pathProblemHref(slug: string) {
-  return '/problems/' + slug + '?path=' + pathId
+export function pathProblemHref(slug: string, sequence = pathId) {
+  return '/problems/' + slug + '?path=' + sequence
 }

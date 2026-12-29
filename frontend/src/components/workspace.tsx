@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic'
 import { BookOpen, ChevronLeft, ChevronRight, CloudUpload, CodeXml, List, LoaderCircle, Maximize2, Minimize2, Play, RotateCcw, Square } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
 import type { Problem, ProblemSummary } from '@/lib/problems'
+import { hrtPrepHref, hrtPrepId, hrtPrepSections } from '@/lib/hrt-prep'
 import { pathHref, pathId, pathModules, pathProblemHref } from '@/lib/learning-path'
 import { filterProblems, filterQuery, readFilters, topicsOf } from '@/lib/problem-filter'
 import { createRunner } from '@/lib/runner'
@@ -26,7 +27,9 @@ function ProblemNav({ catalog, slug }: { catalog: ProblemSummary[]; slug: string
   const filters = readFilters(params, topicsOf(catalog))
   const query = filterQuery(filters)
   const progress = useProgress(catalog)
-  const modules = params.get('path') === pathId ? pathModules(catalog) : []
+  const sequence = params.get('path')
+  const firmPrep = sequence === hrtPrepId
+  const modules = firmPrep ? hrtPrepSections(catalog) : sequence === pathId ? pathModules(catalog) : []
   const activeModule = modules.find(item => item.problems.some(problem => problem.slug === slug))
   // Keep the current problem in the sequence if solving or unsaving it
   // causes it to disappear from the filtered bank.
@@ -34,10 +37,15 @@ function ProblemNav({ catalog, slug }: { catalog: ProblemSummary[]; slug: string
   const index = problems.findIndex(item => item.slug === slug)
   const previous = activeModule ? problems[index - 1] : problems[(index + problems.length - 1) % problems.length]
   const next = activeModule ? problems[index + 1] : problems[(index + 1) % problems.length]
-  const problemHref = (slug: string) => activeModule ? pathProblemHref(slug) : '/problems/' + slug + query
+  const problemHref = (slug: string) => activeModule
+    ? pathProblemHref(slug, firmPrep ? hrtPrepId : pathId)
+    : '/problems/' + slug + query
   return <nav aria-label="Problem navigation" className="flex items-center gap-0.5 text-sm text-muted-foreground">
     <Button asChild variant="ghost" size="sm">
-      {activeModule ? <Link href={pathHref + '#' + activeModule.id} aria-label="Back to the learning path"><BookOpen size={17} /><span>Path</span></Link>
+      {activeModule ? <Link href={(firmPrep ? hrtPrepHref : pathHref) + '#' + activeModule.id}
+        aria-label={firmPrep ? 'Back to HRT prep' : 'Back to the learning path'}>
+        <BookOpen size={17} /><span>{firmPrep ? 'HRT prep' : 'Path'}</span>
+      </Link>
         : <Link href={'/problems' + query} aria-label="Browse problems"><List size={17} /><span>Problems</span></Link>}
     </Button>
     {problems.length > 1 && previous && <Button asChild variant="ghost" size="icon">

@@ -28,6 +28,18 @@
   line-height: 1.65;
 }
 
+.path-related {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 13px;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 500;
+}
+.path-related:hover { text-decoration: underline; text-underline-offset: 4px; }
+.path-back { margin: 0 0 21px; }
+
 .path-progress {
   display: grid;
   gap: 16px;
@@ -102,6 +114,30 @@
   color: #c2d8d5;
   font-size: 14px;
 }
+.path-code {
+  margin-top: 14px;
+  overflow-x: auto;
+  border: 1px solid var(--path-line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--color-background);
+  color: #d0e4e1;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.path-drill-review { margin-top: 15px; }
+.path-drill-review summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  color: var(--color-primary);
+  font-size: 14px;
+}
+.path-drill-review[open] summary svg { transform: rotate(180deg); }
+.path-drill-review p, .path-drill-review ul { margin-top: 5px; font-size: 14px; line-height: 1.6; }
+.path-drill-review ul { padding-left: 18px; list-style: disc; color: var(--path-muted); }
+.path-drill-review li + li { margin-top: 5px; }
 
 .path-exercises { border-left: 1px solid var(--path-line); }
 .path-exercises li + li { border-top: 1px solid var(--path-line); }

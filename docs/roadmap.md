@@ -19,4 +19,6 @@ The [problem bank](problems.md) has 20 C++ challenges. Learners can run their pu
 
 Open [Learn](http://127.0.0.1:3000/learn) for short lessons and ordered exercises in C++ Performance, Market Data & Networking, and Exchange Mechanics. **Continue** on Learn and the dashboard opens the first published exercise without an accepted submission. Guest progress stays in the browser and signed-in progress follows the account. Opening an exercise from Learn keeps the path order in the editor.
 
+The [HRT software engineering prep guide](http://127.0.0.1:3000/learn/hrt-software-engineering) groups original practice by coding, debugging, and technical design. It uses the same solved status as the problem bank, so an accepted submission counts in both the guide and the main path.
+
 Keep Spring Boot as a modular monolith. Only isolated grading services may compile user submissions. The public deployment needs a separate execution host. Phase 5.5 reports whole-run CPU time and memory. Phase 9 needs a separate workload for repeatable latency benchmarks.
