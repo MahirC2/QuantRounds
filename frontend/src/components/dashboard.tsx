@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Bookmark, ChevronDown, ChevronRight, CloudUpload, Flame, LoaderCircle, Monitor } from 'lucide-react'
 import { calendar, gradingStats, overview } from '@/lib/dashboard'
-import { pathHref, pathModules, pathProblemHref, pathProgress } from '@/lib/learning-path'
+import { pathHref, pathModules, pathProblemHref, quantDeveloperProgress } from '@/lib/learning-path'
+import { marketDataCapstoneSlug } from '@/lib/market-data-replay'
 import { filterQuery } from '@/lib/problem-filter'
 import type { ProblemSummary } from '@/lib/problems'
 import { useAccountProgress, useLocalValue, useProgress } from '@/lib/storage'
@@ -170,7 +171,7 @@ function Personal({ problems }: Props) {
   const progress = useProgress(problems)
   const [last] = useLocalValue('last', '')
   const { totals, topics } = overview(problems, progress)
-  const path = pathProgress(pathModules(problems), progress.solved)
+  const path = quantDeveloperProgress(pathModules(problems), problems.find(problem => problem.slug === marketDataCapstoneSlug), progress.solved)
   const find = (slug: string) => problems.find(problem => problem.slug === slug)
   const drafts = items.filter(item => item.draft !== null && find(item.slug))
     .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))

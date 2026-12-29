@@ -1,6 +1,6 @@
 # QuantRounds build order
 
-The [problem bank](problems.md) has 20 C++ challenges. Learners can run their public examples in a browser or [submit a solution](grading.md) for server-side grading.
+The [problem bank](problems.md) has 21 C++ challenges. Learners can run their public examples in a browser or [submit a solution](grading.md) for server-side grading.
 
 | Phase | Deliverable | State |
 | --- | --- | --- |
@@ -22,5 +22,7 @@ Open [Learn](http://127.0.0.1:3000/learn) for short lessons and ordered exercise
 The [HRT software engineering prep guide](http://127.0.0.1:3000/learn/hrt-software-engineering) groups original practice by coding, debugging, and technical design. It uses the same solved status as the problem bank, so an accepted submission counts in both the guide and the main path.
 
 The [timed coding assessment](http://127.0.0.1:3000/learn/assessment) includes two C++ problems and a single 45-minute practice clock. The clock and assessment drafts stay in the current browser, including after a reload. Submit each solution before the round ends. Review shows the last submission per problem and keeps any unsubmitted draft available. A submission in the grader can finish after the clock expires.
+
+The [Market Data Capstone](http://127.0.0.1:3000/learn/market-data-capstone) is the final path exercise. Play or step through a synthetic feed and recover each missing sequence. The book applies buffered updates in order when a gap closes. Open the linked C++ problem to implement checkpoint recovery and price-band depth. Judge0 checks seven public and five private cases, and an accepted result completes the capstone.
 
 Keep Spring Boot as a modular monolith. Only isolated grading services may compile user submissions. The public deployment needs a separate execution host. Phase 5.5 reports whole-run CPU time and memory. Phase 9 needs a separate workload for repeatable latency benchmarks.

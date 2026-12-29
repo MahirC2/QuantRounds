@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { hrtPrepId, hrtPrepSections } from '../src/lib/hrt-prep'
-import { pathModules, pathProblemHref, pathProgress } from '../src/lib/learning-path'
+import { pathModules, pathProblemHref, pathProgress, quantDeveloperProgress } from '../src/lib/learning-path'
+import { marketDataCapstoneHref, marketDataCapstoneSlug } from '../src/lib/market-data-replay'
 import { readBundledProblems } from '../src/lib/problem-source'
 import { toSummary } from '../src/lib/problems'
 
@@ -44,4 +45,17 @@ test('HRT practice keeps its own order and uses shared solves for published exer
   assert.equal(progress.solved, 1)
   assert.equal(progress.next?.slug, 'ring-buffer-overruns')
   assert.equal(pathProblemHref('ring-buffer-overruns', hrtPrepId), '/problems/ring-buffer-overruns?path=hrt-software-engineering')
+})
+
+test('the capstone is the final path step and opens the feed replay', async () => {
+  const catalog = (await readBundledProblems()).map(toSummary)
+  const modules = pathModules(catalog)
+  const capstone = catalog.find(problem => problem.slug === marketDataCapstoneSlug)
+  assert.ok(capstone)
+  const solved = new Set(modules.flatMap(module => module.problems.map(problem => problem.slug)))
+  assert.deepEqual(quantDeveloperProgress(modules, capstone, solved), { total: 21, solved: 20, next: capstone })
+  assert.equal(pathProblemHref(capstone.slug), marketDataCapstoneHref)
+  solved.add(capstone.slug)
+  assert.equal(quantDeveloperProgress(modules, capstone, solved).next, undefined)
+  assert.equal(quantDeveloperProgress(modules, undefined, solved).total, 20)
 })

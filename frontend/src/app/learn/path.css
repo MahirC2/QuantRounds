@@ -92,6 +92,18 @@
   background: var(--path-panel);
   scroll-margin-top: 18px;
 }
+.path-capstone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(16px, 2.5vw, 28px);
+  gap: 12px 20px;
+  border-color: #2c4742;
+  background: linear-gradient(145deg, #12201e, var(--path-panel) 78%);
+}
+.path-capstone h2 { font-size: clamp(20px, 2.5vw, 27px); }
+.path-capstone p { color: var(--path-muted); font-size: 14px; line-height: 1.6; margin-top: 5px; }
 .path-module-heading {
   justify-content: flex-start;
   padding: 18px clamp(16px, 2.5vw, 28px);

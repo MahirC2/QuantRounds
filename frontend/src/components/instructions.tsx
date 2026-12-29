@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { BookOpen, CheckCircle2, ChevronDown, FileText, Lightbulb } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, FileText, Lightbulb } from 'lucide-react'
 import type { Problem } from '@/lib/problems'
+import { marketDataCapstoneHref, marketDataCapstoneSlug } from '@/lib/market-data-replay'
 import { useProblemFlags } from '@/lib/storage'
 import { Difficulty, SaveButton } from './problem-meta'
 import { Button } from './ui/button'
@@ -35,6 +37,10 @@ export function Instructions({ problem, onLoad, busy }: Props) {
         {!flags.solved && (flags.attempted ? <span className="text-amber-300">Attempted</span>
           : flags.practiced && <span className="text-sky-300" title="Public tests passed. Submit to solve.">Practiced</span>)}
       </div>
+      {problem.slug === marketDataCapstoneSlug && <Link href={marketDataCapstoneHref}
+        className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
+        Open the feed replay <ArrowRight size={15} aria-hidden="true" />
+      </Link>}
       {solution ? <>
         <h2>Approach</h2>
         <p>{problem.explanation}</p>

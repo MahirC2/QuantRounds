@@ -1,4 +1,5 @@
 import type { ProblemSummary } from './problems'
+import { marketDataCapstoneHref, marketDataCapstoneSlug } from './market-data-replay'
 
 export const pathHref = '/learn'
 export const pathId = 'quant-developer'
@@ -64,6 +65,12 @@ export function pathProgress(modules: readonly Pick<PathModule, 'problems'>[], s
   }
 }
 
+export function quantDeveloperProgress(modules: readonly PathModule[], capstone: ProblemSummary | undefined,
+  solved: ReadonlySet<string>) {
+  return pathProgress(capstone ? [...modules, { problems: [capstone] }] : modules, solved)
+}
+
 export function pathProblemHref(slug: string, sequence = pathId) {
+  if (slug === marketDataCapstoneSlug && sequence === pathId) return marketDataCapstoneHref
   return '/problems/' + slug + '?path=' + sequence
 }

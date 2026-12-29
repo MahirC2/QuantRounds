@@ -3,6 +3,7 @@ import { BankNotice } from '@/components/bank-notice'
 import { Header } from '@/components/catalog'
 import { QuantDeveloperPath } from '@/components/learning-path'
 import { pathModules } from '@/lib/learning-path'
+import { marketDataCapstoneSlug } from '@/lib/market-data-replay'
 import { getCatalog } from '@/lib/problem-source'
 import './path.css'
 
@@ -17,7 +18,8 @@ export default async function LearnPage() {
   return <>
     <Header problems={problems ?? []} learn />
     <main>
-      {problems ? <QuantDeveloperPath modules={pathModules(problems)} /> : <BankNotice unavailable />}
+      {problems ? <QuantDeveloperPath modules={pathModules(problems)}
+        capstone={problems.find(problem => problem.slug === marketDataCapstoneSlug)} /> : <BankNotice unavailable />}
     </main>
   </>
 }

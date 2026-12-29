@@ -61,7 +61,7 @@ Set port overrides separately for the two processes. Compose uses its internal s
 
 ## Practice workspace
 
-Search 20 problems by title, summary and topic. Combine difficulty, topic, status and bookmark filters. Share a filtered URL or open a problem and step through the matching results in the editor.
+Search 21 problems by title, summary and topic. Combine difficulty, topic, status and bookmark filters. Share a filtered URL or open a problem and step through the matching results in the editor.
 
 Open the [dashboard](http://127.0.0.1:3000/dashboard) for progress by topic and a shortcut back to practice. Guests keep drafts and bookmarks in their browser. Signing in adds synced drafts and bookmarks, submission history with saved code, acceptance rate, a daily streak and an activity calendar. [Account progress](docs/progress.md) explains guest imports, conflicts and retention.
 
@@ -92,9 +92,9 @@ npm run build
 npm start
 ```
 
-The tests load the same worker script and WASM compiler used in the browser. They check all 140 expected values, the problem catalog, filters, compiler diagnostics, output limits, cancellation, the health probe and the account proxy. The production start script prepares the static assets for Next.js standalone mode.
+The tests load the same worker script and WASM compiler used in the browser. They check every public example, the problem catalog, filters, compiler diagnostics, output limits, cancellation, the health probe and the account proxy. The production start script prepares the static assets for Next.js standalone mode.
 
-From the repository root, run `node --test backend/src/test/verify-grading.mjs` after installing frontend dependencies to check all 240 public and private outputs. Run `npm ci` and `npm test` in `grader/` to verify the local service.
+From the repository root, run `node --test backend/src/test/verify-grading.mjs` after installing frontend dependencies to check every public and private case. Run `npm ci` and `npm test` in `grader/` to verify the local service.
 
 For the backend, create a separate database named `quantrounds_test` with the same owner and credentials. In your test shell, set `SPRING_DATASOURCE_URL` to `jdbc:postgresql://127.0.0.1:5432/quantrounds_test`. Run `.\mvnw.cmd verify` on Windows or `sh ./mvnw verify` on Linux and macOS from `backend/`. Tests exercise migrations, concurrent account creation, HTTP sessions and logout without using live provider credentials.
 

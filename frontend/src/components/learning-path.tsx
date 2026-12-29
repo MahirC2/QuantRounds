@@ -5,7 +5,8 @@ import { ArrowDown, ArrowRight, CheckCircle2, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { assessmentHref } from '@/lib/assessment'
 import { hrtPrepHref } from '@/lib/hrt-prep'
-import { pathProblemHref, pathProgress, type PathModule } from '@/lib/learning-path'
+import { pathProblemHref, pathProgress, quantDeveloperProgress, type PathModule } from '@/lib/learning-path'
+import { marketDataCapstoneHref } from '@/lib/market-data-replay'
 import { statusOf, type Progress } from '@/lib/problem-filter'
 import type { ProblemSummary } from '@/lib/problems'
 import { useAccountProgress, useProgress } from '@/lib/storage'
@@ -89,9 +90,10 @@ export function PracticeJumpLinks({ modules, label = 'Path modules' }: {
   </nav>
 }
 
-export function QuantDeveloperPath({ modules }: { modules: PathModule[] }) {
+export function QuantDeveloperPath({ modules, capstone }: { modules: PathModule[]; capstone?: ProblemSummary }) {
   const { ready, error } = useAccountProgress()
-  const progress = useProgress(modules.flatMap(module => module.problems))
+  const exercises = modules.flatMap(module => module.problems)
+  const progress = useProgress(capstone ? [...exercises, capstone] : exercises)
 
   return <div className="wrap learning-path">
     <section className="path-hero" aria-labelledby="path-title">
@@ -107,14 +109,24 @@ export function QuantDeveloperPath({ modules }: { modules: PathModule[] }) {
           </Link>
         </div>
       </div>
-      <PracticeProgress summary={pathProgress(modules, progress.solved)} ready={ready} error={error} />
+      <PracticeProgress summary={quantDeveloperProgress(modules, capstone, progress.solved)} ready={ready} error={error} />
     </section>
-    <PracticeJumpLinks modules={modules} />
+    <PracticeJumpLinks modules={capstone ? [...modules, { id: 'path-capstone', title: capstone.title }] : modules} />
     {modules.map(({ lesson, ...section }) => <PracticeModule key={section.id} {...section}
       progress={ready && !error ? progress : undefined}>
       <h3>{lesson.title}</h3>
       <p>{lesson.concept}</p>
       <p className="path-example">{lesson.example}</p>
     </PracticeModule>)}
+    {capstone && <section id="path-capstone" className="path-module path-capstone" aria-labelledby="path-capstone-title">
+      <div>
+        <h2 id="path-capstone-title">Market Data Capstone</h2>
+        <p>Recover lost feed messages, rebuild the book, and submit a C++ implementation.</p>
+      </div>
+      <Button asChild><Link href={marketDataCapstoneHref}>
+        {progress.solved.has(capstone.slug) ? 'Review capstone' : 'Open capstone'}
+        <ArrowRight size={16} aria-hidden="true" />
+      </Link></Button>
+    </section>}
   </div>
 }
