@@ -6,7 +6,7 @@ Start with **Market Data Gap**, where receiving messages 101, 102, and 104 shoul
 
 ## Run locally
 
-For the complete stack, copy [.env.example](.env.example) to `.env` at the repository root and set `POSTGRES_PASSWORD` to a private random value. Leave both provider pairs empty for guest mode, or follow the [sign-in setup](docs/accounts.md). Run `docker compose up --build`. Compose starts PostgreSQL 17, Spring Boot and Next.js. Stop the stack with `docker compose down`. The named volume retains the database.
+For the complete stack, copy [.env.example](.env.example) to `.env` at the repository root and set `POSTGRES_PASSWORD` to a private random value. Leave both provider pairs empty for guest mode, or follow the [sign-in setup](docs/accounts.md). Run `docker compose up --build`. Compose starts PostgreSQL 17, Spring Boot, Next.js and a separate C++ grading service. Existing installations can keep their `.env` and run `docker compose up -d --build` to apply the migrations and start the grader. Stop the stack with `docker compose down`. The named volume retains the database.
 
 Open [QuantRounds](http://127.0.0.1:3000), the [problem bank](http://127.0.0.1:3000/problems) or the [first exercise](http://127.0.0.1:3000/problems/market-data-gap). Use the same hostname as `APP_PUBLIC_URL` for the whole sign-in flow.
 
@@ -64,9 +64,9 @@ Search 20 problems by title, summary and topic. Combine difficulty, topic, solve
 
 Each exercise has seven public cases, a hint and a worked C++20 solution. Desktop uses Monaco. Narrow screens use a plain code field. If local storage is unavailable, changes last only for the current page session.
 
-**Execution model.** On first run, a Web Worker loads about 30 MB of compiler assets from this application. It compiles the submitted function and a small harness to WebAssembly using Clang. Each case starts in a fresh WASI instance. The UI compares printed integers with expected values and highlights the first failure. The worker can be stopped and has time and output limits. No submitted code goes to the Java service.
+**Run tests** keeps your draft in the browser. On first run, a Web Worker loads about 30 MB of compiler assets. It compiles the function and a small harness to WebAssembly using Clang. Each public case starts in a fresh WASI instance. The UI compares printed integers with expected values and highlights the first failure. The worker can be stopped and has time and output limits.
 
-The guest runner checks correctness on public examples. It has no hidden grading, server-side history or native performance measurements. Large allocations can still exhaust browser memory. A passing result is local practice feedback.
+**Submit** sends the draft to the API for queued grading on seven public and five hidden cases. The [grading guide](docs/grading.md) covers the default local WebAssembly service, optional Judge0 configuration and troubleshooting. All calls in a submission run in one process. Avoid carrying global state between calls. A passing browser run can mark an exercise solved locally even if you have never submitted it. Neither path measures native performance.
 
 ## Verify changes
 
@@ -82,6 +82,8 @@ npm start
 
 The tests load the same worker script and WASM compiler used in the browser. They check all 140 expected values, the problem catalog, filters, compiler diagnostics, output limits, cancellation, the health probe and the account proxy. The production start script prepares the static assets for Next.js standalone mode.
 
+From the repository root, run `node --test backend/src/test/verify-grading.mjs` after installing frontend dependencies to check all 240 public and private outputs. Run `npm ci` and `npm test` in `grader/` to verify the local service.
+
 For the backend, create a separate database named `quantrounds_test` with the same owner and credentials. In your test shell, set `SPRING_DATASOURCE_URL` to `jdbc:postgresql://127.0.0.1:5432/quantrounds_test`. Run `.\mvnw.cmd verify` on Windows or `sh ./mvnw verify` on Linux and macOS from `backend/`. Tests exercise migrations, concurrent account creation, HTTP sessions and logout without using live provider credentials.
 
 ## Where to work
@@ -89,6 +91,7 @@ For the backend, create a separate database named `quantrounds_test` with the sa
 - [Challenge files](frontend/content/problems) and [how to publish them](docs/problems.md)
 - [Workspace](frontend/src/components/workspace.tsx) and [editor](frontend/src/components/code-editor.tsx)
 - [Runner and harness](frontend/src/lib/runner.ts) and [compiler worker](frontend/public/runner.js)
+- [Submission queue and Judge0 adapter](backend/src/main/java/com/quantrounds/submission) and [local grader](grader)
 - [Spring Boot application](backend/src/main/java/com/quantrounds)
 - [Sign-in and session setup](docs/accounts.md) and [database migrations](backend/src/main/resources/db/migration)
 - [Build plan](docs/roadmap.md) and [artwork source notes](docs/artwork.md)

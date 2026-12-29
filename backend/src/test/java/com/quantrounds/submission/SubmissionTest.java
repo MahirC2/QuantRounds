@@ -1,0 +1,215 @@
+package com.quantrounds.submission;
+
+import java.net.InetSocketAddress;
+import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+
+import com.quantrounds.account.AccountService;
+import com.quantrounds.problem.GradingPrograms;
+import com.quantrounds.submission.SubmissionQueue.Owner;
+import com.quantrounds.submission.SubmissionQueue.Verdict;
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextImpl;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import static com.quantrounds.submission.SubmissionQueue.Status.*;
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest(properties = {
+        "GITHUB_CLIENT_ID=", "GITHUB_CLIENT_SECRET=", "GOOGLE_CLIENT_ID=", "GOOGLE_CLIENT_SECRET=",
+        "JUDGE0_URL=http://127.0.0.1:1", "SUBMISSIONS_ALLOW_GUESTS=true", "submissions.worker.enabled=false"
+})
+@AutoConfigureMockMvc
+class SubmissionTest {
+    private static final String SLUG = "market-data-gap";
+    private static final String SOURCE = "long long firstGap(...) { return -1; }";
+    private static final String URL = "/api/submissions";
+
+    @Autowired MockMvc mvc;
+    @Autowired ObjectMapper json;
+    @Autowired SubmissionQueue queue;
+    @Autowired GradingPrograms programs;
+    @Autowired JdbcClient jdbc;
+    @Autowired AccountService accounts;
+    private final List<UUID> ids = new java.util.ArrayList<>();
+
+    @AfterEach
+    void cleanup() {
+        for (UUID id : ids) jdbc.sql("DELETE FROM submissions WHERE id = ?").param(id).update();
+    }
+
+    private MockHttpServletRequestBuilder submit(MockHttpSession session, String slug, String code) throws Exception {
+        var response = mvc.perform(get("/api/session").session(session)).andReturn().getResponse();
+        String csrf = json.readTree(response.getContentAsByteArray()).get("csrfToken").asString();
+        return post(URL).session(session).contentType("application/json").header("X-CSRF-TOKEN", csrf)
+                .content(json.writeValueAsBytes(Map.of("slug", slug, "source", code)));
+    }
+
+    private UUID enqueue(MockHttpSession session) throws Exception {
+        var response = mvc.perform(submit(session, SLUG, SOURCE))
+                .andExpect(status().isAccepted()).andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.status").value("QUEUED")).andExpect(jsonPath("$.total").value(12))
+                .andReturn().getResponse();
+        var data = json.readTree(response.getContentAsByteArray());
+        UUID id = UUID.fromString(data.get("id").asString());
+        ids.add(id);
+        assertThat(data.propertyNames()).containsExactlyInAnyOrder("id", "slug", "status", "passed", "total");
+        return id;
+    }
+
+    @Test
+    void rejectsForgedInvalidAndUnpublishedRequests() throws Exception {
+        var guest = new MockHttpSession();
+        mvc.perform(post(URL).session(guest).contentType("application/json").content("{}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(submit(guest, "unknown", SOURCE)).andExpect(status().isNotFound());
+        mvc.perform(submit(guest, SLUG, "   ")).andExpect(status().isBadRequest());
+        mvc.perform(submit(guest, SLUG, "ü".repeat(16385))).andExpect(status().is(413));
+        mvc.perform(submit(guest, SLUG, SOURCE).content("{invalid")).andExpect(status().isBadRequest());
+        mvc.perform(submit(guest, SLUG, SOURCE).content("""
+                {"source":"x","slug":"market-data-gap","expected":"1"}
+                """)).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void guestReadsOnlyOwnResultsAndOneActiveJobIsAllowed() throws Exception {
+        var owner = new MockHttpSession();
+        UUID id = enqueue(owner);
+        var stranger = new MockHttpSession();
+        mvc.perform(get(URL + "/" + id).session(stranger)).andExpect(status().isNotFound());
+        mvc.perform(submit(owner, SLUG, SOURCE)).andExpect(status().isTooManyRequests());
+        var job = queue.claim().orElseThrow();
+        assertThat(job.id()).isEqualTo(id);
+        assertThat(job.program()).contains(SOURCE, "firstGap({101, 102, 104})");
+        assertThat(job.answers()).hasSize(12);
+        mvc.perform(get(URL + "/" + id).session(owner)).andExpect(jsonPath("$.status").value("RUNNING"));
+        queue.complete(id, new Verdict(WRONG_ANSWER, 7));
+        var response = mvc.perform(get(URL + "/" + id).session(owner)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("WRONG_ANSWER")).andExpect(jsonPath("$.passed").value(7))
+                .andReturn().getResponse();
+        assertThat(json.readTree(response.getContentAsByteArray()).propertyNames())
+                .containsExactlyInAnyOrder("id", "slug", "status", "passed", "total");
+        assertThat(jdbc.sql("SELECT program IS NULL AND expected IS NULL FROM submissions WHERE id=?")
+                .param(id).query(Boolean.class).single()).isTrue();
+    }
+
+    @Test
+    void accountCanReturnThroughADifferentSession() throws Exception {
+        var account = accounts.signIn("github", UUID.randomUUID().toString(), "Coder");
+        try {
+            var first = signedIn(account.id());
+            UUID id = enqueue(first);
+            mvc.perform(get(URL + "/" + id).session(signedIn(account.id()))).andExpect(status().isOk());
+            mvc.perform(get(URL + "/" + id).session(signedIn(UUID.randomUUID()))).andExpect(status().isNotFound());
+            mvc.perform(get(URL + "/" + id).session(new MockHttpSession())).andExpect(status().isNotFound());
+        } finally {
+            jdbc.sql("DELETE FROM accounts WHERE id = ?").param(account.id()).update();
+        }
+    }
+
+    private MockHttpSession signedIn(UUID account) {
+        var roles = List.of(new SimpleGrantedAuthority("ROLE_USER"));
+        var user = new DefaultOAuth2User(roles, Map.of("accountId", account), "accountId");
+        var context = new SecurityContextImpl(new OAuth2AuthenticationToken(user, roles, "github"));
+        var session = new MockHttpSession();
+        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
+        return session;
+    }
+
+    @Test
+    void concurrentClaimsAndAbandonedWorkAreHandledOnce() throws Exception {
+        var owner = new Owner(null, UUID.randomUUID());
+        var entry = queue.offer(owner, SLUG, programs.create(SLUG, SOURCE).orElseThrow()).orElseThrow();
+        ids.add(entry.id());
+        try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            var a = pool.submit(queue::claim);
+            var b = pool.submit(queue::claim);
+            assertThat(List.of(a.get(), b.get())).filteredOn(java.util.Optional::isPresent).hasSize(1);
+        }
+        jdbc.sql("UPDATE submissions SET started_at = now() - interval '2 minutes' WHERE id = ?")
+                .param(entry.id()).update();
+        queue.expire();
+        queue.complete(entry.id(), new Verdict(ACCEPTED, entry.total()));
+        assertThat(queue.find(entry.id(), owner).orElseThrow().status()).isEqualTo(GRADER_ERROR);
+    }
+
+    @Test
+    void workerUsesJudge0ProtocolAndKeepsAnswersOnTheServer() throws Exception {
+        var session = new MockHttpSession();
+        UUID id = enqueue(session);
+        var program = programs.create(SLUG, SOURCE).orElseThrow();
+        var posted = new AtomicReference<JsonNode>();
+        var auth = new AtomicReference<String>();
+        var polls = new AtomicInteger();
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/submissions", exchange -> {
+            boolean create = exchange.getRequestMethod().equals("POST");
+            Object body;
+            if (create) {
+                posted.set(json.readTree(exchange.getRequestBody()));
+                auth.set(exchange.getRequestHeaders().getFirst("X-Auth-Token"));
+                body = Map.of("token", "test-token");
+            } else if (!exchange.getRequestURI().getPath().equals("/submissions/test-token")) {
+                body = Map.of("status", Map.of("id", 13));
+            } else if (polls.incrementAndGet() == 1) {
+                body = Map.of("status", Map.of("id", 2));
+            } else {
+                body = Map.of("status", Map.of("id", 3), "stdout", encode(String.join("\n", program.answers()) + "\n"));
+            }
+            byte[] bytes = json.writeValueAsBytes(body);
+            exchange.sendResponseHeaders(create ? 201 : 200, bytes.length);
+            try (var out = exchange.getResponseBody()) { out.write(bytes); }
+        });
+        server.start();
+        var judge = new Judge0Client("http://127.0.0.1:" + server.getAddress().getPort(), "test-only", 54, json);
+        try {
+            new SubmissionWorker(queue, judge).process();
+            assertThat(auth.get()).isEqualTo("test-only");
+            assertThat(posted.get().has("expected_output")).isFalse();
+            assertThat(posted.get().get("enable_network").asBoolean()).isFalse();
+            assertThat(posted.get().get("source_code").asString()).isEqualTo(encode(program.source()));
+            assertThat(polls.get()).isEqualTo(2);
+            mvc.perform(get(URL + "/" + id).session(session)).andExpect(jsonPath("$.status").value("ACCEPTED"))
+                    .andExpect(jsonPath("$.passed").value(12));
+        } finally {
+            judge.close();
+            server.stop(0);
+        }
+    }
+
+    private static String encode(String value) {
+        return Base64.getEncoder().encodeToString(value.getBytes(UTF_8));
+    }
+
+    @Test
+    void outputComparisonHandlesWrongExtraMissingAndOversizedLines() {
+        var answers = List.of("1", "-2");
+        assertThat(Judge0Client.compare(answers, encode("1\r\n9\r\n"))).isEqualTo(new Verdict(WRONG_ANSWER, 1));
+        assertThat(Judge0Client.compare(answers, encode("1\n-2\n9"))).isEqualTo(new Verdict(WRONG_ANSWER, 0));
+        assertThat(Judge0Client.compare(answers, "")).isEqualTo(new Verdict(WRONG_ANSWER, 0));
+        assertThat(Judge0Client.compare(answers, encode("x".repeat(16385))).status()).isEqualTo(RUNTIME_ERROR);
+    }
+}

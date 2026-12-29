@@ -1,0 +1,133 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { CircleAlert, CircleCheck, CloudUpload, LoaderCircle, RefreshCw } from 'lucide-react'
+import { enqueue, pollSubmission, SubmissionFailure } from '@/lib/submit-client'
+import { pending, submissionId, type Submission } from '@/lib/submissions'
+import { Button } from './ui/button'
+
+type Attempt = {
+  source?: string
+  view?: Submission
+  error?: number
+  retryId?: string
+}
+
+// Keep only a pending identifier in tab storage. After a reload we can show
+// the earlier verdict but cannot claim it belongs to the current editor text.
+export function useSubmission(slug: string) {
+  const [attempt, setAttempt] = useState<Attempt>()
+  const active = useRef<AbortController | null>(null)
+  const key = 'quantrounds:v1:pending:' + slug
+
+  const track = useCallback(async (source: string | undefined, resumeId?: string) => {
+    if (active.current) return
+    const task = new AbortController()
+    active.current = task
+    const signal = task.signal
+    let id = resumeId
+    function remember(id?: string) {
+      try {
+        if (id) sessionStorage.setItem(key, id)
+        else sessionStorage.removeItem(key)
+      } catch { /* Tracking still works when storage is unavailable. */ }
+    }
+
+    try {
+      setAttempt({ source })
+      if (!id) {
+        if (source === undefined) return
+        const view = await enqueue(slug, source, signal)
+        if (signal.aborted) return
+        setAttempt({ source, view })
+        if (!pending(view)) return
+        id = view.id
+        remember(id)
+      }
+      await pollSubmission(slug, id, signal, view => setAttempt({ source, view }))
+      if (!signal.aborted) remember()
+    } catch (failure) {
+      if (signal.aborted) return
+      const error = failure instanceof SubmissionFailure ? failure.status : 503
+      const retryId = error === 404 || error === 401 || error === 403 ? undefined : id
+      if (!retryId) remember()
+      setAttempt({ source, error, retryId })
+    } finally {
+      if (active.current === task) active.current = null
+    }
+  }, [slug, key])
+
+  useEffect(() => {
+    let mounted = true
+    queueMicrotask(() => {
+      if (!mounted) return
+      try {
+        const id = sessionStorage.getItem(key)
+        if (id && submissionId.test(id)) void track(undefined, id)
+      } catch { /* No saved task to resume. */ }
+    })
+    return () => {
+      mounted = false
+      active.current?.abort()
+      active.current = null
+    }
+  }, [key, track])
+
+  return {
+    attempt,
+    busy: !!attempt && !attempt.error && (!attempt.view || pending(attempt.view)),
+    submit: (source: string) => track(source),
+    retry: () => attempt?.retryId && track(attempt.source, attempt.retryId),
+  }
+}
+
+const verdicts: Record<Submission['status'], [string, string]> = {
+  QUEUED: ['Queued', 'Waiting for a grader. You can keep editing while you wait.'],
+  RUNNING: ['Grading', 'Compiling your submission and checking public and hidden cases.'],
+  ACCEPTED: ['Accepted', 'Your solution passed every public and hidden case.'],
+  WRONG_ANSWER: ['Wrong answer', 'Run tests to compare the public outputs. Check edge cases and reset any global state between calls.'],
+  COMPILATION_ERROR: ['Compilation error', 'Run tests to see compiler diagnostics for the public cases. Check the required function signature.'],
+  RUNTIME_ERROR: ['Runtime error', 'Check array bounds, division by zero and memory use. Run tests to investigate the public cases.'],
+  TIME_LIMIT_EXCEEDED: ['Time limit exceeded', 'Check for infinite loops and review how your algorithm scales with input size.'],
+  GRADER_ERROR: ['Grader unavailable', 'The grader couldn’t complete this submission. Try submitting again later.'],
+}
+
+const problems: Record<number, string> = {
+  400: 'Check your code and the required function signature before submitting.',
+  401: 'Sign in to submit a solution on this server. You can still run public tests as a guest.',
+  403: 'Your session changed. Refresh this page before submitting again.',
+  404: 'The challenge or submission is unavailable in this session.',
+  408: 'Grading is taking longer than expected. Check the status without sending your code again.',
+  413: 'Reduce your code to 32 KiB or less and try again.',
+  429: 'The queue is busy. Wait a moment before trying again.',
+  503: 'The server couldn’t confirm your submission. You can still run public tests in this browser.',
+}
+
+export function SubmissionPanel({ attempt, code, retry }: {
+  attempt?: Attempt; code: string; retry: () => void
+}) {
+  if (!attempt) return <div className="case-body verdict">
+    <h3><CloudUpload size={20} /> Server grading</h3>
+    <p>Submit sends your C++ code to the grader for public and hidden tests. Run tests checks the public cases in your browser.</p>
+  </div>
+
+  const { source, view, error, retryId } = attempt
+  const waiting = !error && (!view || pending(view))
+  const success = view?.status === 'ACCEPTED'
+  const [title, message] = error
+    ? [retryId ? 'Status unavailable' : 'Submission unavailable', problems[error] ?? problems[503]]
+    : view ? verdicts[view.status] : [source === undefined ? 'Checking status' : 'Submitting', 'Connecting to the grader…']
+  return <div className="case-body verdict" role="status" aria-atomic="true">
+    <h3 className={waiting ? '' : success ? 'success' : 'failure'}>
+      {waiting ? <LoaderCircle size={19} className="animate-spin text-primary" />
+        : success ? <CircleCheck size={20}/> : <CircleAlert size={20}/>}
+      {title}
+      {view && !waiting && view.status !== 'GRADER_ERROR' && <span>{view.passed} / {view.total} passed</span>}
+    </h3>
+    {source !== code && <p className="verdict-note">
+      {source === undefined ? 'Restored submission. Your draft may have changed.' : 'This submission is for an earlier draft.'}
+    </p>}
+    <p>{message}</p>
+    {retryId && <Button size="sm" variant="outline" className="mt-3" onClick={retry}>
+      <RefreshCw size={14}/> Check status
+    </Button>}
+  </div>
+}

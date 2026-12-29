@@ -21,6 +21,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    networks: [default, grading]
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/quantrounds
       SPRING_DATASOURCE_USERNAME: quantrounds
@@ -31,8 +32,23 @@ services:
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      JUDGE0_URL: ${JUDGE0_URL:-http://grader:2358}
+      JUDGE0_AUTH_TOKEN: ${JUDGE0_AUTH_TOKEN:-}
+      JUDGE0_CPP_LANGUAGE_ID: ${JUDGE0_CPP_LANGUAGE_ID:-54}
+      SUBMISSIONS_ALLOW_GUESTS: ${SUBMISSIONS_ALLOW_GUESTS:-true}
     ports:
       - "127.0.0.1:8080:8080"
+
+  grader:
+    build: ./grader
+    networks: [grading]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 1g
+    cpus: 1.5
+    restart: unless-stopped
 
   web:
     build: ./frontend
@@ -45,3 +61,7 @@ services:
 
 volumes:
   postgres-data:
+
+networks:
+  grading:
+    internal: true

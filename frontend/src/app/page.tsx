@@ -11,11 +11,12 @@ import { Button } from '@/components/ui/button'
 const steps = [
   [MousePointerClick, 'Pick a problem', 'Choose a trading scenario. Read the constraints and step through the sample input and output.'],
   [CodeXml, 'Write C++', 'Complete the starter function in the editor. Your changes stay in this browser between visits.'],
-  [CheckCheck, 'Run the tests', 'Compare your output with each expected result. Use a hint or read the solution when you need it.'],
+  [CheckCheck, 'Test and submit', 'Run public tests in your browser. When you’re ready, submit your solution to the grader for public and hidden tests.'],
 ] as const
 
 const questions = [
   ['Do I need to install a compiler?', 'No. On the first run, your browser downloads about 30 MB of compiler files. Clang compiles your C++20 solution to WebAssembly and runs the tests locally.'],
+  ['What happens when I submit?', 'Run tests keeps your code in this browser and shows the expected outputs. Submit sends your draft to the server for grading on public and hidden cases. The grader reports the verdict and how many cases passed.'],
   ['Do I need an account?', 'You can try every problem without signing up. Drafts, bookmarks, and completed problems are saved in this browser when local storage is available.'],
   ['What C++ experience do I need?', 'Start with the easy problems if you know functions, loops, and vectors. The harder problems ask you to reason about data structures, execution order, and edge cases.'],
   ['Can I measure the latency of my solution?', 'These tests check correctness. Browser execution times depend on the device and WebAssembly runtime, so they cannot predict the latency of a native trading system.'],

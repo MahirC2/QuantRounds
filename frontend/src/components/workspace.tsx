@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-import { ChevronLeft, ChevronRight, CodeXml, List, Maximize2, Minimize2, Play, RotateCcw, Square } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CloudUpload, CodeXml, List, LoaderCircle, Maximize2, Minimize2, Play, RotateCcw, Square } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
 import type { Problem, ProblemSummary } from '@/lib/problems'
 import { filterProblems, filterQuery, readFilters, topicsOf } from '@/lib/problem-filter'
@@ -13,6 +13,7 @@ import { Brand } from './brand'
 import { AccountMenu } from './account-menu'
 import { Instructions } from './instructions'
 import { TestCases } from './test-cases'
+import { SubmissionPanel, useSubmission } from './submission'
 import { Button } from './ui/button'
 
 const CodeEditor = dynamic(() => import('./code-editor'), { ssr: false })
@@ -47,12 +48,15 @@ type Result = { source: string; outputs?: string[]; error?: string }
 export function Workspace({ problem, problems }: { problem: Problem; problems: ProblemSummary[] }) {
   const [code, saveCode] = useLocalValue('draft:' + problem.slug, problem.starter)
   const [, setLast] = useLocalValue('last', '')
-  const { markSolved } = useProblemFlags(problem.slug)
+  const { solved, markSolved } = useProblemFlags(problem.slug)
   const [expanded, setExpanded] = useState(false)
   const [runner] = useState(createRunner)
   const [status, setStatus] = useState('')
   const [selected, select] = useState(0)
   const [result, setResult] = useState<Result>()
+  const [panel, setPanel] = useState<'tests' | 'submission'>()
+  const submission = useSubmission(problem.slug)
+  const showSubmission = panel ? panel === 'submission' : !!submission.attempt
   const [replacement, setReplacement] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const busy = Boolean(status)
@@ -62,6 +66,10 @@ export function Workspace({ problem, problems }: { problem: Problem; problems: P
     setLast(problem.slug)
     return () => runner.dispose()
   }, [runner, problem.slug, setLast])
+
+  useEffect(() => {
+    if (!solved && submission.attempt?.view?.status === 'ACCEPTED') markSolved()
+  }, [solved, submission.attempt, markSolved])
 
   function replace(next: string) {
     if (code === next) return
@@ -73,11 +81,21 @@ export function Workspace({ problem, problems }: { problem: Problem; problems: P
     dialog.current?.showModal()
   }
 
-  async function run() {
-    setResult(undefined)
+  function openResults(panel: 'tests' | 'submission') {
+    setPanel(panel)
     if (window.matchMedia('(max-width: 760px)').matches) {
       document.getElementById('test-cases')?.scrollIntoView({ block: 'start' })
     }
+  }
+
+  function submit() {
+    openResults('submission')
+    void submission.submit(code)
+  }
+
+  async function run() {
+    openResults('tests')
+    setResult(undefined)
     try {
       const outputs = await runner.run(code, problem.cases, setStatus)
       const failure = problem.cases.findIndex((test, i) => outputs[i] !== test.expected)
@@ -98,7 +116,14 @@ export function Workspace({ problem, problems }: { problem: Problem; problems: P
       <div className="workspace-actions">
         <AccountMenu compact />
         {busy ? <Button variant="outline" onClick={() => runner.dispose()}><Square size={14} /> Stop</Button>
-          : <Button onClick={run} disabled={!code.trim()}><Play fill="currentColor" size={14} /> Run tests</Button>}
+          : <Button variant="outline" onClick={run} title="Run public cases in this browser" disabled={!code.trim()}>
+            <Play fill="currentColor" size={14} /> Run tests
+          </Button>}
+        <Button onClick={submit} disabled={submission.busy || !code.trim()} aria-describedby="submission-help"
+          title="Send this draft to the grader for public and hidden tests">
+          {submission.busy ? <LoaderCircle className="animate-spin" size={16}/> : <CloudUpload size={16}/>} Submit
+        </Button>
+        <span className="sr-only" id="submission-help">Send this draft to the grader for public and hidden tests.</span>
       </div>
     </header>
     <main className="work-grid">
@@ -118,7 +143,9 @@ export function Workspace({ problem, problems }: { problem: Problem; problems: P
         <div className="editor-body"><CodeEditor code={code} changeCode={saveCode} busy={busy}/></div>
       </section>
       <TestCases cases={problem.cases} status={status} outputs={current?.outputs} error={current?.error}
-        selected={selected} select={select} />
+        selected={selected} select={select} showSubmission={showSubmission} setPanel={setPanel}>
+        <SubmissionPanel attempt={submission.attempt} code={code} retry={submission.retry}/>
+      </TestCases>
     </main>
     <dialog ref={dialog} aria-labelledby="replace-heading" className="m-auto w-[min(90%,390px)] rounded-xl border border-border bg-[#13191e] p-6 text-white backdrop:bg-black/70">
       <h2 id="replace-heading" className="text-xl">Replace your draft?</h2>

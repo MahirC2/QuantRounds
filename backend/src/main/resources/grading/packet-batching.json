@@ -1,0 +1,10 @@
+{
+  "functionName": "packetCount",
+  "cases": [
+    { "input": "[50, 50, 50, 100, 50, 50, 49], 100", "expected": "5" },
+    { "input": "[65534, 1, 65535, 32768, 32767], 65535", "expected": "3" },
+    { "input": "[1, 1, 1, 2], 1", "expected": "-1" },
+    { "input": "[8, 3, 7, 2], 10", "expected": "3" },
+    { "input": "[2, 3, 1, 1, 1], 9", "expected": "1" }
+  ]
+}

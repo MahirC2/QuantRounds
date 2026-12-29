@@ -3,7 +3,7 @@
 .workspace-header > a { font-size: 19px; }
 .workspace-header > a img { width: 28px; }
 .workspace-actions { display: flex; gap: 10px; align-items: center; }
-.workspace-actions > button:last-child { min-width: 121px; height: 37px; }
+.workspace-actions > button:not(.account-button) { min-width: 105px; height: 37px; }
 .work-grid { display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(340px, 39fr) minmax(0, 61fr); grid-template-rows: 1fr clamp(225px, 32vh, 320px); gap: 12px; padding: 0 14px 14px; }
 .panel { display: flex; flex-direction: column; border: 1px solid #242c33; background: #0d1116; border-radius: 12px; min-height: 0; min-width: 0; overflow: hidden; }
 .panel-bar { display: flex; align-items: center; flex: none; height: 47px; background: #14191f; border-bottom: 1px solid #22282e; gap: 10px; padding: 0 14px 0 19px; }
@@ -37,6 +37,20 @@
 .case-body pre { overflow-wrap: anywhere; }
 .cases .success { color: var(--color-primary); display: flex; align-items: center; gap: 6px; }
 .cases .failure { color: #ff968a; }
+.cases .panel-bar { container-type: inline-size; }
+.verdict { padding: 22px 24px; }
+.verdict h3 { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 18px; font-weight: 560; letter-spacing: -.02em; }
+.verdict h3 span { color: #cbd5de; font-size: 13px; font-weight: 500; margin-left: auto; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.verdict p { margin-top: 9px; color: #aab5bf; font-size: 14px; line-height: 1.55; max-width: 65ch; text-wrap: pretty; }
+.verdict .verdict-note { color: #f0b454; font-size: 13px; }
+@container (max-width: 450px) {
+  .cases .panel-bar > button[aria-pressed] { margin-right: 0; gap: 5px; }
+  .cases .panel-bar .test-status { font-size: 11px; line-height: 1.25; }
+}
+@container (max-width: 365px) {
+  .cases .panel-bar > button[aria-pressed] svg, .cases .panel-bar .test-status svg { display: none; }
+  .cases .panel-bar > button[aria-pressed] { flex-shrink: 0; font-size: 13px; }
+}
 @media (min-width: 761px) {
   .workspace[data-focus=true] .instructions { display: none; }
   .workspace[data-focus=true] .work-grid { grid-template-columns: minmax(0, 1fr); }
@@ -47,8 +61,8 @@
   .workspace-header > a { font-size: 0; gap: 0; }
   .workspace-header nav a span, .workspace .expand-editor { display: none; }
   .workspace-header nav a { width: 32px; padding-inline: 4px; }
-  .workspace-actions { gap: 2px; }
-  .workspace-actions > button:last-child { min-width: 96px; font-size: 13px; padding-inline: 10px; height: 34px; }
+  .workspace-actions { gap: 6px; }
+  .workspace-actions > button:not(.account-button) { min-width: 84px; font-size: 13px; padding-inline: 10px; height: 34px; }
   .work-grid { display: flex; flex-direction: column; padding: 0 10px 12px; }
   .instructions { max-height: 62dvh; }
   .reading { padding: 18px; font-size: 14px; }
@@ -60,8 +74,16 @@
   .cases { scroll-margin-top: 70px; }
   .case-picker { gap: 2px; }
   .case-picker button { padding-inline: 7px; }
-  .cases [role=status] { font-size: 11px; }
+  .verdict h3 { font-size: 16px; }
+}
+@media (max-width: 455px) {
+  .workspace-header nav > span, .workspace-actions > button:not(.account-button) svg { display: none; }
+  .workspace-header { padding: 0 10px; }
+  .workspace-actions > button:not(.account-button) { min-width: 65px; padding-inline: 8px; }
 }
 @media (max-width: 360px) {
-  .workspace-header nav > span { display: none; }
+  .workspace-header nav a { width: 27px; }
+  .workspace-header .account-button { width: 28px; }
+  .workspace-actions { gap: 4px; }
+  .workspace-header { padding: 0 6px; }
 }
