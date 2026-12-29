@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-import { ChevronLeft, ChevronRight, CloudUpload, CodeXml, List, LoaderCircle, Maximize2, Minimize2, Play, RotateCcw, Square } from 'lucide-react'
+import { BookOpen, ChevronLeft, ChevronRight, CloudUpload, CodeXml, List, LoaderCircle, Maximize2, Minimize2, Play, RotateCcw, Square } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
 import type { Problem, ProblemSummary } from '@/lib/problems'
+import { pathHref, pathId, pathModules, pathProblemHref } from '@/lib/learning-path'
 import { filterProblems, filterQuery, readFilters, topicsOf } from '@/lib/problem-filter'
 import { createRunner } from '@/lib/runner'
 import { useAccountProgress, useDraft, useLocalValue, useProblemFlags, useProgress } from '@/lib/storage'
@@ -25,22 +26,26 @@ function ProblemNav({ catalog, slug }: { catalog: ProblemSummary[]; slug: string
   const filters = readFilters(params, topicsOf(catalog))
   const query = filterQuery(filters)
   const progress = useProgress(catalog)
+  const modules = params.get('path') === pathId ? pathModules(catalog) : []
+  const activeModule = modules.find(item => item.problems.some(problem => problem.slug === slug))
   // Keep the current problem in the sequence if solving or unsaving it
   // causes it to disappear from the filtered bank.
-  const problems = filterProblems(catalog, filters, progress, slug)
+  const problems = activeModule ? modules.flatMap(item => item.problems) : filterProblems(catalog, filters, progress, slug)
   const index = problems.findIndex(item => item.slug === slug)
-  const previous = problems[(index + problems.length - 1) % problems.length]
-  const next = problems[(index + 1) % problems.length]
+  const previous = activeModule ? problems[index - 1] : problems[(index + problems.length - 1) % problems.length]
+  const next = activeModule ? problems[index + 1] : problems[(index + 1) % problems.length]
+  const problemHref = (slug: string) => activeModule ? pathProblemHref(slug) : '/problems/' + slug + query
   return <nav aria-label="Problem navigation" className="flex items-center gap-0.5 text-sm text-muted-foreground">
     <Button asChild variant="ghost" size="sm">
-      <Link href={'/problems' + query} aria-label="Browse problems"><List size={17} /><span>Problems</span></Link>
+      {activeModule ? <Link href={pathHref + '#' + activeModule.id} aria-label="Back to the learning path"><BookOpen size={17} /><span>Path</span></Link>
+        : <Link href={'/problems' + query} aria-label="Browse problems"><List size={17} /><span>Problems</span></Link>}
     </Button>
-    {problems.length > 1 && <Button asChild variant="ghost" size="icon">
-      <Link href={'/problems/' + previous.slug + query} aria-label="Previous problem" title={previous.title}><ChevronLeft size={17}/></Link>
+    {problems.length > 1 && previous && <Button asChild variant="ghost" size="icon">
+      <Link href={problemHref(previous.slug)} aria-label="Previous problem" title={previous.title}><ChevronLeft size={17}/></Link>
     </Button>}
     <span className="font-mono text-xs">{index + 1} / {problems.length}</span>
-    {problems.length > 1 && <Button asChild variant="ghost" size="icon">
-      <Link href={'/problems/' + next.slug + query} aria-label="Next problem" title={next.title}><ChevronRight size={17}/></Link>
+    {problems.length > 1 && next && <Button asChild variant="ghost" size="icon">
+      <Link href={problemHref(next.slug)} aria-label="Next problem" title={next.title}><ChevronRight size={17}/></Link>
     </Button>}
   </nav>
 }

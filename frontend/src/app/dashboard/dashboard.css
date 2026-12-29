@@ -23,6 +23,8 @@
 .dash-panel, .dash-topics > a, .dash-drafts { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
 .dash-panel { display: flex; flex-direction: column; padding: clamp(21px, 2vw, 28px); }
 .dash-panel h2 { font-size: 21px; letter-spacing: -.035em; }
+.dash-path { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.dash-path p { margin-top: 6px; font-size: 14px; color: var(--muted); }
 .dash-panel > p, .guest-note > p, .import-panel details p { font-size: 14px; line-height: 1.6; color: var(--muted); }
 .breakdown > p, .guest-note { border-top: 1px solid var(--line); padding-top: 17px; }
 .breakdown-body { display: flex; align-items: center; flex-grow: 1; gap: clamp(24px, 3vw, 44px); padding-block: 24px; }

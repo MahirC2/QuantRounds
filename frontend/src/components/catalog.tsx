@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { Activity, ArrowRight, ArrowUpRight, Bookmark, ChartNoAxesColumn, CheckCircle2, CodeXml, Layers, Network, Radio, Repeat2, X } from 'lucide-react'
+import { pathHref } from '@/lib/learning-path'
 import type { ProblemSummary } from '@/lib/problems'
 import { filterQuery } from '@/lib/problem-filter'
 import { useAccountProgress, useLocalValue, useProblemFlags, useProgress } from '@/lib/storage'
@@ -85,7 +86,8 @@ export function Catalog({ problems }: CatalogProps) {
   </section>
 }
 
-export function Header({ problems, bank = false, dashboard = false }: CatalogProps & { bank?: boolean; dashboard?: boolean }) {
+export function Header({ problems, bank = false, dashboard = false, learn = false }:
+  CatalogProps & { bank?: boolean; dashboard?: boolean; learn?: boolean }) {
   const { user, syncFailed, retrySync, error, refresh } = useAccountProgress()
   const [expanded, setExpanded] = useState(false)
   const [last] = useLocalValue('last', '')
@@ -95,6 +97,7 @@ export function Header({ problems, bank = false, dashboard = false }: CatalogPro
       <Brand />
       <nav id="site-nav" aria-label="Main navigation" data-open={expanded}>
         <Link href="/problems" aria-current={bank ? 'page' : undefined} onClick={() => setExpanded(false)}>Problems</Link>
+        <Link href={pathHref} aria-current={learn ? 'page' : undefined} onClick={() => setExpanded(false)}>Learn</Link>
         <Link href="/dashboard" aria-current={dashboard ? 'page' : undefined} onClick={() => setExpanded(false)}>Dashboard</Link>
         <Link href="/#how-it-works" onClick={() => setExpanded(false)}>How it works</Link>
         <Link href="/#faq" onClick={() => setExpanded(false)}>FAQ</Link>

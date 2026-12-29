@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Bookmark, ChevronDown, ChevronRight, CloudUpload, Flame, LoaderCircle, Monitor } from 'lucide-react'
 import { calendar, gradingStats, overview } from '@/lib/dashboard'
+import { pathHref, pathModules, pathProblemHref, pathProgress } from '@/lib/learning-path'
 import { filterQuery } from '@/lib/problem-filter'
 import type { ProblemSummary } from '@/lib/problems'
 import { useAccountProgress, useLocalValue, useProgress } from '@/lib/storage'
@@ -169,6 +170,7 @@ function Personal({ problems }: Props) {
   const progress = useProgress(problems)
   const [last] = useLocalValue('last', '')
   const { totals, topics } = overview(problems, progress)
+  const path = pathProgress(pathModules(problems), progress.solved)
   const find = (slug: string) => problems.find(problem => problem.slug === slug)
   const drafts = items.filter(item => item.draft !== null && find(item.slug))
     .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
@@ -192,6 +194,18 @@ function Personal({ problems }: Props) {
       </div>
     </div>
     {user && <ImportDrafts problems={problems}/>}
+    {path.total > 0 && <section className="dash-panel dash-path" aria-labelledby="dash-path-title">
+      <div>
+        <h2 id="dash-path-title">Quant Developer Path</h2>
+        <p>{path.solved} / {path.total} solved{path.next ? ' · Up next is ' + path.next.title : ' · Path complete'}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="outline" asChild><Link href={pathHref}>View path</Link></Button>
+        {path.next && <Button asChild><Link href={pathProblemHref(path.next.slug)} prefetch={false}>
+          Continue <ArrowRight size={16} aria-hidden="true" />
+        </Link></Button>}
+      </div>
+    </section>}
     <div className="dash-overview">
       <Breakdown totals={totals} total={problems.length}/>
       {user ? <Activity/> : <GuestPractice next={next} returning={!!resume}/>}

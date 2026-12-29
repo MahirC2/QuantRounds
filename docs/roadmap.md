@@ -10,13 +10,13 @@ The [problem bank](problems.md) has 20 C++ challenges. Learners can run their pu
 | 4 | Monaco, isolated C++ submissions, Judge0 and a PostgreSQL-backed submission queue | Local WebAssembly service, Judge0 adapter and five private cases per challenge implemented |
 | 5 | Submission history and progress by account | [Dashboard, history, synced drafts, bookmarks and progress](progress.md) implemented |
 | 5.5 | Native C++20 execution with self-hosted Judge0 | [Local Judge0 setup](judge0.md), two workers and execution metrics |
-| 6 | Learning roadmaps for C++, systems and trading engineering | Planned |
+| 6 | Learning roadmaps for C++, systems and trading engineering | Quant Developer Path implemented |
 | 7 | Stripe subscriptions | Planned |
 | 8 | Automated short-form marketing pipeline | Planned |
 | 9 | Isolated native C++ benchmarking | Planned |
 
-## Next milestone
+## Quant Developer Path
 
-Phase 6 adds learning roadmaps for C++, systems and trading engineering. Use the existing problem links and progress states so a learner can resume a path and see which problems they have solved.
+Open [Learn](http://127.0.0.1:3000/learn) for short lessons and ordered exercises in C++ Performance, Market Data & Networking, and Exchange Mechanics. **Continue** on Learn and the dashboard opens the first published exercise without an accepted submission. Guest progress stays in the browser and signed-in progress follows the account. Opening an exercise from Learn keeps the path order in the editor.
 
 Keep Spring Boot as a modular monolith. Only isolated grading services may compile user submissions. The public deployment needs a separate execution host. Phase 5.5 reports whole-run CPU time and memory. Phase 9 needs a separate workload for repeatable latency benchmarks.
