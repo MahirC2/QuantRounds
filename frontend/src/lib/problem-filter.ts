@@ -1,6 +1,10 @@
 import { difficulties, type ProblemSummary } from './problems'
 
+export const tracks = ['development', 'trading'] as const
+export type Track = typeof tracks[number]
+
 export type Filters = {
+  track: Track | ''
   q: string
   topic: string
   difficulty: string
@@ -8,6 +12,9 @@ export type Filters = {
   saved: boolean
   sort: string
 }
+
+type FilterableProblem = Pick<ProblemSummary, 'slug' | 'title' | 'summary' | 'topic'>
+  & { difficulty?: ProblemSummary['difficulty']; track?: Track }
 
 export type Progress = { saved: Set<string>; solved: Set<string>; attempted?: Set<string>; practiced?: Set<string> }
 
@@ -25,13 +32,16 @@ export function readFilters(params: Pick<URLSearchParams, 'get'>, topics: string
     const value = params.get(key)
     return value && allowed.includes(value) ? value : ''
   }
+  const track = params.get('track')
+  const trading = track === 'trading'
   return {
+    track: track === 'development' || track === 'trading' ? track : '',
     q: params.get('q')?.slice(0, 120) ?? '',
     topic: choice('topic', topics),
-    difficulty: choice('difficulty', difficulties),
-    status: choice('status', statuses),
+    difficulty: trading ? '' : choice('difficulty', difficulties),
+    status: trading && params.get('status') === 'Practiced' ? '' : choice('status', statuses),
     saved: params.get('saved') === '1',
-    sort: choice('sort', ['Difficulty', 'Title']),
+    sort: choice('sort', trading ? ['Title'] : ['Difficulty', 'Title']),
   }
 }
 
@@ -43,24 +53,26 @@ export function filterQuery(filters: Partial<Filters>) {
   return params.size ? '?' + params.toString() : ''
 }
 
-export function topicsOf(problems: ProblemSummary[]) {
+export function topicsOf(problems: readonly Pick<ProblemSummary, 'topic'>[]) {
   return [...new Set(problems.map(item => item.topic))].sort()
 }
 
-export function filterProblems(problems: ProblemSummary[], filters: Filters, progress: Progress, currentSlug?: string) {
+export function filterProblems<T extends FilterableProblem>(problems: readonly T[], filters: Filters, progress: Progress, currentSlug?: string) {
   const terms = filters.q.toLowerCase().trim().split(/\s+/)
-  const matches = problems.filter(({ slug, title, summary, topic, difficulty }) => {
+  const matches = problems.filter(({ slug, title, summary, topic, difficulty, track = 'development' }) => {
     if (currentSlug === slug) return true
+    if (filters.track && filters.track !== track) return false
     if (filters.topic && filters.topic !== topic) return false
     if (filters.difficulty && filters.difficulty !== difficulty) return false
     if (filters.saved && !progress.saved.has(slug)) return false
     if (filters.status === 'Unsolved' ? progress.solved.has(slug)
       : filters.status && filters.status !== statusOf(slug, progress)) return false
-    const text = [slug, title, summary, topic, difficulty].join(' ').toLowerCase()
+    const text = [slug, title, summary, topic, difficulty, track, track === 'development' ? 'C++' : 'numerical'].join(' ').toLowerCase()
     return terms.every(term => text.includes(term))
   })
   if (filters.sort === 'Difficulty') matches.sort((a, b) =>
-    difficulties.indexOf(a.difficulty) - difficulties.indexOf(b.difficulty))
+    (a.difficulty ? difficulties.indexOf(a.difficulty) : difficulties.length)
+    - (b.difficulty ? difficulties.indexOf(b.difficulty) : difficulties.length))
   if (filters.sort === 'Title') matches.sort((a, b) => a.title.localeCompare(b.title, 'en'))
   return matches
 }

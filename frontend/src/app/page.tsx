@@ -159,7 +159,7 @@ export default async function Home() {
     <footer className="border-t border-border">
       <div className={`wrap ${styles.footer}`}>
         <Brand />
-        <nav aria-label="Footer navigation"><Link href={learnHref}>Learning paths</Link><Link href="/problems">C++ problem bank</Link></nav>
+        <nav aria-label="Footer navigation"><Link href={learnHref}>Learning paths</Link><Link href="/problems?track=development">C++ problem bank</Link></nav>
       </div>
     </footer>
   </>

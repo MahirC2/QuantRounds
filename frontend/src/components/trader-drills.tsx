@@ -10,7 +10,9 @@ import { useAccountProgress } from '@/lib/storage'
 import { useTraderProgress } from '@/lib/trader-progress'
 import { Button } from './ui/button'
 
-function Drill({ drill, solved, ready, onSolve }: { drill: TraderDrill; solved: boolean; ready: boolean; onSolve: () => void }) {
+function Drill({ drill, solved, ready, onSolve, onAttempt, bankHref }: {
+  drill: TraderDrill; solved: boolean; ready: boolean; onSolve: () => void; onAttempt: () => void; bankHref?: string
+}) {
   const [input, setInput] = useState('')
   const [result, setResult] = useState<ReturnType<typeof checkTraderAnswer>>()
   const field = 'answer-' + drill.id
@@ -21,6 +23,7 @@ function Drill({ drill, solved, ready, onSolve }: { drill: TraderDrill; solved: 
     const verdict = checkTraderAnswer(input, drill.answer)
     setResult(verdict)
     if (verdict === 'correct') onSolve()
+    else if (verdict === 'incorrect') onAttempt()
   }
 
   return <article className="trader-drill" aria-labelledby={drill.id}>
@@ -41,8 +44,8 @@ function Drill({ drill, solved, ready, onSolve }: { drill: TraderDrill; solved: 
       {result === 'correct' ? drill.explanation
         : result === 'invalid' ? 'Enter a number using the unit shown above.' : drill.hint}
     </p>}
-    {result === 'correct' && <Link href={tradingFundamentalsPlaylist.href} className="path-related">
-      Back to Trading Fundamentals <ArrowRight size={14} aria-hidden="true" />
+    {result === 'correct' && <Link href={bankHref ?? tradingFundamentalsPlaylist.href} className="path-related">
+      {bankHref ? 'Back to the question bank' : 'Back to Trading Fundamentals'} <ArrowRight size={14} aria-hidden="true" />
     </Link>}
     {result !== 'correct' && <details>
       <summary>Worked answer</summary>
@@ -53,9 +56,9 @@ function Drill({ drill, solved, ready, onSolve }: { drill: TraderDrill; solved: 
 
 const drills = traderModules.flatMap(module => module.drills)
 
-export function QuantTraderPath() {
+export function QuantTraderPath({ bankHref }: { bankHref?: string }) {
   const { ready } = useAccountProgress()
-  const { solved, markDrillSolved } = useTraderProgress()
+  const { solved, markDrillSolved, markDrillAttempted } = useTraderProgress()
   const count = drills.filter(drill => solved.has(drill.id)).length
 
   return <>
@@ -83,7 +86,7 @@ export function QuantTraderPath() {
       <p>{lesson}</p>
       <div className="trader-drills">
         {moduleDrills.map(drill => <Drill key={drill.id} drill={drill} solved={solved.has(drill.id)} ready={ready}
-          onSolve={() => markDrillSolved(drill.id)} />)}
+          bankHref={bankHref} onSolve={() => markDrillSolved(drill.id)} onAttempt={() => markDrillAttempted(drill.id)} />)}
       </div>
     </section>)}
   </>

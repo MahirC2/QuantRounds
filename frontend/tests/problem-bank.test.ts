@@ -3,6 +3,7 @@ import test from 'node:test'
 import { getCatalog, getProblem, readBundledProblems } from '../src/lib/problem-source'
 import { toProblem, toSummary } from '../src/lib/problems'
 import { filterProblems, filterQuery, readFilters, topicsOf } from '../src/lib/problem-filter'
+import { questionBank, traderQuestions } from '../src/lib/question-bank'
 
 test('the public bundle preserves original links and supplies a unique, runnable catalog', async () => {
   const entries = await readBundledProblems()
@@ -52,6 +53,30 @@ test('invalid filters are dropped and sorting never mutates the source', async (
   const byName = filterProblems(catalog, { ...filters, sort: 'Title' }, progress)
   assert.equal(byName[0].title, catalog.map(item => item.title).sort()[0])
   assert.equal(catalog[0].slug, 'market-data-gap')
+})
+
+test('shared bank filters support unrated trading drills without changing C++ navigation', async () => {
+  const coding = (await readBundledProblems()).map(toSummary)
+  const catalog = questionBank(coding)
+  assert.deepEqual(catalog.slice(0, 4).map(item => item.track), ['development', 'trading', 'development', 'trading'])
+  assert.deepEqual(questionBank([]), traderQuestions)
+  const topics = topicsOf(catalog)
+  const progress = {
+    saved: new Set(['trader:without-replacement']),
+    solved: new Set<string>(),
+    attempted: new Set(['trader:without-replacement']),
+  }
+  const trader = readFilters(new URLSearchParams('track=trading&q=orders&status=Attempted&saved=1&difficulty=Easy'), topics)
+  assert.equal(trader.difficulty, '')
+  assert.deepEqual(filterProblems(catalog, trader, progress).map(item => item.slug), ['trader:without-replacement'])
+  assert.deepEqual(readFilters(new URLSearchParams(filterQuery(trader)), topics), trader)
+  const all = readFilters(new URLSearchParams('sort=Difficulty'), topics)
+  assert.deepEqual(filterProblems(catalog, all, progress).slice(-traderQuestions.length), traderQuestions)
+  const developer = readFilters(new URLSearchParams('track=development&q=gap'), topics)
+  assert.deepEqual(
+    filterProblems(catalog, developer, progress).map(({ slug }) => slug),
+    filterProblems(coding, developer, progress).map(({ slug }) => slug),
+  )
 })
 
 test('a managed deployment respects missing, unpublished and unavailable API results', async t => {

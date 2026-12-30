@@ -34,7 +34,7 @@ function Breakdown({ totals, total }: { totals: Totals; total: number }) {
         <div><strong>{totals.Solved}<span> / {total}</span></strong>Solved</div>
       </div>
       <div className="breakdown-list">
-        {labels.map((status, i) => <Link href={'/problems' + filterQuery({ status })} key={status}>
+        {labels.map((status, i) => <Link href={'/problems' + filterQuery({ status, track: 'development' })} key={status}>
           <span style={{ backgroundColor: colors[i] }} />{status}<strong>{totals[status]}</strong>
         </Link>)}
       </div>
@@ -217,7 +217,7 @@ function Personal({ problems }: Props) {
         <Link className="dash-shortcut" href="/problems">Problem bank <ArrowUpRight size={16}/></Link>
       </div>
       <div className="dash-topics">
-        {topics.map(({ topic, total, solved }) => <Link key={topic} href={'/problems' + filterQuery({ topic })}>
+        {topics.map(({ topic, total, solved }) => <Link key={topic} href={'/problems' + filterQuery({ topic, track: 'development' })}>
           <TopicIcon topic={topic}/>
           <div>
             <div className="flex items-center justify-between gap-2">
