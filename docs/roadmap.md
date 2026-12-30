@@ -2,7 +2,7 @@
 
 The [problem bank](problems.md) has 24 C++ challenges. Learners can run their public examples in a browser or [submit a solution](grading.md) for server-side grading.
 
-QuantRounds starts with Quant Developer practice and develops HFT skills through realistic systems exercises. Across tracks, learners verify results, reproduce failures, measure trade-offs, and explain decisions with evidence. This is the practical goal behind the product brief's emphasis on skills that hold up when learners use AI.
+QuantRounds has practice paths for Quant Developers and Quant Traders. Learners verify results, reproduce failures, measure trade-offs, and explain decisions with evidence. The next release makes it easier to choose a role and find the right practice using the exercises already available.
 
 | Phase | Deliverable | State |
 | --- | --- | --- |
@@ -16,9 +16,11 @@ QuantRounds starts with Quant Developer practice and develops HFT skills through
 | 7 | Quant Developer learner pilot and exercise improvements | Deferred |
 | 8 | C++ Performance Lab and HFT specialization | First lab implemented |
 | 9 | Quant Trader Path and single-player market-making simulator | First path and scenario implemented |
-| 10 | Quant Research Path and strategy validation lab | Planned |
-| 11 | Free and paid plans with Stripe subscriptions | Planned |
-| 12 | Repeatable learner acquisition and short-form marketing | Planned |
+| 10 | Learn role chooser and guided practice playlists | Next |
+| 11 | Quant Research Path and strategy validation lab | Planned |
+| 12 | Scheduled review for missed questions | Planned |
+| 13 | Free and paid plans with Stripe subscriptions | Planned |
+| 14 | Repeatable learner acquisition and short-form marketing | Planned |
 
 ## Quant Developer Path
 
@@ -48,15 +50,26 @@ The [C++ Performance Lab](http://127.0.0.1:3000/learn/performance-lab) starts th
 
 The [Quant Trader Path](http://127.0.0.1:3000/learn/quant-trader) has six drills on probability, expected value, and inventory risk. In the [Market-Making Simulator](http://127.0.0.1:3000/learn/quant-trader/market-making), learners quote through 15 rounds of balanced flow, sell pressure, and a rebound. Outside liquidity at better or equal prices fills ahead of the learner. Quotes last one round and either side may be left off. The simulator enforces a 12-share inventory limit and closes the remaining position against the final book, so the ending P&L includes the cost of unwinding. Replay the same tape to compare quote policies using fills, peak inventory, and drawdown.
 
-### 10. Quant Research Path and strategy validation lab
+### 10. Learn role chooser and practice playlists
 
-Start with one dataset and ask whether a proposed signal survives realistic costs and an unseen period. Ask learners to check for look-ahead bias and overfitting, document their validation method, and justify the conclusion. Finding that the signal fails is a valid outcome.
+Make [Learn](http://127.0.0.1:3000/learn) the entry point for **Quant Developer** and **Quant Trader**. Give each role a clear place to start and a way to resume practice. Use existing exercise and drill progress to guide learners to the next item.
 
-### 11. Subscriptions
+- **Market Data Recovery** starts with Market Data Gap, then moves through the Market Data Capstone, The Bid That Came Back, and The Book That Never Caught Up.
+- **Trading Fundamentals** starts with probability and expected value, moves through inventory risk, and ends in the Market-Making Simulator.
+
+### 11. Quant Research Path and strategy validation lab
+
+Pair introductory statistics and data analysis with one practical exercise. Give learners a dataset and ask whether a proposed signal survives realistic costs and an unseen period. Ask them to check for look-ahead bias and overfitting, document their validation method, and justify the conclusion. Finding that the signal fails is a valid outcome.
+
+### 12. Scheduled review for missed questions
+
+Start with missed Quant Trader drills. Bring them into a short review queue, ask learners to solve them again before showing the explanation, and schedule the next attempt based on how they answered. Keep review results available alongside the role's learning progress.
+
+### 13. Subscriptions
 
 Use learner feedback to choose what belongs in free practice and which advanced labs or assessments warrant a paid plan. Validate demand and pricing before implementing Stripe checkout and subscription access.
 
-### 12. Marketing
+### 14. Marketing
 
 Use examples from exercises that learners complete and return to. Test short-form content and track whether it leads to practice starts and repeat visits. Automate the workflow once it produces repeatable results.
 
