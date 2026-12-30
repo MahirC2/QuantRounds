@@ -8,6 +8,7 @@ import { hrtPrepHref } from '@/lib/hrt-prep'
 import { pathProblemHref, pathProgress, quantDeveloperProgress, type PathModule } from '@/lib/learning-path'
 import { marketDataCapstoneHref } from '@/lib/market-data-replay'
 import { performanceLabHref } from '@/lib/performance-lab'
+import { quantTraderHref } from '@/lib/quant-trader'
 import { statusOf, type Progress } from '@/lib/problem-filter'
 import type { ProblemSummary } from '@/lib/problems'
 import { useAccountProgress, useProgress } from '@/lib/storage'
@@ -113,6 +114,9 @@ export function QuantDeveloperPath({ modules, capstone, debugging, performanceAv
           {performanceAvailable && <Link href={performanceLabHref} className="path-related">
             C++ Performance Lab <ArrowRight size={15} aria-hidden="true" />
           </Link>}
+          <Link href={quantTraderHref} className="path-related">
+            Quant Trader Path <ArrowRight size={15} aria-hidden="true" />
+          </Link>
         </div>
       </div>
       <PracticeProgress summary={quantDeveloperProgress(modules, capstone, progress.solved)} ready={ready} error={error} />

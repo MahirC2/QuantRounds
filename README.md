@@ -10,6 +10,8 @@ For the complete stack, copy [.env.example](.env.example) to `.env` at the repos
 
 Open [QuantRounds](http://127.0.0.1:3000), the [problem bank](http://127.0.0.1:3000/problems) or the [first exercise](http://127.0.0.1:3000/problems/market-data-gap). Use the same hostname as `APP_PUBLIC_URL` for the whole sign-in flow.
 
+The [Quant Trader Path](http://127.0.0.1:3000/learn/quant-trader) includes numerical drills and a browser-based market-making simulator. Practice pricing and inventory decisions in a repeatable synthetic market.
+
 ### Native C++20 with Judge0
 
 For native Linux grading on x86-64, start Docker Desktop in Linux container mode. Keep your existing `.env` and run the following command from the repository root.

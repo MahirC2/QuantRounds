@@ -15,7 +15,7 @@ QuantRounds starts with Quant Developer practice and develops HFT skills through
 | 6 | Quant Developer Path, HRT prep, timed C++ assessment, Market Data Capstone and two production debugging exercises | Implemented |
 | 7 | Quant Developer learner pilot and exercise improvements | Deferred |
 | 8 | C++ Performance Lab and HFT specialization | First lab implemented |
-| 9 | Quant Trader Path and single-player market-making simulator | Planned |
+| 9 | Quant Trader Path and single-player market-making simulator | First path and scenario implemented |
 | 10 | Quant Research Path and strategy validation lab | Planned |
 | 11 | Free and paid plans with Stripe subscriptions | Planned |
 | 12 | Repeatable learner acquisition and short-form marketing | Planned |
@@ -46,7 +46,7 @@ The [C++ Performance Lab](http://127.0.0.1:3000/learn/performance-lab) starts th
 
 ### 9. Quant Trader Path and trading simulator
 
-Start with short probability, expected value, and risk drills. Add one single-player market-making scenario with a simulated order book and changing market conditions. Show fills, inventory, and P&L so learners can explain how their quoting decisions affected risk and results.
+The [Quant Trader Path](http://127.0.0.1:3000/learn/quant-trader) has six drills on probability, expected value, and inventory risk. In the [Market-Making Simulator](http://127.0.0.1:3000/learn/quant-trader/market-making), learners quote through 15 rounds of balanced flow, sell pressure, and a rebound. Outside liquidity at better or equal prices fills ahead of the learner. Quotes last one round and either side may be left off. The simulator enforces a 12-share inventory limit and closes the remaining position against the final book, so the ending P&L includes the cost of unwinding. Replay the same tape to compare quote policies using fills, peak inventory, and drawdown.
 
 ### 10. Quant Research Path and strategy validation lab
 

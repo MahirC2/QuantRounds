@@ -1,0 +1,75 @@
+export const quantTraderHref = '/learn/quant-trader'
+export const marketMakingHref = quantTraderHref + '/market-making'
+
+export type TraderDrill = {
+  id: string
+  title: string
+  question: string
+  unit: string
+  answer: number
+  hint: string
+  explanation: string
+}
+
+export const traderModules = [
+  {
+    title: 'Probability',
+    lesson: 'Check whether events are independent before combining their probabilities.',
+    drills: [
+      {
+        id: 'without-replacement', title: 'Two buys in a row', unit: '%', answer: 30,
+        question: 'Five orders contain three buys and two sells. Draw two without replacement. What is the probability both are buys?',
+        hint: 'After drawing a buy, two buys remain among four orders.',
+        explanation: 'Multiply 3/5 by 2/4 to get 0.30, or 30%. The first draw changes the second probability.',
+      },
+      {
+        id: 'at-least-one', title: 'At least one fill', unit: '%', answer: 64,
+        question: 'Your quote has a 40% chance of filling in each of two independent rounds. What is the probability it fills in at least one round?',
+        hint: 'Find the probability that neither round fills first.',
+        explanation: 'The chance of no fills is 0.60 × 0.60 = 0.36. Its complement is 0.64, or 64%.',
+      },
+    ],
+  },
+  {
+    title: 'Expected value',
+    lesson: 'Weight each signed outcome by its probability and account for costs.',
+    drills: [
+      {
+        id: 'cost-adjusted', title: 'A trade after costs', unit: '$', answer: 1,
+        question: 'A trade makes $4 in 60% of cases and loses $3 otherwise. It costs $0.20 either way. What is its expected net profit per trade?',
+        hint: 'Use −$3 for the losing outcome, then deduct the fixed cost once.',
+        explanation: '0.60 × $4 + 0.40 × (−$3) − $0.20 = $1.00 per trade.',
+      },
+      {
+        id: 'value-of-a-fill', title: 'Value of a fill', unit: '¢', answer: 1.2,
+        question: 'You buy one share at $99.96. The next mid is $100.02 with 70% probability and $99.86 otherwise. What is the expected mark-to-market P&L?',
+        hint: 'The two outcomes are +6¢ and −10¢ per share.',
+        explanation: '0.70 × 6 + 0.30 × (−10) = 1.2¢. A positive expectation still includes a losing outcome.',
+      },
+    ],
+  },
+  {
+    title: 'Inventory risk',
+    lesson: 'Size each side for the exposure you would have if that side filled on its own.',
+    drills: [
+      {
+        id: 'order-capacity', title: 'Room on the bid', unit: 'shares', answer: 5,
+        question: 'You are long 7 shares and may hold at most 12. You also have an ask for 4 shares. What is the largest bid you can safely post?',
+        hint: 'Consider your bid filling before anything happens to the ask.',
+        explanation: 'You can add at most 12 − 7 = 5 shares. The open ask only reduces inventory if it fills.',
+      },
+      {
+        id: 'short-exposure', title: 'Mark a short position', unit: '¢', answer: -36,
+        question: 'You are short 9 shares. The mid rises by 4¢ with no new trades. What is the change in your mark-to-market P&L?',
+        hint: 'A short position has negative inventory, so a higher mark hurts it.',
+        explanation: 'Multiply −9 shares by +4¢ to get −36¢. Cash stays fixed while the liability becomes more expensive.',
+      },
+    ],
+  },
+] satisfies { title: string; lesson: string; drills: TraderDrill[] }[]
+
+export function checkTraderAnswer(input: string, answer: number) {
+  const raw = input.trim().replace(/^−/, '-')
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) return 'invalid'
+  return Math.abs(Number(raw) - answer) < 1e-9 ? 'correct' : 'incorrect'
+}
