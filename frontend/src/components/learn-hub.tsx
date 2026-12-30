@@ -1,0 +1,75 @@
+'use client'
+
+import Link from 'next/link'
+import { ArrowRight, ChartCandlestick, CodeXml } from 'lucide-react'
+import { exerciseProgress, pathHref, pathModules, pathProblemHref, quantDeveloperProgress } from '@/lib/learning-path'
+import { marketDataCapstoneSlug } from '@/lib/market-data-replay'
+import { marketDataRecoveryPlaylist, tradingFundamentalsExercises, tradingFundamentalsPlaylist } from '@/lib/practice-playlists'
+import type { ProblemSummary } from '@/lib/problems'
+import { quantTraderHref } from '@/lib/quant-trader'
+import { useAccountProgress, useLocalValue, useProgress } from '@/lib/storage'
+import { useTraderProgress } from '@/lib/trader-progress'
+import { Button } from './ui/button'
+
+function RoleCard({ name, title, description, icon: Icon, href, progress, ready, started, next }: {
+  name: string; title: string; description: string; icon: typeof CodeXml; href: string
+  progress: { solved: number; total: number }; ready: boolean; started: boolean; next?: { title: string; href: string }
+}) {
+  const label = `${started ? 'Continue' : 'Start'} ${name} practice`
+  return <section className="learn-role" aria-labelledby={`${name}-role`}>
+    <Icon size={25} className="learn-role-icon" aria-hidden="true" />
+    <h2 id={`${name}-role`}>{title}</h2>
+    <p>{description}</p>
+    {ready && progress.total > 0 && <div className="learn-role-progress">
+      <span>{progress.solved} / {progress.total} completed</span>
+      <progress value={progress.solved} max={progress.total} aria-label={title + ' progress'} />
+    </div>}
+    {ready && next && <p className="learn-next">Next exercise <strong>{next.title}</strong></p>}
+    <div className="learn-actions">
+      {ready && next && <Button asChild><Link href={next.href} prefetch={false}>
+        {label} <ArrowRight size={15} aria-hidden="true" />
+      </Link></Button>}
+      <Button asChild variant={ready && next ? 'outline' : 'default'}><Link href={href}>Open {title}</Link></Button>
+    </div>
+  </section>
+}
+
+export function LearnHub({ catalog }: { catalog: ProblemSummary[] | null }) {
+  const { ready, error } = useAccountProgress()
+  const [last] = useLocalValue('last', '')
+  const capstone = catalog?.find(problem => problem.slug === marketDataCapstoneSlug)
+  const modules = pathModules(catalog ?? [])
+  const exercises = modules.flatMap(module => module.problems).concat(capstone ? [capstone] : [])
+  const activity = useProgress(exercises)
+  const developer = quantDeveloperProgress(modules, capstone, activity.solved)
+  const { solved } = useTraderProgress()
+  const trader = exerciseProgress(tradingFundamentalsExercises, solved)
+
+  return <>
+    <header className="learn-intro">
+      <h1>Learn</h1>
+      <p>Choose a role or work through a playlist focused on one skill.</p>
+    </header>
+    <div className="learn-roles">
+      <RoleCard name="developer" title="Quant Developer Path" icon={CodeXml} href={pathHref}
+        description="Build trading systems in C++ with performance, networking, and order book exercises."
+        progress={developer} ready={!!catalog && ready && !error}
+        started={developer.solved > 0 || exercises.some(({ slug }) => slug === last || activity.practiced.has(slug) || activity.attempted.has(slug))}
+        next={developer.next && { title: developer.next.title, href: pathProblemHref(developer.next.slug) }} />
+      <RoleCard name="trader" title="Quant Trader Path" icon={ChartCandlestick} href={quantTraderHref}
+        description="Price uncertainty, manage inventory, and quote a simulated market."
+        progress={trader} ready={ready && !error} started={trader.solved > 0} next={trader.next} />
+    </div>
+    <section className="learn-playlists" aria-labelledby="playlists-title">
+      <h2 id="playlists-title">Practice playlists</h2>
+      <ul>
+        {[marketDataRecoveryPlaylist, tradingFundamentalsPlaylist].map(playlist => <li key={playlist.href}>
+          <Link href={playlist.href}>
+            <div><span>{playlist.role}</span><h3>{playlist.title}</h3><p>{playlist.description}</p></div>
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        </li>)}
+      </ul>
+    </section>
+  </>
+}

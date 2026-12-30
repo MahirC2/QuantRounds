@@ -5,11 +5,12 @@ import type { Problem } from '@/lib/problems'
 import { debuggingIncidents, marketDataDebuggingSlug, marketDataRecoveryDebuggingSlug } from '@/lib/market-data-debugging'
 import { marketDataCapstoneHref, marketDataCapstoneSlug } from '@/lib/market-data-replay'
 import { orderBookPerformanceSlug, performanceLabHref } from '@/lib/performance-lab'
+import { recoveryPathHref } from '@/lib/practice-playlists'
 import { useProblemFlags } from '@/lib/storage'
 import { Difficulty, SaveButton } from './problem-meta'
 import { Button } from './ui/button'
 
-type Props = { problem: Problem; onLoad: () => void; busy: boolean }
+type Props = { problem: Problem; onLoad: () => void; busy: boolean; recoveryPlaylist: boolean }
 
 export function ProblemDescription({ problem }: { problem: Pick<Problem, 'description' | 'cases' | 'constraints'> }) {
   return <>
@@ -21,7 +22,7 @@ export function ProblemDescription({ problem }: { problem: Pick<Problem, 'descri
   </>
 }
 
-export function Instructions({ problem, onLoad, busy }: Props) {
+export function Instructions({ problem, onLoad, busy, recoveryPlaylist }: Props) {
   const [solution, setSolution] = useState(false)
   const flags = useProblemFlags(problem.slug)
   const incident = problem.slug === marketDataDebuggingSlug || problem.slug === marketDataRecoveryDebuggingSlug
@@ -41,11 +42,11 @@ export function Instructions({ problem, onLoad, busy }: Props) {
         {!flags.solved && (flags.attempted ? <span className="text-amber-300">Attempted</span>
           : flags.practiced && <span className="text-sky-300" title="Public tests passed. Submit to solve.">Practiced</span>)}
       </div>
-      {problem.slug === marketDataCapstoneSlug && <Link href={marketDataCapstoneHref}
+      {problem.slug === marketDataCapstoneSlug && <Link href={recoveryPlaylist ? recoveryPathHref(marketDataCapstoneHref) : marketDataCapstoneHref}
         className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
         Open the feed replay <ArrowRight size={15} aria-hidden="true" />
       </Link>}
-      {incident && <Link href={incident.href}
+      {incident && <Link href={recoveryPlaylist ? recoveryPathHref(incident.href) : incident.href}
         className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
         Open the incident replay <ArrowRight size={15} aria-hidden="true" />
       </Link>}

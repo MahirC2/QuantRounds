@@ -6,6 +6,6 @@ export const metadata = {
   description: 'Investigate a market-data incident, check a regression case, and patch the C++ feed handler.',
 }
 
-export default function MarketDataDebuggingPage() {
-  return <DebuggingIncidentPage slug={marketDataDebuggingSlug} />
+export default function MarketDataDebuggingPage({ searchParams }: { searchParams: Promise<{ path?: string | string[] }> }) {
+  return <DebuggingIncidentPage slug={marketDataDebuggingSlug} searchParams={searchParams} />
 }

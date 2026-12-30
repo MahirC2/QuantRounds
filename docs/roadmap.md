@@ -2,7 +2,7 @@
 
 The [problem bank](problems.md) has 24 C++ challenges. Learners can run their public examples in a browser or [submit a solution](grading.md) for server-side grading.
 
-QuantRounds has practice paths for Quant Developers and Quant Traders. Learners verify results, reproduce failures, measure trade-offs, and explain decisions with evidence. The next release makes it easier to choose a role and find the right practice using the exercises already available.
+QuantRounds has practice paths for Quant Developers and Quant Traders. Learners verify results, reproduce failures, measure trade-offs, and explain decisions with evidence. Learn offers a role chooser, next exercises, and guided playlists.
 
 | Phase | Deliverable | State |
 | --- | --- | --- |
@@ -16,15 +16,15 @@ QuantRounds has practice paths for Quant Developers and Quant Traders. Learners 
 | 7 | Quant Developer learner pilot and exercise improvements | Deferred |
 | 8 | C++ Performance Lab and HFT specialization | First lab implemented |
 | 9 | Quant Trader Path and single-player market-making simulator | First path and scenario implemented |
-| 10 | Learn role chooser and guided practice playlists | Next |
+| 10 | Learn role chooser and guided practice playlists | Implemented |
 | 11 | Quant Research Path and strategy validation lab | Deferred |
-| 12 | Scheduled review for missed questions | Planned |
+| 12 | Scheduled review for missed questions | Next |
 | 13 | Free and paid plans with Stripe subscriptions | Planned |
 | 14 | Repeatable learner acquisition and short-form marketing | Planned |
 
 ## Quant Developer Path
 
-Open [Learn](http://127.0.0.1:3000/learn) for short lessons and ordered exercises in C++ Performance, Market Data & Networking, and Exchange Mechanics. **Continue** on Learn and the dashboard opens the first published exercise without an accepted submission. Guest progress stays in the browser and signed-in progress follows the account. Opening an exercise from Learn keeps the path order in the editor.
+Open the [Quant Developer Path](http://127.0.0.1:3000/learn/quant-developer) for short lessons and ordered exercises in C++ Performance, Market Data & Networking, and Exchange Mechanics. **Continue** on the path and dashboard opens the first published exercise without an accepted submission. Guest progress stays in the browser and signed-in progress follows the account. Opening an exercise from the path keeps its order in the editor.
 
 The [HRT software engineering prep guide](http://127.0.0.1:3000/learn/hrt-software-engineering) groups original practice by coding, debugging, and technical design. It uses the same solved status as the problem bank, so an accepted submission counts in both the guide and the main path.
 
@@ -52,10 +52,10 @@ The [Quant Trader Path](http://127.0.0.1:3000/learn/quant-trader) has six drills
 
 ### 10. Learn role chooser and practice playlists
 
-Make [Learn](http://127.0.0.1:3000/learn) the entry point for **Quant Developer** and **Quant Trader**. Give each role a clear place to start and a way to resume practice. Use existing exercise and drill progress to guide learners to the next item.
+Open [Learn](http://127.0.0.1:3000/learn) to choose **Quant Developer** or **Quant Trader**. The role cards show progress and link to the first incomplete exercise. Both playlists reuse existing progress and let learners open any step directly.
 
-- **Market Data Recovery** starts with Market Data Gap, then moves through the Market Data Capstone, The Bid That Came Back, and The Book That Never Caught Up.
-- **Trading Fundamentals** starts with probability and expected value, moves through inventory risk, and ends in the Market-Making Simulator.
+- **Market Data Recovery** starts with Market Data Gap, then moves through the Market Data Capstone, The Bid That Came Back, and The Book That Never Caught Up. Each step completes on an accepted C++ submission. [Market Data Recovery playlist](http://127.0.0.1:3000/learn/playlists/market-data-recovery)
+- **Trading Fundamentals** starts with probability and expected value, moves through inventory risk, and ends in the Market-Making Simulator. Correct drill answers and completion of a full market session count toward progress in the current browser. [Trading Fundamentals playlist](http://127.0.0.1:3000/learn/playlists/trading-fundamentals)
 
 ### 12. Scheduled review for missed questions
 

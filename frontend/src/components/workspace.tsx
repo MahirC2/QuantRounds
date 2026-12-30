@@ -8,6 +8,7 @@ import { useSearchParams } from 'next/navigation'
 import type { Problem, ProblemSummary } from '@/lib/problems'
 import { hrtPrepHref, hrtPrepId, hrtPrepSections } from '@/lib/hrt-prep'
 import { pathHref, pathId, pathModules, pathProblemHref } from '@/lib/learning-path'
+import { marketDataRecoveryExercises, marketDataRecoveryId, marketDataRecoveryPlaylist } from '@/lib/practice-playlists'
 import { filterProblems, filterQuery, readFilters, topicsOf } from '@/lib/problem-filter'
 import { createRunner } from '@/lib/runner'
 import { useAccountProgress, useDraft, useLocalValue, useProblemFlags, useProgress } from '@/lib/storage'
@@ -31,18 +32,23 @@ function ProblemNav({ catalog, slug }: { catalog: ProblemSummary[]; slug: string
   const firmPrep = sequence === hrtPrepId
   const modules = firmPrep ? hrtPrepSections(catalog) : sequence === pathId ? pathModules(catalog) : []
   const activeModule = modules.find(item => item.problems.some(problem => problem.slug === slug))
+  const recovery = sequence === marketDataRecoveryId ? marketDataRecoveryExercises(catalog) : []
+  const inRecovery = recovery.some(problem => problem.slug === slug)
+  const ordered = inRecovery || !!activeModule
   // Keep the current problem in the sequence if solving or unsaving it
   // causes it to disappear from the filtered bank.
-  const problems = activeModule ? modules.flatMap(item => item.problems) : filterProblems(catalog, filters, progress, slug)
+  const problems = inRecovery ? recovery : activeModule ? modules.flatMap(item => item.problems) : filterProblems(catalog, filters, progress, slug)
   const index = problems.findIndex(item => item.slug === slug)
-  const previous = activeModule ? problems[index - 1] : problems[(index + problems.length - 1) % problems.length]
-  const next = activeModule ? problems[index + 1] : problems[(index + 1) % problems.length]
-  const problemHref = (slug: string) => activeModule
+  const previous = ordered ? problems[index - 1] : problems[(index + problems.length - 1) % problems.length]
+  const next = ordered ? problems[index + 1] : problems[(index + 1) % problems.length]
+  const problemHref = (slug: string) => (inRecovery ? recovery.find(problem => problem.slug === slug)?.href : undefined) ?? (activeModule
     ? pathProblemHref(slug, firmPrep ? hrtPrepId : pathId)
-    : '/problems/' + slug + query
+    : '/problems/' + slug + query)
   return <nav aria-label="Problem navigation" className="flex items-center gap-0.5 text-sm text-muted-foreground">
     <Button asChild variant="ghost" size="sm">
-      {activeModule ? <Link href={(firmPrep ? hrtPrepHref : pathHref) + '#' + activeModule.id}
+      {inRecovery ? <Link href={marketDataRecoveryPlaylist.href} aria-label="Back to Market Data Recovery playlist">
+        <BookOpen size={17} /><span>Playlist</span>
+      </Link> : activeModule ? <Link href={(firmPrep ? hrtPrepHref : pathHref) + '#' + activeModule.id}
         aria-label={firmPrep ? 'Back to HRT prep' : 'Back to the learning path'}>
         <BookOpen size={17} /><span>{firmPrep ? 'HRT prep' : 'Path'}</span>
       </Link>
@@ -90,7 +96,8 @@ function EditorSession({ problem, problems, owner }: WorkspaceProps & { owner: s
   const [panel, setPanel] = useState<'tests' | 'submission'>()
   const submission = useSubmission(problem.slug, owner)
   const recorded = useRef<string | null>(null)
-  const restoreId = useSearchParams().get('submission')
+  const params = useSearchParams()
+  const restoreId = params.get('submission')
   const showSubmission = panel ? panel === 'submission' : !!submission.attempt
   const [replacement, setReplacement] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -166,7 +173,8 @@ function EditorSession({ problem, problems, owner }: WorkspaceProps & { owner: s
       </div>
     </header>
     <main className="work-grid">
-      <Instructions problem={problem} busy={busy} onLoad={() => replace(problem.reference)} />
+      <Instructions problem={problem} busy={busy} recoveryPlaylist={params.get('path') === marketDataRecoveryId}
+        onLoad={() => replace(problem.reference)} />
       <section className="panel editor" aria-label="Code">
         <div className="panel-bar">
           <h2><CodeXml size={17} /> Code</h2>

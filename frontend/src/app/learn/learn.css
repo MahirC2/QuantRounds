@@ -1,0 +1,48 @@
+.learn-intro h1 {
+  font-size: clamp(39px, 6vw, 69px);
+  font-weight: 620;
+  letter-spacing: -.058em;
+  line-height: 1.05;
+}
+.learn-intro p, .learn-role p, .learn-playlists p, .learn-steps p { color: var(--path-muted); line-height: 1.55; }
+.learn-intro p { margin-top: 10px; font-size: 17px; }
+.learn-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
+.learn-role {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid #2c4742;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #12201e, var(--path-panel) 72%);
+}
+.learn-role-icon { color: var(--color-primary); }
+.learn-role h2, .learn-playlists h2, .learn-steps h2 { font-size: clamp(21px, 2.4vw, 27px); font-weight: 600; letter-spacing: -.035em; }
+.learn-role p { font-size: 15px; }
+.learn-role-progress { margin-top: 5px; }
+.learn-role-progress span { color: var(--path-muted); font-size: 13px; }
+.learn-role-progress progress { display: block; width: 100%; height: 6px; margin-top: 5px; accent-color: var(--color-primary); }
+.learn-role .learn-next { font-size: 13px; }
+.learn-next strong { display: block; margin-top: 2px; color: var(--color-foreground); font-size: 14px; }
+.learn-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; padding-top: 7px; }
+.learn-playlists { margin-top: 35px; }
+.learn-playlists ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 11px; }
+.learn-playlists li { min-width: 0; }
+.learn-playlists li a, .learn-steps li a { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.learn-playlists li a { height: 100%; padding: clamp(14px, 2vw, 21px); border: 1px solid var(--path-line); border-radius: 12px; background: var(--path-panel); }
+.learn-playlists li a:hover, .learn-steps li a:hover { background: #14201f; }
+.learn-playlists li svg, .learn-steps li svg { flex-shrink: 0; color: var(--color-primary); }
+.learn-playlists li span, .learn-playlist-role { color: var(--color-primary); font-size: 13px; }
+.learn-playlist-role { display: inline-block; margin-bottom: 7px; }
+.learn-playlist-role:hover { text-decoration: underline; }
+.learn-playlists li h3, .learn-steps h3 { margin-block: 3px; font-weight: 600; }
+.learn-playlists p, .learn-steps p { font-size: 14px; }
+.learn-steps h2, .learn-steps li a { padding: clamp(13px, 2vw, 20px); }
+.learn-steps li a { border-top: 1px solid var(--path-line); }
+.learn-step-done { display: flex; align-items: center; gap: 5px; color: var(--color-primary); font-size: 13px; }
+
+@media (max-width: 680px) {
+  .learn-roles, .learn-playlists ul { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .learn-step-done { font-size: 12px; }
+}

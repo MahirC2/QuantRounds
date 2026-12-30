@@ -4,8 +4,10 @@ import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import { marketRounds } from '@/lib/market-making'
+import { tradingFundamentalsPlaylist } from '@/lib/practice-playlists'
 import { checkTraderAnswer, marketMakingHref, traderModules, type TraderDrill } from '@/lib/quant-trader'
-import { useAccountProgress, useLocalValue } from '@/lib/storage'
+import { useAccountProgress } from '@/lib/storage'
+import { useTraderProgress } from '@/lib/trader-progress'
 import { Button } from './ui/button'
 
 function Drill({ drill, solved, ready, onSolve }: { drill: TraderDrill; solved: boolean; ready: boolean; onSolve: () => void }) {
@@ -39,6 +41,9 @@ function Drill({ drill, solved, ready, onSolve }: { drill: TraderDrill; solved: 
       {result === 'correct' ? drill.explanation
         : result === 'invalid' ? 'Enter a number using the unit shown above.' : drill.hint}
     </p>}
+    {result === 'correct' && <Link href={tradingFundamentalsPlaylist.href} className="path-related">
+      Back to Trading Fundamentals <ArrowRight size={14} aria-hidden="true" />
+    </Link>}
     {result !== 'correct' && <details>
       <summary>Worked answer</summary>
       <p>{drill.explanation}</p>
@@ -50,19 +55,17 @@ const drills = traderModules.flatMap(module => module.drills)
 
 export function QuantTraderPath() {
   const { ready } = useAccountProgress()
-  const [saved, setSaved] = useLocalValue('quant-trader:drills', '')
-  const solved = new Set(saved.split(','))
+  const { solved, markDrillSolved } = useTraderProgress()
   const count = drills.filter(drill => solved.has(drill.id)).length
-
-  function markSolved(id: string) {
-    setSaved(previous => [...new Set(previous.split(',').filter(Boolean).concat(id))].join(','))
-  }
 
   return <>
     <section className="path-hero" aria-labelledby="quant-trader-title">
       <div>
         <h1 id="quant-trader-title">Quant Trader Path</h1>
         <p>Practice calculating odds, valuing a fill, and sizing a trade. Then quote a two-sided market through a sell-off and a rebound.</p>
+        <Link href={tradingFundamentalsPlaylist.href} className="path-related">
+          Trading Fundamentals playlist <ArrowRight size={15} aria-hidden="true" />
+        </Link>
       </div>
       <div className="path-progress">
         <div className="path-progress-heading">
@@ -80,7 +83,7 @@ export function QuantTraderPath() {
       <p>{lesson}</p>
       <div className="trader-drills">
         {moduleDrills.map(drill => <Drill key={drill.id} drill={drill} solved={solved.has(drill.id)} ready={ready}
-          onSolve={() => markSolved(drill.id)} />)}
+          onSolve={() => markDrillSolved(drill.id)} />)}
       </div>
     </section>)}
   </>

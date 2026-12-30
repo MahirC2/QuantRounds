@@ -1,14 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowDown, ArrowRight, CheckCircle2, ChevronRight } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, CheckCircle2, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { assessmentHref } from '@/lib/assessment'
 import { hrtPrepHref } from '@/lib/hrt-prep'
-import { pathProblemHref, pathProgress, quantDeveloperProgress, type PathModule } from '@/lib/learning-path'
+import { learnHref, pathProblemHref, pathProgress, quantDeveloperProgress, type PathModule } from '@/lib/learning-path'
 import { marketDataCapstoneHref } from '@/lib/market-data-replay'
 import { performanceLabHref } from '@/lib/performance-lab'
-import { quantTraderHref } from '@/lib/quant-trader'
+import { marketDataRecoveryPlaylist } from '@/lib/practice-playlists'
 import { statusOf, type Progress } from '@/lib/problem-filter'
 import type { ProblemSummary } from '@/lib/problems'
 import { useAccountProgress, useProgress } from '@/lib/storage'
@@ -100,6 +100,7 @@ export function QuantDeveloperPath({ modules, capstone, debugging, performanceAv
   const progress = useProgress(capstone ? [...exercises, capstone] : exercises)
 
   return <div className="wrap learning-path">
+    <Link href={learnHref} className="path-related path-back"><ArrowLeft size={15} aria-hidden="true" /> Learn</Link>
     <section className="path-hero" aria-labelledby="path-title">
       <div>
         <h1 id="path-title">Quant Developer Path</h1>
@@ -114,8 +115,8 @@ export function QuantDeveloperPath({ modules, capstone, debugging, performanceAv
           {performanceAvailable && <Link href={performanceLabHref} className="path-related">
             C++ Performance Lab <ArrowRight size={15} aria-hidden="true" />
           </Link>}
-          <Link href={quantTraderHref} className="path-related">
-            Quant Trader Path <ArrowRight size={15} aria-hidden="true" />
+          <Link href={marketDataRecoveryPlaylist.href} className="path-related">
+            Market Data Recovery playlist <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>
       </div>

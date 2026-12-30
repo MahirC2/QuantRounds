@@ -6,6 +6,6 @@ export const metadata = {
   description: 'Investigate a stalled order book, reproduce the failure across two gaps, and patch the C++ recovery handler.',
 }
 
-export default function MarketDataRecoveryDebuggingPage() {
-  return <DebuggingIncidentPage slug={marketDataRecoveryDebuggingSlug} />
+export default function MarketDataRecoveryDebuggingPage({ searchParams }: { searchParams: Promise<{ path?: string | string[] }> }) {
+  return <DebuggingIncidentPage slug={marketDataRecoveryDebuggingSlug} searchParams={searchParams} />
 }

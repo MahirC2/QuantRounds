@@ -8,6 +8,7 @@ import { marketDataDebuggingHref } from '@/lib/market-data-debugging'
 import {
   liveTape, marketDataCapstoneSlug, priceBandDepth, replayCheckpoint, replayStart, requestReplay, startReplay, stepLive,
 } from '@/lib/market-data-replay'
+import { marketDataRecoveryPlaylist, recoveryPathHref } from '@/lib/practice-playlists'
 import { useProblemFlags } from '@/lib/storage'
 import { Button } from './ui/button'
 
@@ -33,7 +34,7 @@ function Ladder({ title, levels, scale, descending }: {
   </table>
 }
 
-export function MarketDataCapstone({ debuggingAvailable }: { debuggingAvailable: boolean }) {
+export function MarketDataCapstone({ debuggingAvailable, recoveryPlaylist }: { debuggingAvailable: boolean; recoveryPlaylist: boolean }) {
   const [replay, setReplay] = useState(startReplay)
   const [playing, setPlaying] = useState(false)
   const { solved } = useProblemFlags(marketDataCapstoneSlug)
@@ -44,6 +45,7 @@ export function MarketDataCapstone({ debuggingAvailable }: { debuggingAvailable:
   const [bids, asks] = replay.book
   const scale = Math.max(1, ...bids.values(), ...asks.values())
   const depth = priceBandDepth(bids, 98, 100)
+  const editorHref = '/problems/' + marketDataCapstoneSlug
 
   useEffect(() => {
     if (!running) return
@@ -52,8 +54,8 @@ export function MarketDataCapstone({ debuggingAvailable }: { debuggingAvailable:
   }, [running])
 
   return <div className="wrap learning-path replay-page">
-    <Link href={pathHref} className="path-related path-back">
-      <ArrowLeft size={15} aria-hidden="true" /> Quant Developer Path
+    <Link href={recoveryPlaylist ? marketDataRecoveryPlaylist.href : pathHref} className="path-related path-back">
+      <ArrowLeft size={15} aria-hidden="true" /> {recoveryPlaylist ? marketDataRecoveryPlaylist.title : 'Quant Developer Path'}
     </Link>
     <section className="path-hero" aria-labelledby="capstone-title">
       <div>
@@ -66,7 +68,7 @@ export function MarketDataCapstone({ debuggingAvailable }: { debuggingAvailable:
           {solved && <span className="replay-solved"><CheckCircle2 size={15} aria-hidden="true" /> Solved</span>}
         </div>
         <p>Rebuild the book through a requested checkpoint and return the depth on one side within a price band.</p>
-        <Button asChild><Link href={'/problems/' + marketDataCapstoneSlug}>
+        <Button asChild><Link href={recoveryPlaylist ? recoveryPathHref(editorHref) : editorHref}>
           Open C++ editor <ArrowRight size={16} aria-hidden="true" />
         </Link></Button>
       </div>
@@ -144,7 +146,7 @@ export function MarketDataCapstone({ debuggingAvailable }: { debuggingAvailable:
         <h2 id="capstone-follow-up">The Bid That Came Back</h2>
         <p>Use an incident trace to find out why a price level reappeared after recovery.</p>
       </div>
-      <Button asChild><Link href={marketDataDebuggingHref}>
+      <Button asChild><Link href={recoveryPlaylist ? recoveryPathHref(marketDataDebuggingHref) : marketDataDebuggingHref}>
         Open debugging exercise <ArrowRight size={16} aria-hidden="true" />
       </Link></Button>
     </section>}

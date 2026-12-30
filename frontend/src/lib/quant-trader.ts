@@ -1,5 +1,6 @@
 export const quantTraderHref = '/learn/quant-trader'
 export const marketMakingHref = quantTraderHref + '/market-making'
+export const marketMakingId = 'market-making'
 
 export type TraderDrill = {
   id: string

@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, SkipForward } from 'luc
 import {
   debuggingIncidents, incidentInput, marketDataRecoveryDebuggingSlug, regressionCase, regressionInputLimit, replayIncident, type DebuggingSlug,
 } from '@/lib/market-data-debugging'
+import { recoveryPathHref } from '@/lib/practice-playlists'
 import { createRunner } from '@/lib/runner'
 import { useLocalValue, useProblemFlags } from '@/lib/storage'
 import { Button } from './ui/button'
@@ -141,12 +142,14 @@ function RegressionCheck({ slug, starter, reference }: { slug: DebuggingSlug; st
 
 type IncidentLink = { href: string; title: string }
 
-export function MarketDataDebugging({ slug, title, starter, reference, previous, next }: {
-  slug: DebuggingSlug; title: string; starter: string; reference: string; previous: IncidentLink; next?: IncidentLink
+export function MarketDataDebugging({ slug, title, starter, reference, previous, next, recoveryPlaylist }: {
+  slug: DebuggingSlug; title: string; starter: string; reference: string; previous: IncidentLink
+  next?: IncidentLink & { label?: string }; recoveryPlaylist: boolean
 }) {
   const { solved } = useProblemFlags(slug)
   const [notes, setNotes] = useLocalValue(slug + ':notes', '')
   const incident = debuggingIncidents[slug]
+  const editorHref = '/problems/' + slug
   return <div className="wrap learning-path debug-page">
     <Link href={previous.href} className="path-related path-back">
       <ArrowLeft size={15} aria-hidden="true" /> {previous.title}
@@ -160,7 +163,7 @@ export function MarketDataDebugging({ slug, title, starter, reference, previous,
         <h2>C++ patch</h2>
         <p>Routine tests pass on the starter. Submit your patch to check unseen gaps, duplicates, and late replies.</p>
         {solved && <span><CheckCircle2 size={15} aria-hidden="true" /> Patch accepted</span>}
-        <Button asChild><Link href={'/problems/' + slug}>
+        <Button asChild><Link href={recoveryPlaylist ? recoveryPathHref(editorHref) : editorHref}>
           Open C++ editor <ArrowRight size={16} aria-hidden="true" />
         </Link></Button>
       </div>
@@ -181,7 +184,7 @@ export function MarketDataDebugging({ slug, title, starter, reference, previous,
     {solved && next && <section className="path-module path-capstone" aria-labelledby="next-incident">
       <h2 id="next-incident">{next.title}</h2>
       <Button asChild><Link href={next.href}>
-        Open next debugging exercise <ArrowRight size={16} aria-hidden="true" />
+        {next.label ?? 'Open next debugging exercise'} <ArrowRight size={16} aria-hidden="true" />
       </Link></Button>
     </section>}
   </div>

@@ -1,11 +1,14 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
 import { ArrowRight, RotateCcw } from 'lucide-react'
 import {
   advanceMarket, inventoryLimit, marketPnl, marketRounds, marketView, maxQuoteOffset, maxQuoteSize,
   startMarketSession, type Fill, type MarketSession, type Quote, type Turn,
 } from '@/lib/market-making'
+import { tradingFundamentalsPlaylist } from '@/lib/practice-playlists'
+import { useTraderProgress } from '@/lib/trader-progress'
 import { Button } from './ui/button'
 
 const moneyFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
@@ -73,6 +76,7 @@ function TradeHistory({ turns }: { turns: readonly Turn[] }) {
 }
 
 export function MarketMakingSimulator() {
+  const { markMarketMakingComplete } = useTraderProgress()
   const [session, setSession] = useState(startMarketSession)
   const [previous, setPrevious] = useState<Pick<MarketSession, 'cash' | 'peakInventory' | 'drawdown'>>()
   const [inputs, setInputs] = useState(starterInputs)
@@ -91,6 +95,7 @@ export function MarketMakingSimulator() {
     }
     setSession(next.session)
     setError('')
+    if (next.session.settlement) markMarketMakingComplete()
   }
 
   function post(event: FormEvent<HTMLFormElement>) {
@@ -132,7 +137,10 @@ export function MarketMakingSimulator() {
           and {money(previous.drawdown)} max drawdown.</p>}
         <p>Which fills happened before the mid moved against you? Replay the same market with different quote sizes or offsets
           and compare your net P&amp;L, peak inventory, and drawdown.</p>
-        <Button className="mt-4" onClick={reset}><RotateCcw size={15} aria-hidden="true" /> Replay market</Button>
+        <div className="market-actions">
+          <Button onClick={reset}><RotateCcw size={15} aria-hidden="true" /> Replay market</Button>
+          <Button asChild variant="outline"><Link href={tradingFundamentalsPlaylist.href}>Back to Trading Fundamentals</Link></Button>
+        </div>
       </section> : <section className="market-card" aria-labelledby="your-quotes-title">
         <h2 id="your-quotes-title">Your quotes</h2>
         <p>Offsets are relative to the current mid, with one tick equal to 1¢. Set a size to zero to leave that side off.

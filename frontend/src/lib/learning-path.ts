@@ -1,7 +1,8 @@
 import type { ProblemSummary } from './problems'
 import { marketDataCapstoneHref, marketDataCapstoneSlug } from './market-data-replay'
 
-export const pathHref = '/learn'
+export const learnHref = '/learn'
+export const pathHref = learnHref + '/quant-developer'
 export const pathId = 'quant-developer'
 
 const curriculum = [
@@ -56,13 +57,16 @@ export function pathModules(catalog: readonly ProblemSummary[]) {
 
 export type PathModule = ReturnType<typeof pathModules>[number]
 
-export function pathProgress(modules: readonly Pick<PathModule, 'problems'>[], solved: ReadonlySet<string>) {
-  const problems = modules.flatMap(module => module.problems)
+export function exerciseProgress<T extends { slug: string }>(exercises: readonly T[], solved: ReadonlySet<string>) {
   return {
-    total: problems.length,
-    solved: problems.filter(problem => solved.has(problem.slug)).length,
-    next: problems.find(problem => !solved.has(problem.slug)),
+    total: exercises.length,
+    solved: exercises.filter(exercise => solved.has(exercise.slug)).length,
+    next: exercises.find(exercise => !solved.has(exercise.slug)),
   }
+}
+
+export function pathProgress(modules: readonly Pick<PathModule, 'problems'>[], solved: ReadonlySet<string>) {
+  return exerciseProgress(modules.flatMap(module => module.problems), solved)
 }
 
 export function quantDeveloperProgress(modules: readonly PathModule[], capstone: ProblemSummary | undefined,
