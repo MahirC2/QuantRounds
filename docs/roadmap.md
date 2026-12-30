@@ -17,7 +17,7 @@ QuantRounds has practice paths for Quant Developers and Quant Traders. Learners 
 | 8 | C++ Performance Lab and HFT specialization | First lab implemented |
 | 9 | Quant Trader Path and single-player market-making simulator | First path and scenario implemented |
 | 10 | Learn role chooser and guided practice playlists | Next |
-| 11 | Quant Research Path and strategy validation lab | Planned |
+| 11 | Quant Research Path and strategy validation lab | Deferred |
 | 12 | Scheduled review for missed questions | Planned |
 | 13 | Free and paid plans with Stripe subscriptions | Planned |
 | 14 | Repeatable learner acquisition and short-form marketing | Planned |
@@ -57,10 +57,6 @@ Make [Learn](http://127.0.0.1:3000/learn) the entry point for **Quant Developer*
 - **Market Data Recovery** starts with Market Data Gap, then moves through the Market Data Capstone, The Bid That Came Back, and The Book That Never Caught Up.
 - **Trading Fundamentals** starts with probability and expected value, moves through inventory risk, and ends in the Market-Making Simulator.
 
-### 11. Quant Research Path and strategy validation lab
-
-Pair introductory statistics and data analysis with one practical exercise. Give learners a dataset and ask whether a proposed signal survives realistic costs and an unseen period. Ask them to check for look-ahead bias and overfitting, document their validation method, and justify the conclusion. Finding that the signal fails is a valid outcome.
-
 ### 12. Scheduled review for missed questions
 
 Start with missed Quant Trader drills. Bring them into a short review queue, ask learners to solve them again before showing the explanation, and schedule the next attempt based on how they answered. Keep review results available alongside the role's learning progress.
@@ -79,6 +75,6 @@ Persistent multiplayer, public ratings, larger capstones, verified portfolios, c
 
 - **Timed practice** lets candidates practice working independently under interview conditions. Treat it as self-directed practice.
 - **AI-assisted practice** uses hidden cases, repeatable measurements, and short explanations to assess the result.
-- **Auditing** gives learners a plausible flawed implementation or result. The debugging exercises already ask learners to reproduce a fault and defend a fix. Later exercises can apply the same approach to AI-generated code and backtests.
+- **Auditing** gives learners a plausible flawed implementation or result. The debugging exercises already ask learners to reproduce a fault and defend a fix. Later exercises can apply the same approach to AI-generated code.
 
 Keep Spring Boot as a modular monolith. Only isolated grading services may compile user submissions. The public deployment needs a separate execution host. Phase 5.5 reports whole-run CPU time and memory. Phase 8 uses a dedicated harness to measure per-update latency.
