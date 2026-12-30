@@ -5,8 +5,8 @@ import '@fontsource-variable/geist-mono'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: { default: 'QuantRounds — C++ Interview Practice for Quant Developers', template: '%s · QuantRounds' },
-  description: 'Practice C++ for quant developer interviews with interactive market data, order book, and latency problems. Compile and test your code in the browser.',
+  title: { default: 'QuantRounds — Quant Developer and Trader Interview Practice', template: '%s · QuantRounds' },
+  description: 'Prepare for quant developer and trader interviews with C++ challenges, probability and risk drills, and a market-making simulator.',
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
