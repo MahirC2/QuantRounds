@@ -1,0 +1,146 @@
+.trading-question-header {
+  border-bottom: 1px solid #253139;
+  background: #0d1319;
+}
+.trading-question-header > .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+}
+.trading-question { padding-block: clamp(24px, 4vw, 48px) 60px; }
+.trading-question-nav, .trading-question-sequence, .trading-question-back {
+  display: flex;
+  align-items: center;
+}
+.trading-question-nav {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-bottom: 17px;
+}
+.trading-question-back { gap: 8px; color: #becbd5; font-size: 14px; font-weight: 550; }
+.trading-question-back:hover { color: var(--color-primary); }
+.trading-question-sequence { gap: 7px; color: #aebcc8; font-size: 13px; }
+.trading-question-sequence > span { margin-inline-end: 6px; font-variant-numeric: tabular-nums; }
+.trading-question-sequence a, .trading-question-sequence button { height: 34px; width: 35px; }
+.trading-question-grid {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  gap: clamp(14px, 2vw, 23px);
+}
+.trading-prompt, .trading-answer {
+  min-width: 0;
+  min-height: 380px;
+  padding: clamp(19px, 3vw, 34px);
+  border: 1px solid #2b3945;
+  border-radius: 13px;
+}
+.trading-prompt { background: linear-gradient(150deg, #132624, #101820 65%); border-top-color: #457c6b; }
+.trading-prompt-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 10px; }
+.trading-prompt-meta button { margin: -5px -6px -5px auto; }
+.trading-question-topic {
+  padding: 4px 8px;
+  border: 1px solid #414a72;
+  border-radius: 5px;
+  background: #232c43;
+  color: #c7d2ff;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.trading-question-solved { display: inline-flex; align-items: center; gap: 5px; color: #8be5bd; font-size: 13px; }
+.trading-question-attempted { color: #efc187; font-size: 13px; }
+.trading-prompt h1 {
+  margin-top: 24px;
+  color: #f6f9fc;
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 635;
+  letter-spacing: -.055em;
+  line-height: 1.1;
+}
+.trading-prompt > p { max-width: 48ch; margin-top: 16px; color: #e0eaf1; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.6; }
+.trading-question-details { margin-top: 24px; padding-top: 14px; border-top: 1px solid #2a3a44; }
+.trading-question-details summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  color: #8fe5c7;
+  font-size: 14px;
+  font-weight: 550;
+  list-style: none;
+}
+.trading-question-details summary:hover { text-decoration: underline; }
+.trading-question-details p { margin-top: 9px; color: #becbd5; font-size: 14px; line-height: 1.55; }
+
+.trading-answer { background: #121a23; }
+.trading-answer label { display: block; margin-bottom: 13px; color: #f2f6fa; font-size: 21px; font-weight: 600; letter-spacing: -.025em; }
+.trading-answer-field {
+  display: flex;
+  overflow: hidden;
+  min-height: 54px;
+  border: 1px solid #40515d;
+  border-radius: 8px;
+  background: #0e151d;
+}
+.trading-answer-field:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.trading-answer-field:has(input[aria-invalid='true']) { border-color: #d49465; }
+.trading-answer-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 13px;
+  color: var(--color-foreground);
+  font: 16px var(--font-mono);
+  outline: none;
+}
+.trading-answer-field input::placeholder { color: #a2afbb; font: 15px var(--font-sans); }
+.trading-answer-field span {
+  display: grid;
+  min-width: 45px;
+  align-items: center;
+  justify-items: center;
+  padding-inline: 11px;
+  border-left: 1px solid #2c3a46;
+  background: #18242e;
+  color: #c4d3df;
+  font: 13px var(--font-mono);
+}
+.trading-answer form > p { margin-top: 9px; color: #adbcc9; font-size: 13px; line-height: 1.55; }
+.trading-answer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 14px; margin-top: 19px; }
+.trading-answer-shortcut { color: #a5b4c1; font-size: 12px; }
+.trading-answer-shortcut kbd {
+  margin-inline-end: 2px;
+  padding: 2px 5px;
+  border: 1px solid #40515d;
+  border-radius: 4px;
+  color: #d8e3eb;
+  font: 11px var(--font-mono);
+}
+.trading-answer-result {
+  margin-top: 19px;
+  padding: 11px 14px;
+  border-left: 3px solid #d99e69;
+  border-radius: 4px 7px 7px 4px;
+  background: #2c241f;
+  color: #f4d1a8;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.trading-answer-result[data-result='correct'] { border-left-color: #7addb6; background: #152b26; color: #b9ecd8; }
+.trading-answer-result strong { color: inherit; font-weight: 650; }
+.trading-answer-result p { margin-top: 3px; }
+.trading-answer-next { margin-top: 15px; max-width: 100%; }
+.trading-answer-error { margin-top: 12px; color: #f4d1a8; font-size: 13px; }
+.trading-answer-error button { text-decoration: underline; }
+
+@media (max-width: 760px) {
+  .trading-question-grid { grid-template-columns: minmax(0, 1fr); }
+  .trading-prompt, .trading-answer { min-height: 0; }
+  .trading-prompt h1 { margin-top: 17px; }
+  .trading-prompt > p { margin-top: 12px; }
+}
+@media (pointer: coarse) {
+  .trading-answer-shortcut { display: none; }
+}

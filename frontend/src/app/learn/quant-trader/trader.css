@@ -3,12 +3,23 @@
 .trader-module h2, .market-card h2 { font-size: clamp(19px, 2.2vw, 23px); font-weight: 600; letter-spacing: -.02em; }
 .trader-module > p, .market-card p { margin-top: 5px; color: var(--path-muted); font-size: 14px; line-height: 1.55; }
 .trader-drills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
-.trader-drill { padding: clamp(12px, 2vw, 20px); border: 1px solid var(--path-line); border-radius: 9px; background: #101820; }
+.trader-drill { scroll-margin-top: 24px; }
+.trader-drill a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 100%;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--path-line);
+  border-radius: 9px;
+  background: #101820;
+}
+.trader-drill a:hover, .trader-drill a:focus-visible { border-color: #3d675d; background: #142121; }
+.trader-drill a > svg { flex-shrink: 0; color: var(--color-primary); }
 .trader-title-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
-.trader-title-row h3 { font-size: 16px; font-weight: 600; scroll-margin-top: 85px; }
+.trader-title-row h3 { font-size: 16px; font-weight: 600; }
 .trader-solved { display: flex; align-items: center; gap: 4px; color: var(--color-primary); font-size: 13px; }
-.trader-drill p { margin-top: 7px; color: #c5d2da; font-size: 14px; line-height: 1.55; }
-.trader-drill form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-block: 13px 8px; }
 .trader-page label { display: block; margin-bottom: 5px; color: #c5d2da; font-size: 12px; }
 .trader-page input {
   display: block;
@@ -22,11 +33,6 @@
   font: 14px/1.4 var(--font-mono);
 }
 .trader-page input:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.trader-drill input { width: 13ch; }
-.trader-drill summary { cursor: pointer; color: var(--color-primary); font-size: 13px; }
-.trader-drill .trader-feedback { color: #ffd59b; }
-.trader-drill .trader-feedback[data-verdict='correct'] { color: #93e8cc; }
-
 .market-hero h1 { font-size: clamp(34px, 5vw, 59px); font-weight: 620; letter-spacing: -.055em; line-height: 1.06; }
 .market-hero p { max-width: 72ch; margin-top: 12px; color: var(--path-muted); font-size: 16px; line-height: 1.6; }
 .market-stats {

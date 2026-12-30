@@ -1,11 +1,16 @@
 import type { ProblemSummary } from './problems'
-import { traderModules } from './quant-trader'
+import { traderDrills } from './quant-trader'
 
-export const traderQuestions = traderModules.flatMap(({ title: topic, drills }) =>
-  drills.map(({ id, title, question }) => ({
-    id, slug: 'trader:' + id, title, summary: question, topic, track: 'trading' as const,
-  })),
-)
+export const traderQuestions = traderDrills.map(({ id, title, question, topic }) => ({
+  id, slug: 'trader:' + id, title, summary: question, topic, track: 'trading' as const,
+}))
+
+export function traderQuestionProgress(solved: ReadonlySet<string>, attempted: ReadonlySet<string>, saved: ReadonlySet<string>) {
+  function slugs(ids: ReadonlySet<string>) {
+    return new Set(traderQuestions.filter(question => ids.has(question.id)).map(question => question.slug))
+  }
+  return { solved: slugs(solved), attempted: slugs(attempted), saved: slugs(saved) }
+}
 
 export type BankQuestion = (ProblemSummary & { track: 'development' }) | typeof traderQuestions[number]
 

@@ -2,6 +2,10 @@ export const quantTraderHref = '/learn/quant-trader'
 export const marketMakingHref = quantTraderHref + '/market-making'
 export const marketMakingId = 'market-making'
 
+export function traderQuestionHref(id: string, query = '') {
+  return quantTraderHref + '/questions/' + id + query
+}
+
 export type TraderDrill = {
   id: string
   title: string
@@ -69,8 +73,22 @@ export const traderModules = [
   },
 ] satisfies { title: string; lesson: string; drills: TraderDrill[] }[]
 
-export function checkTraderAnswer(input: string, answer: number) {
-  const raw = input.trim().replace(/^−/, '-')
-  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) return 'invalid'
-  return Math.abs(Number(raw) - answer) < 1e-9 ? 'correct' : 'incorrect'
+export const traderDrills = traderModules.flatMap(({ title: topic, drills }) =>
+  drills.map(drill => ({ ...drill, topic })),
+)
+
+const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/
+
+export function checkTraderAnswer(input: string, answer: number, unit?: string) {
+  const raw = input.trim().replaceAll('−', '-')
+  const explicitPercent = unit === '%' && raw.endsWith('%')
+  const parts = (explicitPercent ? raw.slice(0, -1) : raw).split('/').map(part => part.trim())
+  if (parts.length > 2 || !parts.every(part => decimal.test(part))) return 'invalid'
+
+  const [numerator, denominator = 1] = parts.map(Number)
+  if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator === 0) return 'invalid'
+  const scale = unit === '%' && parts.length === 2 && !explicitPercent ? 100 : 1
+  const value = (numerator / denominator) * scale
+  if (!Number.isFinite(value)) return 'invalid'
+  return Math.abs(value - answer) < 1e-9 ? 'correct' : 'incorrect'
 }

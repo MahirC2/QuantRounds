@@ -3,7 +3,8 @@ import test from 'node:test'
 import { exerciseProgress, learnHref, pathHref } from '../src/lib/learning-path'
 import { marketDataRecoveryExercises, tradingFundamentalsExercises } from '../src/lib/practice-playlists'
 import type { ProblemSummary } from '../src/lib/problems'
-import { marketMakingHref, marketMakingId } from '../src/lib/quant-trader'
+import { marketMakingHref, marketMakingId, traderQuestionHref } from '../src/lib/quant-trader'
+import { traderQuestionContext } from '../src/lib/trader-question-navigation'
 
 const summary = (slug: string): ProblemSummary => ({ slug, title: slug, summary: slug, difficulty: 'Easy', topic: 'Market Data', caseCount: 7 })
 
@@ -27,10 +28,20 @@ test('the published market data playlist follows the curriculum and links to int
 test('existing drill answers advance the trader playlist and a finished market session completes it', () => {
   const exercises = tradingFundamentalsExercises
   assert.equal(exercises.length, 7)
-  assert.equal(exercises[0].href, '/learn/quant-trader#without-replacement')
+  assert.equal(exercises[0].href, '/learn/quant-trader/questions/without-replacement?from=playlist')
   assert.equal(exercises.at(-1)?.href, marketMakingHref)
   const completed = new Set(exercises.slice(0, -1).map(({ slug }) => slug))
   assert.equal(exerciseProgress(exercises, completed).next?.slug, marketMakingId)
   completed.add(marketMakingId)
   assert.deepEqual(exerciseProgress(exercises, completed), { total: 7, solved: 7, next: undefined })
+})
+
+test('question navigation preserves bank filters and returns to its entry point', () => {
+  const bank = traderQuestionContext({ from: 'bank', track: 'trading', topic: 'Probability', q: 'order flow', status: 'Unsolved' })
+  assert.equal(bank.backHref, '/problems?track=trading&q=order+flow&topic=Probability&status=Unsolved')
+  assert.equal(traderQuestionHref('at-least-one', bank.query),
+    '/learn/quant-trader/questions/at-least-one?track=trading&q=order+flow&topic=Probability&status=Unsolved&from=bank')
+  assert.equal(traderQuestionContext({ from: 'playlist' }).backHref, '/learn/playlists/trading-fundamentals')
+  assert.equal(traderQuestionContext({ from: 'path' }).backHref, '/learn/quant-trader')
+  assert.equal(traderQuestionContext({ from: '//example.com' }).backHref, '/problems?track=trading')
 })

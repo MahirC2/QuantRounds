@@ -5,10 +5,11 @@ import { useSearchParams } from 'next/navigation'
 import { Bookmark, ChartCandlestick, Check, ChevronDown, CodeXml, RotateCcw, Search, SearchX, X } from 'lucide-react'
 import { difficulties, type ProblemSummary } from '@/lib/problems'
 import { filterProblems, filterQuery, readFilters, statusOf, statuses, topicsOf, tracks, type Filters, type Progress } from '@/lib/problem-filter'
-import { quantTraderHref } from '@/lib/quant-trader'
-import { questionBank, traderQuestions, type BankQuestion } from '@/lib/question-bank'
-import { useLocalValue, useProblemFlags, useProgress } from '@/lib/storage'
-import { useTraderProgress } from '@/lib/trader-progress'
+import { traderQuestionHref } from '@/lib/quant-trader'
+import { questionBank, traderQuestionProgress, traderQuestions, type BankQuestion } from '@/lib/question-bank'
+import { useProblemFlags, useProgress } from '@/lib/storage'
+import { traderBankQuery } from '@/lib/trader-question-navigation'
+import { useTraderBookmarks, useTraderProgress } from '@/lib/trader-progress'
 import { Difficulty, SaveButton } from './problem-meta'
 
 const trackLabels = { development: 'Development', trading: 'Trading' }
@@ -44,7 +45,7 @@ function BankRow({ question, query, progress, toggleTraderSaved }: {
   const { track, title, topic, slug } = question
   const trading = track === 'trading'
   const href = trading
-    ? quantTraderHref + (query ? query + '&from=bank' : '?from=bank') + '#' + question.id
+    ? traderQuestionHref(question.id, traderBankQuery(query))
     : '/problems/' + slug + query
   const status = statusOf(slug, progress)
 
@@ -83,18 +84,13 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] | null })
   const topics = topicsOf(questions.filter(question => !filters.track || question.track === filters.track))
   const codingProgress = useProgress(catalog)
   const tradingProgress = useTraderProgress()
-  const [traderSaved, saveTrader] = useLocalValue('quant-trader:saved-drills', '')
-  const savedDrills = new Set(traderSaved.split(','))
+  const { saved: traderSaved, toggleSaved: toggleTraderSaved } = useTraderBookmarks()
+  const trading = traderQuestionProgress(tradingProgress.solved, tradingProgress.attempted, traderSaved)
   const progress = {
-    solved: new Set(codingProgress.solved),
-    saved: new Set(codingProgress.saved),
-    attempted: new Set(codingProgress.attempted),
+    solved: new Set([...codingProgress.solved, ...trading.solved]),
+    saved: new Set([...codingProgress.saved, ...trading.saved]),
+    attempted: new Set([...codingProgress.attempted, ...trading.attempted]),
     practiced: codingProgress.practiced,
-  }
-  for (const { id, slug } of traderQuestions) {
-    if (tradingProgress.solved.has(id)) progress.solved.add(slug)
-    if (tradingProgress.attempted.has(id)) progress.attempted.add(slug)
-    if (savedDrills.has(id)) progress.saved.add(slug)
   }
 
   const matches = filterProblems(questions, filters, progress)
@@ -104,15 +100,6 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] | null })
   const emptySaved = filters.saved && !questions.some(question =>
     (!filters.track || question.track === filters.track) && progress.saved.has(question.slug))
   const missingCoding = problems === null && filters.track !== 'trading'
-
-  function toggleTraderSaved(id: string) {
-    saveTrader(previous => {
-      const saved = new Set(previous.split(',').filter(Boolean))
-      if (saved.has(id)) saved.delete(id)
-      else saved.add(id)
-      return [...saved].join(',')
-    })
-  }
 
   function update(change: Partial<Filters> | null) {
     const current = readFilters(new URLSearchParams(window.location.search), allTopics)

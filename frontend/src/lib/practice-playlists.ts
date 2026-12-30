@@ -2,7 +2,7 @@ import { learnHref, pathHref } from './learning-path'
 import { debuggingIncidents, marketDataDebuggingSlug, marketDataRecoveryDebuggingSlug } from './market-data-debugging'
 import { marketDataCapstoneHref, marketDataCapstoneSlug } from './market-data-replay'
 import type { ProblemSummary } from './problems'
-import { marketMakingHref, marketMakingId, quantTraderHref, traderModules } from './quant-trader'
+import { marketMakingHref, marketMakingId, quantTraderHref, traderDrills, traderQuestionHref } from './quant-trader'
 
 export const marketDataRecoveryId = 'market-data-recovery'
 export const marketDataRecoveryPlaylist = {
@@ -42,9 +42,9 @@ export function recoveryPathHref(href: string) {
 export type PlaylistStep = { slug: string; title: string; description: string; href: string }
 
 export const tradingFundamentalsExercises: readonly PlaylistStep[] = [
-  ...traderModules.flatMap(({ title, drills }) => drills.map(drill => ({
-    slug: drill.id, title: drill.title, description: title, href: quantTraderHref + '#' + drill.id,
-  }))),
+  ...traderDrills.map(({ id, title, topic }) => ({
+    slug: id, title, description: topic, href: traderQuestionHref(id, '?from=playlist'),
+  })),
   {
     slug: marketMakingId, title: 'Market-Making Simulator',
     description: 'Quote through a full market session and review your inventory and P&L.', href: marketMakingHref,

@@ -18,3 +18,16 @@ export function useTraderProgress() {
     markMarketMakingComplete: () => setSimulator('yes'),
   }
 }
+
+export function useTraderBookmarks() {
+  const [bookmarks, save] = useLocalValue('quant-trader:saved-drills', '')
+  function toggleSaved(id: string) {
+    save(previous => {
+      const saved = new Set(previous.split(',').filter(Boolean))
+      if (saved.has(id)) saved.delete(id)
+      else saved.add(id)
+      return [...saved].join(',')
+    })
+  }
+  return { saved: new Set(bookmarks.split(',').filter(Boolean)), toggleSaved }
+}
