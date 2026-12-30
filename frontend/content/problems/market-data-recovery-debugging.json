@@ -1,0 +1,54 @@
+{
+  "position": 23,
+  "slug": "market-data-recovery-debugging",
+  "title": "The Book That Never Caught Up",
+  "summary": "Investigate an order book that stalls across two feed gaps, then repair the C++ recovery handler.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "The exchange replay service supplied both missing updates, but the book stayed behind the live feed. The starter handles the routine cases. Use the incident replay to see which messages survive each recovery, write a regression case with two gaps, and repair the handler.",
+    "Each delivery is [sequence, side, price, quantity]. Side 0 is a bid and side 1 is an ask. Quantities replace the previous value at that price and side. Zero removes the level. Copies of a sequence carry identical data.",
+    "Start with an empty book at firstSequence. Buffer deliveries beyond the next expected sequence, apply any contiguous updates in sequence order, and apply each sequence once. Ignore deliveries outside [firstSequence, checkpoint]. Return -1 if a sequence is still missing through the checkpoint, otherwise return the total displayed depth on the requested side in the inclusive price band [low, high]."
+  ],
+  "constraints": [
+    "1 ≤ firstSequence ≤ checkpoint ≤ 10¹² and up to 100,000 deliveries.",
+    "Each sequence is in [1, 10¹²]. Side is 0 or 1. Prices and band endpoints are in [1, 10⁹], with low ≤ high.",
+    "Quantity is in [0, 10¹²]. Use 64-bit integers.",
+    "Keep the existing O(n log n) time and O(n) space bounds."
+  ],
+  "hint": "After the first recovery drains what it can, inspect the sequences still waiting in the buffer. What happens when the next missing update arrives?",
+  "starter": "#include <map>\n#include <vector>\n\nlong long replayDepth(long long firstSequence, long long checkpoint, int side,\n                      long long low, long long high,\n                      const std::vector<std::vector<long long>>& deliveries) {\n    std::map<long long, const std::vector<long long>*> pending;\n    std::map<long long, long long> levels[2];\n    long long next = firstSequence;\n\n    auto apply = [&](const std::vector<long long>& message) {\n        auto& book = levels[message[1]];\n        const auto price = message[2];\n        const auto quantity = message[3];\n        if (quantity == 0) book.erase(price);\n        else book[price] = quantity;\n    };\n\n    for (const auto& message : deliveries) {\n        const auto sequence = message[0];\n        if (sequence < firstSequence || sequence > checkpoint) continue;\n        if (sequence < next) continue;\n        const bool recoveredGap = sequence == next && !pending.empty();\n        pending.try_emplace(sequence, &message);\n        auto ready = pending.find(next);\n        while (ready != pending.end()) {\n            apply(*ready->second);\n            pending.erase(ready);\n            ready = pending.find(++next);\n        }\n        if (recoveredGap) pending.clear();\n    }\n\n    if (next <= checkpoint) return -1;\n    const auto& book = levels[side];\n    long long total = 0;\n    for (auto level = book.lower_bound(low); level != book.end() && level->first <= high; ++level) {\n        total += level->second;\n    }\n    return total;\n}",
+  "reference": "#include <map>\n#include <vector>\n\nlong long replayDepth(long long firstSequence, long long checkpoint, int side,\n                      long long low, long long high,\n                      const std::vector<std::vector<long long>>& deliveries) {\n    std::map<long long, const std::vector<long long>*> pending;\n    std::map<long long, long long> levels[2];\n    long long next = firstSequence;\n\n    auto apply = [&](const std::vector<long long>& message) {\n        auto& book = levels[message[1]];\n        const auto price = message[2];\n        const auto quantity = message[3];\n        if (quantity == 0) book.erase(price);\n        else book[price] = quantity;\n    };\n\n    for (const auto& message : deliveries) {\n        const auto sequence = message[0];\n        if (sequence < firstSequence || sequence > checkpoint) continue;\n        if (sequence < next) continue;\n        pending.try_emplace(sequence, &message);\n        auto ready = pending.find(next);\n        while (ready != pending.end()) {\n            apply(*ready->second);\n            pending.erase(ready);\n            ready = pending.find(++next);\n        }\n    }\n\n    if (next <= checkpoint) return -1;\n    const auto& book = levels[side];\n    long long total = 0;\n    for (auto level = book.lower_bound(low); level != book.end() && level->first <= high; ++level) {\n        total += level->second;\n    }\n    return total;\n}",
+  "explanation": "The drain only removes an entry after applying it at the next expected sequence. When that sequence is missing, higher sequences stay buffered across subsequent deliveries. This lets a later reply drain buffered updates once it fills the remaining gap. Each update enters and leaves the ordered buffer at most once, so the handler uses O(n log n) time and O(n) space.",
+  "functionName": "replayDepth",
+  "cases": [
+    {
+      "input": "301, 304, 0, 99, 100, [[301, 0, 99, 3], [303, 0, 99, 10], [304, 1, 102, 7], [302, 0, 100, 4]]",
+      "expected": "14"
+    },
+    {
+      "input": "401, 403, 1, 103, 104, [[401, 1, 103, 8], [402, 0, 103, 22], [403, 1, 103, 7]]",
+      "expected": "7"
+    },
+    {
+      "input": "501, 505, 0, 10, 13, [[501, 0, 10, 2], [503, 0, 11, 3], [505, 0, 12, 7], [502, 0, 13, 9]]",
+      "expected": "-1"
+    },
+    {
+      "input": "601, 603, 0, 80, 81, [[601, 0, 80, 10], [603, 0, 80, 0], [603, 0, 80, 0], [602, 0, 81, 12]]",
+      "expected": "12"
+    },
+    {
+      "input": "701, 702, 0, 90, 90, [[700, 0, 90, 70], [701, 0, 90, 8], [703, 0, 90, 73], [702, 1, 90, 10]]",
+      "expected": "8"
+    },
+    {
+      "input": "801, 801, 1, 50, 51, [[801, 1, 52, 1]]",
+      "expected": "0"
+    },
+    {
+      "input": "999999999998, 1000000000000, 0, 1, 2, [[999999999998, 0, 1, 1000000000000], [1000000000000, 0, 2, 34], [999999999999, 1, 3, 60]]",
+      "expected": "1000000000034"
+    }
+  ]
+}

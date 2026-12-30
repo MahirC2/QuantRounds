@@ -1,6 +1,6 @@
 # QuantRounds build order
 
-The [problem bank](problems.md) has 22 C++ challenges. Learners can run their public examples in a browser or [submit a solution](grading.md) for server-side grading.
+The [problem bank](problems.md) has 23 C++ challenges. Learners can run their public examples in a browser or [submit a solution](grading.md) for server-side grading.
 
 | Phase | Deliverable | State |
 | --- | --- | --- |
@@ -26,5 +26,7 @@ The [timed coding assessment](http://127.0.0.1:3000/learn/assessment) includes t
 The [Market Data Capstone](http://127.0.0.1:3000/learn/market-data-capstone) is the final path exercise. Play or step through a synthetic feed and recover each missing sequence. The book applies buffered updates in order when a gap closes. Open the linked C++ problem to implement checkpoint recovery and price-band depth. Judge0 checks seven public and five private cases, and an accepted result completes the capstone.
 
 [The Bid That Came Back](http://127.0.0.1:3000/learn/market-data-debugging) follows the capstone. Step through the incident, then check a regression case against the starter and corrected C++ handlers in the browser. Use the trace to explain the fix and submit a patch against unseen deliveries. Regression inputs and incident notes stay in the current browser.
+
+After the first patch is accepted, learners can continue to [The Book That Never Caught Up](http://127.0.0.1:3000/learn/market-data-debugging/recovery). Compare the expected and observed sequence and buffer after each arrival, reproduce the failure with two gaps, and patch the recovery handler. Both incidents are also available from the Quant Developer Path.
 
 Keep Spring Boot as a modular monolith. Only isolated grading services may compile user submissions. The public deployment needs a separate execution host. Phase 5.5 reports whole-run CPU time and memory. Phase 9 needs a separate workload for repeatable latency benchmarks.

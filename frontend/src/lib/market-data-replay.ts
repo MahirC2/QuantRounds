@@ -34,9 +34,9 @@ export type ReplayState = {
   log: readonly Entry[]
 }
 
-export function startReplay(): ReplayState {
+export function startReplay(firstSequence = replayStart): ReplayState {
   return {
-    received: 0, nextSequence: replayStart, book: [new Map(), new Map()], pending: new Map(), log: [],
+    received: 0, nextSequence: firstSequence, book: [new Map(), new Map()], pending: new Map(), log: [],
   }
 }
 

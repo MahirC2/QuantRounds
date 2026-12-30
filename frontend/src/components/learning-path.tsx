@@ -6,7 +6,6 @@ import type { ReactNode } from 'react'
 import { assessmentHref } from '@/lib/assessment'
 import { hrtPrepHref } from '@/lib/hrt-prep'
 import { pathProblemHref, pathProgress, quantDeveloperProgress, type PathModule } from '@/lib/learning-path'
-import { marketDataDebuggingHref } from '@/lib/market-data-debugging'
 import { marketDataCapstoneHref } from '@/lib/market-data-replay'
 import { statusOf, type Progress } from '@/lib/problem-filter'
 import type { ProblemSummary } from '@/lib/problems'
@@ -91,8 +90,8 @@ export function PracticeJumpLinks({ modules, label = 'Path modules' }: {
   </nav>
 }
 
-export function QuantDeveloperPath({ modules, capstone, debuggingAvailable }: {
-  modules: PathModule[]; capstone?: ProblemSummary; debuggingAvailable: boolean
+export function QuantDeveloperPath({ modules, capstone, debugging }: {
+  modules: PathModule[]; capstone?: ProblemSummary; debugging: (ProblemSummary & { href: string })[]
 }) {
   const { ready, error } = useAccountProgress()
   const exercises = modules.flatMap(module => module.problems)
@@ -131,14 +130,14 @@ export function QuantDeveloperPath({ modules, capstone, debuggingAvailable }: {
         <ArrowRight size={16} aria-hidden="true" />
       </Link></Button>
     </section>}
-    {debuggingAvailable && <section className="path-module path-capstone" aria-labelledby="path-debugging-title">
+    {debugging.map(({ slug, title, summary, href }) => <section key={slug} className="path-module path-capstone" aria-labelledby={slug + '-title'}>
       <div>
-        <h2 id="path-debugging-title">The Bid That Came Back</h2>
-        <p>Follow up the capstone by investigating a market data incident and fixing the C++ handler.</p>
+        <h2 id={slug + '-title'}>{title}</h2>
+        <p>{summary}</p>
       </div>
-      <Button asChild><Link href={marketDataDebuggingHref}>
+      <Button asChild><Link href={href} aria-label={'Open debugging exercise ' + title}>
         Open debugging exercise <ArrowRight size={16} aria-hidden="true" />
       </Link></Button>
-    </section>}
+    </section>)}
   </div>
 }

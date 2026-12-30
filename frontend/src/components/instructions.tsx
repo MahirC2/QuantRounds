@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, FileText, Lightbulb } from 'lucide-react'
 import type { Problem } from '@/lib/problems'
-import { marketDataDebuggingHref, marketDataDebuggingSlug } from '@/lib/market-data-debugging'
+import { debuggingIncidents, marketDataDebuggingSlug, marketDataRecoveryDebuggingSlug } from '@/lib/market-data-debugging'
 import { marketDataCapstoneHref, marketDataCapstoneSlug } from '@/lib/market-data-replay'
 import { useProblemFlags } from '@/lib/storage'
 import { Difficulty, SaveButton } from './problem-meta'
@@ -23,6 +23,8 @@ export function ProblemDescription({ problem }: { problem: Pick<Problem, 'descri
 export function Instructions({ problem, onLoad, busy }: Props) {
   const [solution, setSolution] = useState(false)
   const flags = useProblemFlags(problem.slug)
+  const incident = problem.slug === marketDataDebuggingSlug || problem.slug === marketDataRecoveryDebuggingSlug
+    ? debuggingIncidents[problem.slug] : undefined
   return <section className="panel instructions" aria-label="Problem">
     <div className="panel-bar">
       <button aria-pressed={!solution} onClick={() => setSolution(false)}><FileText size={16} /> Description</button>
@@ -42,7 +44,7 @@ export function Instructions({ problem, onLoad, busy }: Props) {
         className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
         Open the feed replay <ArrowRight size={15} aria-hidden="true" />
       </Link>}
-      {problem.slug === marketDataDebuggingSlug && <Link href={marketDataDebuggingHref}
+      {incident && <Link href={incident.href}
         className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
         Open the incident replay <ArrowRight size={15} aria-hidden="true" />
       </Link>}
