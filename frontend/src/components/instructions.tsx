@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, FileText, Lightbulb } from 'lucide-react'
 import type { Problem } from '@/lib/problems'
+import { marketDataDebuggingHref, marketDataDebuggingSlug } from '@/lib/market-data-debugging'
 import { marketDataCapstoneHref, marketDataCapstoneSlug } from '@/lib/market-data-replay'
 import { useProblemFlags } from '@/lib/storage'
 import { Difficulty, SaveButton } from './problem-meta'
@@ -40,6 +41,10 @@ export function Instructions({ problem, onLoad, busy }: Props) {
       {problem.slug === marketDataCapstoneSlug && <Link href={marketDataCapstoneHref}
         className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
         Open the feed replay <ArrowRight size={15} aria-hidden="true" />
+      </Link>}
+      {problem.slug === marketDataDebuggingSlug && <Link href={marketDataDebuggingHref}
+        className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
+        Open the incident replay <ArrowRight size={15} aria-hidden="true" />
       </Link>}
       {solution ? <>
         <h2>Approach</h2>

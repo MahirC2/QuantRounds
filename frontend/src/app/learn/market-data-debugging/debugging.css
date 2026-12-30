@@ -1,0 +1,57 @@
+.debug-page .debug-patch { justify-items: start; }
+.debug-patch > span { display: flex; align-items: center; gap: 6px; color: var(--color-primary); font-size: 13px; }
+.debug-card {
+  min-width: 0;
+  margin-top: 22px;
+  background: var(--path-panel);
+  border: 1px solid var(--path-line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.debug-heading, .debug-card form, .debug-notes { padding: clamp(14px, 2vw, 22px); }
+.debug-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.debug-card h2 { font-size: 22px; }
+.debug-card p { color: var(--path-muted); font-size: 14px; line-height: 1.55; }
+.debug-heading p, .debug-notes p { margin-top: 5px; }
+.debug-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.debug-card .debug-status {
+  padding: 11px clamp(14px, 2vw, 22px);
+  border-block: 1px solid var(--path-line);
+  background: #101820;
+  color: #b7d9d2;
+}
+.debug-table { overflow-x: auto; }
+.debug-table:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.debug-table table { width: 100%; text-align: left; white-space: nowrap; }
+.debug-table th, .debug-table td { padding: 8px clamp(9px, 2vw, 22px); font: 13px/1.55 var(--font-mono); }
+.debug-table small { display: block; color: var(--path-muted); font-size: 11px; }
+.debug-table thead { color: var(--path-muted); }
+.debug-table tbody tr { border-top: 1px solid var(--path-line); }
+.debug-table tbody tr[data-diverged] { background: #282019; color: #f5cd9c; }
+.debug-card form { padding-top: 0; }
+.debug-card label { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; }
+.debug-card textarea, .debug-card input {
+  display: block;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 9px 10px;
+  border: 1px solid var(--path-line);
+  border-radius: 7px;
+  background: #101820;
+  font: 13px/1.5 var(--font-mono);
+}
+.debug-card textarea { width: 100%; resize: vertical; }
+.debug-card input { width: 14ch; }
+.debug-card form .debug-actions { margin-top: 12px; }
+.debug-card #debug-depth-help { margin-top: 5px; }
+.debug-feedback { padding: 10px clamp(14px, 2vw, 22px); border-top: 1px solid var(--path-line); }
+.debug-feedback button { margin-top: 6px; }
+.debug-feedback [data-reproduces] { color: var(--color-primary); }
+.debug-card .debug-error { color: #ffc0a8; overflow-wrap: anywhere; white-space: pre-wrap; }
+.debug-notes details { margin-top: 14px; }
+.debug-notes summary { cursor: pointer; color: var(--color-primary); font-size: 14px; }
+
+@media (max-width: 480px) {
+  .debug-table table { white-space: normal; }
+  .debug-table th, .debug-table td { padding-inline: 6px; font-size: 12px; }
+}

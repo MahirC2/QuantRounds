@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, CheckCircle2, Pause, Play, RotateCcw, SkipForward } from 'lucide-react'
 import { pathHref } from '@/lib/learning-path'
+import { marketDataDebuggingHref } from '@/lib/market-data-debugging'
 import {
   liveTape, marketDataCapstoneSlug, priceBandDepth, replayCheckpoint, replayStart, requestReplay, startReplay, stepLive,
 } from '@/lib/market-data-replay'
@@ -32,7 +33,7 @@ function Ladder({ title, levels, scale, descending }: {
   </table>
 }
 
-export function MarketDataCapstone() {
+export function MarketDataCapstone({ debuggingAvailable }: { debuggingAvailable: boolean }) {
   const [replay, setReplay] = useState(startReplay)
   const [playing, setPlaying] = useState(false)
   const { solved } = useProblemFlags(marketDataCapstoneSlug)
@@ -138,5 +139,14 @@ export function MarketDataCapstone() {
       </div>
     </section>
     <p className="replay-footnote">The synthetic tape sends absolute quantities. A zero quantity removes a price level. The book stays at its last applied sequence while a gap is open.</p>
+    {debuggingAvailable && <section className="path-module path-capstone" aria-labelledby="capstone-follow-up">
+      <div>
+        <h2 id="capstone-follow-up">The Bid That Came Back</h2>
+        <p>Use an incident trace to find out why a price level reappeared after recovery.</p>
+      </div>
+      <Button asChild><Link href={marketDataDebuggingHref}>
+        Open debugging exercise <ArrowRight size={16} aria-hidden="true" />
+      </Link></Button>
+    </section>}
   </div>
 }

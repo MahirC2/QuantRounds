@@ -40,7 +40,7 @@ export function startReplay(): ReplayState {
   }
 }
 
-function receive(state: ReplayState, update: Update, source: Source): ReplayState {
+export function receiveUpdate(state: ReplayState, update: Update, source: Source): ReplayState {
   const sequence = update[0]
   if (sequence < state.nextSequence || state.pending.has(sequence)) {
     return { ...state, log: [...state.log, { update, source, disposition: 'Duplicate' }] }
@@ -70,12 +70,12 @@ function receive(state: ReplayState, update: Update, source: Source): ReplayStat
 
 export function stepLive(state: ReplayState): ReplayState {
   const update = liveTape[state.received]
-  return update ? receive({ ...state, received: state.received + 1 }, update, 'Live') : state
+  return update ? receiveUpdate({ ...state, received: state.received + 1 }, update, 'Live') : state
 }
 
 export function requestReplay(state: ReplayState): ReplayState {
   const update = state.pending.size > 0 ? recoveryArchive.get(state.nextSequence) : undefined
-  return update ? receive(state, update, 'Replay') : state
+  return update ? receiveUpdate(state, update, 'Replay') : state
 }
 
 export function priceBandDepth(levels: ReadonlyMap<number, number>, low: number, high: number) {

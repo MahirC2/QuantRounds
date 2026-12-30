@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { createContext, runInContext } from 'node:vm'
+import { incidentInput, marketDataDebuggingSlug, regressionCase } from '../src/lib/market-data-debugging'
 import { readBundledProblems } from '../src/lib/problem-source'
 import { toProblem } from '../src/lib/problems'
 import { createRunner } from '../src/lib/runner'
@@ -56,6 +57,15 @@ test('C++ practice runner', async (t) => {
       assert.deepEqual(results, problem.cases.map(({ expected }) => expected))
     })
   }
+
+  await t.test('the starter passes routine cases and fails the incident regression', async () => {
+    const problem = problems.find(({ slug }) => slug === marketDataDebuggingSlug)
+    assert.ok(problem)
+    const regression = regressionCase(incidentInput, '0')
+    const outputs = await runner.run(problem.starter, [...problem.cases, regression], () => {})
+    assert.deepEqual(outputs, [...problem.cases.map(({ expected }) => expected), '5'])
+    assert.deepEqual(await runner.run(problem.reference, [regression], () => {}), ['0'])
+  })
 
   await t.test('reports compilation errors with the user\'s line number', async () => {
     const run = runner.run('#error missing solution', problems[0].cases, () => {})

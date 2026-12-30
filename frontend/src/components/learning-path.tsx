@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { assessmentHref } from '@/lib/assessment'
 import { hrtPrepHref } from '@/lib/hrt-prep'
 import { pathProblemHref, pathProgress, quantDeveloperProgress, type PathModule } from '@/lib/learning-path'
+import { marketDataDebuggingHref } from '@/lib/market-data-debugging'
 import { marketDataCapstoneHref } from '@/lib/market-data-replay'
 import { statusOf, type Progress } from '@/lib/problem-filter'
 import type { ProblemSummary } from '@/lib/problems'
@@ -90,7 +91,9 @@ export function PracticeJumpLinks({ modules, label = 'Path modules' }: {
   </nav>
 }
 
-export function QuantDeveloperPath({ modules, capstone }: { modules: PathModule[]; capstone?: ProblemSummary }) {
+export function QuantDeveloperPath({ modules, capstone, debuggingAvailable }: {
+  modules: PathModule[]; capstone?: ProblemSummary; debuggingAvailable: boolean
+}) {
   const { ready, error } = useAccountProgress()
   const exercises = modules.flatMap(module => module.problems)
   const progress = useProgress(capstone ? [...exercises, capstone] : exercises)
@@ -126,6 +129,15 @@ export function QuantDeveloperPath({ modules, capstone }: { modules: PathModule[
       <Button asChild><Link href={marketDataCapstoneHref}>
         {progress.solved.has(capstone.slug) ? 'Review capstone' : 'Open capstone'}
         <ArrowRight size={16} aria-hidden="true" />
+      </Link></Button>
+    </section>}
+    {debuggingAvailable && <section className="path-module path-capstone" aria-labelledby="path-debugging-title">
+      <div>
+        <h2 id="path-debugging-title">The Bid That Came Back</h2>
+        <p>Follow up the capstone by investigating a market data incident and fixing the C++ handler.</p>
+      </div>
+      <Button asChild><Link href={marketDataDebuggingHref}>
+        Open debugging exercise <ArrowRight size={16} aria-hidden="true" />
       </Link></Button>
     </section>}
   </div>

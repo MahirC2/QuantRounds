@@ -1,0 +1,54 @@
+{
+  "position": 22,
+  "slug": "market-data-debugging",
+  "title": "The Bid That Came Back",
+  "summary": "Investigate a stale quote in a replay trace, write a regression case, and patch the C++ feed handler.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "One price level reappeared after recovery even though the exchange had already removed it. The starter feed handler passes the routine checks. Use the incident replay to find the first divergent arrival, build a regression case, and patch the handler.",
+    "Each delivery is [sequence, side, price, quantity]. Side 0 is a bid and side 1 is an ask. Quantities replace the previous value at that price and side. Zero removes the level. Copies of a sequence carry identical data.",
+    "Start with an empty book at firstSequence. Buffer deliveries beyond the next expected sequence, apply any contiguous updates in sequence order, and apply each sequence once. Ignore deliveries outside [firstSequence, checkpoint]. Return -1 if a sequence is still missing through the checkpoint, otherwise return the total displayed depth on the requested side in the inclusive price band [low, high]."
+  ],
+  "constraints": [
+    "1 ≤ firstSequence ≤ checkpoint ≤ 10¹² and up to 100,000 deliveries.",
+    "Each sequence is in [1, 10¹²]. Side is 0 or 1. Prices and band endpoints are in [1, 10⁹], with low ≤ high.",
+    "Quantity is in [0, 10¹²]. Use 64-bit integers.",
+    "Keep the existing O(n log n) time and O(n) space bounds."
+  ],
+  "hint": "Compare the delayed reply's sequence with the next expected sequence. What does writing an already applied update to the book change?",
+  "starter": "#include <map>\n#include <vector>\n\nlong long replayDepth(long long firstSequence, long long checkpoint, int side,\n                      long long low, long long high,\n                      const std::vector<std::vector<long long>>& deliveries) {\n    std::map<long long, const std::vector<long long>*> pending;\n    std::map<long long, long long> levels[2];\n    long long next = firstSequence;\n\n    auto apply = [&](const std::vector<long long>& message) {\n        auto& book = levels[message[1]];\n        const auto price = message[2];\n        const auto quantity = message[3];\n        if (quantity == 0) book.erase(price);\n        else book[price] = quantity;\n    };\n\n    for (const auto& message : deliveries) {\n        const auto sequence = message[0];\n        if (sequence < firstSequence || sequence > checkpoint) continue;\n        if (sequence < next) {\n            apply(message);\n            continue;\n        }\n        pending.try_emplace(sequence, &message);\n        auto ready = pending.find(next);\n        while (ready != pending.end()) {\n            apply(*ready->second);\n            pending.erase(ready);\n            ready = pending.find(++next);\n        }\n    }\n\n    if (next <= checkpoint) return -1;\n    const auto& book = levels[side];\n    long long total = 0;\n    for (auto level = book.lower_bound(low); level != book.end() && level->first <= high; ++level) {\n        total += level->second;\n    }\n    return total;\n}",
+  "reference": "#include <map>\n#include <vector>\n\nlong long replayDepth(long long firstSequence, long long checkpoint, int side,\n                      long long low, long long high,\n                      const std::vector<std::vector<long long>>& deliveries) {\n    std::map<long long, const std::vector<long long>*> pending;\n    std::map<long long, long long> levels[2];\n    long long next = firstSequence;\n\n    auto apply = [&](const std::vector<long long>& message) {\n        auto& book = levels[message[1]];\n        const auto price = message[2];\n        const auto quantity = message[3];\n        if (quantity == 0) book.erase(price);\n        else book[price] = quantity;\n    };\n\n    for (const auto& message : deliveries) {\n        const auto sequence = message[0];\n        if (sequence < firstSequence || sequence > checkpoint) continue;\n        if (sequence < next) continue;\n        pending.try_emplace(sequence, &message);\n        auto ready = pending.find(next);\n        while (ready != pending.end()) {\n            apply(*ready->second);\n            pending.erase(ready);\n            ready = pending.find(++next);\n        }\n    }\n\n    if (next <= checkpoint) return -1;\n    const auto& book = levels[side];\n    long long total = 0;\n    for (auto level = book.lower_bound(low); level != book.end() && level->first <= high; ++level) {\n        total += level->second;\n    }\n    return total;\n}",
+  "explanation": "If a sequence is below next, the handler already applied it. Discard that delivery before touching the book. Future deliveries wait in the ordered buffer, where try_emplace retains one copy per sequence. The drain moves next forward only when the next required sequence is present, so a delayed copy cannot undo newer book state.",
+  "functionName": "replayDepth",
+  "cases": [
+    {
+      "input": "201, 203, 0, 99, 100, [[201, 0, 100, 7], [203, 0, 99, 0], [202, 0, 99, 8]]",
+      "expected": "7"
+    },
+    {
+      "input": "301, 303, 0, 20, 20, [[301, 0, 20, 6], [303, 1, 25, 9], [303, 1, 25, 9], [302, 0, 20, 11]]",
+      "expected": "11"
+    },
+    {
+      "input": "401, 403, 0, 95, 105, [[401, 0, 100, 9], [403, 0, 101, 10]]",
+      "expected": "-1"
+    },
+    {
+      "input": "500, 501, 0, 80, 80, [[499, 0, 80, 50], [501, 1, 81, 2], [502, 0, 80, 40], [500, 0, 80, 7]]",
+      "expected": "7"
+    },
+    {
+      "input": "610, 611, 1, 90, 90, [[610, 0, 90, 12], [611, 1, 90, 16]]",
+      "expected": "16"
+    },
+    {
+      "input": "710, 710, 1, 92, 96, [[710, 1, 97, 1]]",
+      "expected": "0"
+    },
+    {
+      "input": "999999999999, 1000000000000, 0, 10, 11, [[1000000000000, 0, 11, 1000000000000], [999999999999, 0, 10, 1000000000000]]",
+      "expected": "2000000000000"
+    }
+  ]
+}

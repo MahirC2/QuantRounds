@@ -61,7 +61,7 @@ Set port overrides separately for the two processes. Compose uses its internal s
 
 ## Practice workspace
 
-Search 21 problems by title, summary and topic. Combine difficulty, topic, status and bookmark filters. Share a filtered URL or open a problem and step through the matching results in the editor.
+Search 22 problems by title, summary and topic. Combine difficulty, topic, status and bookmark filters. Share a filtered URL or open a problem and step through the matching results in the editor.
 
 Open the [dashboard](http://127.0.0.1:3000/dashboard) for progress by topic and a shortcut back to practice. Guests keep drafts and bookmarks in their browser. Signing in adds synced drafts and bookmarks, submission history with saved code, acceptance rate, a daily streak and an activity calendar. [Account progress](docs/progress.md) explains guest imports, conflicts and retention.
 

@@ -3,6 +3,7 @@ import { connection } from 'next/server'
 import { BankNotice } from '@/components/bank-notice'
 import { Header } from '@/components/catalog'
 import { MarketDataCapstone } from '@/components/market-data-capstone'
+import { marketDataDebuggingSlug } from '@/lib/market-data-debugging'
 import { marketDataCapstoneSlug } from '@/lib/market-data-replay'
 import { getCatalog } from '@/lib/problem-source'
 import '../path.css'
@@ -19,6 +20,7 @@ export default async function MarketDataCapstonePage() {
   if (problems && !problems.some(problem => problem.slug === marketDataCapstoneSlug)) notFound()
   return <>
     <Header problems={problems ?? []} learn />
-    <main>{problems ? <MarketDataCapstone /> : <BankNotice unavailable />}</main>
+    <main>{problems ? <MarketDataCapstone debuggingAvailable={problems.some(problem => problem.slug === marketDataDebuggingSlug)} />
+      : <BankNotice unavailable />}</main>
   </>
 }
