@@ -3,9 +3,8 @@ import { connection } from 'next/server'
 import { ArrowRight, ChartCandlestick, ChevronDown, CodeXml, Compass, RotateCcw } from 'lucide-react'
 import { Brand } from '@/components/brand'
 import { Header } from '@/components/catalog'
-import { Button } from '@/components/ui/button'
 import { learnHref, pathHref } from '@/lib/learning-path'
-import { marketRounds, marketView, startMarketSession } from '@/lib/market-making'
+import { marketRounds } from '@/lib/market-making'
 import { performanceLabHref } from '@/lib/performance-lab'
 import { marketDataRecoveryPlaylist, tradingFundamentalsPlaylist } from '@/lib/practice-playlists'
 import { getCatalog } from '@/lib/problem-source'
@@ -48,47 +47,52 @@ const questions = [
   ['How is my work evaluated?', 'C++ submissions are checked against public and hidden test cases. Trading drills give you feedback on your answer. The simulator reports fills, P&L, inventory, and drawdown, and you can replay the same session with different quotes.'],
 ] as const
 
-const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+const sampleCandles = [
+  { open: 25, close: 39, low: 13, high: 47 },
+  { open: 39, close: 32, low: 25, high: 50 },
+  { open: 32, close: 54, low: 22, high: 63 },
+  { open: 54, close: 66, low: 47, high: 77 },
+  { open: 66, close: 51, low: 43, high: 69 },
+  { open: 51, close: 62, low: 45, high: 72 },
+  { open: 62, close: 80, low: 54, high: 88 },
+  { open: 80, close: 73, low: 67, high: 90 },
+  { open: 73, close: 87, low: 66, high: 94 },
+] as const
 
-function PracticePreview() {
-  const session = startMarketSession()
-  const { bids, asks } = marketView(session)
-  const maxDepth = Math.max(...[...bids, ...asks].map(level => level.size))
-  const quotes = [['Best bid', bids[0].price], ['Mid price', session.mid], ['Best ask', asks[0].price]] as const
-
-  return <div className={styles.preview}>
-    <figure className={styles.market}>
-      <figcaption className={styles.previewHeading}>
-        <span><ChartCandlestick size={17} aria-hidden="true" /> Market-making simulator</span>
-        <span className={styles.round}>Round 1 / {marketRounds}</span>
-      </figcaption>
-      <dl className={styles.quotes}>
-        {quotes.map(([label, price]) => <div key={label}>
-          <dt>{label}</dt><dd>{usd.format(price / 100)}</dd>
-        </div>)}
-      </dl>
-      <div className={styles.orderBook}>
-        <p>Order book depth <span>Shares</span></p>
-        <div className={styles.depth}>
-          {([['Bids', bids], ['Asks', asks]] as const).map(([side, levels]) => <div key={side}>
-            <span>{side}</span>
-            {levels.map(level => <div className={styles.depthRow} key={level.price}>
-              <span>{usd.format(level.price / 100)}</span>
-              <span className={styles.depthTrack} aria-hidden="true"><span style={{ width: level.size / maxDepth * 100 + '%' }} /></span>
-              <span>{level.size}</span>
-            </div>)}
-          </div>)}
+function RoleChoices() {
+  return <div className={styles.roleChoices}>
+    <Link href={quantTraderHref} className={styles.roleChoice} data-role="trader" aria-labelledby="home-trading" aria-describedby="home-trading-topics">
+      <div className={styles.roleArtwork} aria-hidden="true">
+        <div className={styles.priceChart}>
+          {sampleCandles.map(({ open, close, low, high }) => <span className={styles.candle} key={low} data-down={close < open || undefined}>
+            <span className={styles.wick} style={{ bottom: low + '%', height: (high - low) + '%' }} />
+            <span className={styles.candleBody} style={{ bottom: Math.min(open, close) + '%', height: Math.abs(close - open) + '%' }} />
+          </span>)}
         </div>
       </div>
-    </figure>
-    <figure className={styles.feed}>
-      <figcaption className={styles.previewHeading}>
-        <span><CodeXml size={17} aria-hidden="true" /> Market data recovery</span>
-      </figcaption>
-      <ol aria-label="Example message sequence">
-        <li>101</li><li>102</li><li className={styles.missing}>103 missing</li><li>104</li>
-      </ol>
-    </figure>
+      <div className={styles.choiceCaption}>
+        <div>
+          <h2 id="home-trading"><ChartCandlestick size={20} aria-hidden="true" /> Trading</h2>
+          <p id="home-trading-topics">Probability, expected value, inventory risk, and market making.</p>
+        </div>
+        <ArrowRight className={styles.choiceArrow} size={21} aria-hidden="true" />
+      </div>
+    </Link>
+    <Link href={pathHref} className={styles.roleChoice} data-role="developer" aria-labelledby="home-development" aria-describedby="home-development-topics">
+      <div className={styles.roleArtwork} aria-hidden="true">
+        <div className={styles.codeWindow}>
+          <div className={styles.codeTab}>feed_recovery.cpp</div>
+          <pre><code><span>for</span>{' (auto& msg : feed) {\n  '}<span>if</span>{' (msg.seq != expected)\n    '}<span>return</span>{' expected;\n  ++expected;\n}'}</code></pre>
+        </div>
+      </div>
+      <div className={styles.choiceCaption}>
+        <div>
+          <h2 id="home-development"><CodeXml size={20} aria-hidden="true" /> Development</h2>
+          <p id="home-development-topics">C++20, order books, market data recovery, and latency.</p>
+        </div>
+        <ArrowRight className={styles.choiceArrow} size={21} aria-hidden="true" />
+      </div>
+    </Link>
   </div>
 }
 
@@ -103,14 +107,9 @@ export default async function Home() {
         <div className={`wrap ${styles.heroLayout}`}>
           <div className={styles.intro}>
             <h1 id="home-title">Practice for quant <span>interviews.</span></h1>
-            <p>Debug market data feeds in C++, test your probability skills, or manage risk in a simulated market.</p>
-            <div className={styles.heroActions}>
-              <Button asChild size="lg"><Link href={pathHref}>Quant Developer <ArrowRight size={16} aria-hidden="true" /></Link></Button>
-              <Button asChild size="lg" className={styles.traderAction}><Link href={quantTraderHref}>Quant Trader <ArrowRight size={16} aria-hidden="true" /></Link></Button>
-            </div>
-            <p className={styles.guestNote}>Start in your browser as a guest.</p>
+            <p>Build trading systems in C++ or practice pricing, risk, and market making.</p>
           </div>
-          <PracticePreview />
+          <RoleChoices />
         </div>
       </section>
       <section className={`wrap section-pad ${styles.paths}`} aria-labelledby="paths-heading">
