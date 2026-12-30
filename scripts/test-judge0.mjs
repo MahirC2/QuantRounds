@@ -39,10 +39,17 @@ async function guest() {
     }
     console.log(problem.slug, job.status, job.passed + '/' + job.total, job.timeMs ?? '-', 'ms', job.memoryKiB ?? '-', 'KiB')
     assert.equal(job.status, expected)
-    assert.equal(job.total, 12)
+    assert.equal(job.total, problem.slug === 'order-book-performance' ? 13 : 12)
     if (expected === 'ACCEPTED') {
       assert.equal(job.passed, job.total)
       assert(Number.isFinite(job.timeMs) && Number.isInteger(job.memoryKiB), 'Missing Judge0 measurements')
+      if (problem.slug === 'order-book-performance') {
+        assert.equal(job.benchmark?.workload, 'order-book-v1')
+        for (const trials of [job.benchmark.baseline, job.benchmark.candidate]) {
+          assert.equal(trials.length, 3)
+          assert(trials.every(({ updatesPerSecond, p99Ns }) => updatesPerSecond > 0 && p99Ns >= 0))
+        }
+      }
     }
   }
 }

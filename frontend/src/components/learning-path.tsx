@@ -7,6 +7,7 @@ import { assessmentHref } from '@/lib/assessment'
 import { hrtPrepHref } from '@/lib/hrt-prep'
 import { pathProblemHref, pathProgress, quantDeveloperProgress, type PathModule } from '@/lib/learning-path'
 import { marketDataCapstoneHref } from '@/lib/market-data-replay'
+import { performanceLabHref } from '@/lib/performance-lab'
 import { statusOf, type Progress } from '@/lib/problem-filter'
 import type { ProblemSummary } from '@/lib/problems'
 import { useAccountProgress, useProgress } from '@/lib/storage'
@@ -90,8 +91,8 @@ export function PracticeJumpLinks({ modules, label = 'Path modules' }: {
   </nav>
 }
 
-export function QuantDeveloperPath({ modules, capstone, debugging }: {
-  modules: PathModule[]; capstone?: ProblemSummary; debugging: (ProblemSummary & { href: string })[]
+export function QuantDeveloperPath({ modules, capstone, debugging, performanceAvailable }: {
+  modules: PathModule[]; capstone?: ProblemSummary; debugging: (ProblemSummary & { href: string })[]; performanceAvailable: boolean
 }) {
   const { ready, error } = useAccountProgress()
   const exercises = modules.flatMap(module => module.problems)
@@ -109,6 +110,9 @@ export function QuantDeveloperPath({ modules, capstone, debugging }: {
           <Link href={hrtPrepHref} className="path-related">
             HRT software engineering prep <ArrowRight size={15} aria-hidden="true" />
           </Link>
+          {performanceAvailable && <Link href={performanceLabHref} className="path-related">
+            C++ Performance Lab <ArrowRight size={15} aria-hidden="true" />
+          </Link>}
         </div>
       </div>
       <PracticeProgress summary={quantDeveloperProgress(modules, capstone, progress.solved)} ready={ready} error={error} />

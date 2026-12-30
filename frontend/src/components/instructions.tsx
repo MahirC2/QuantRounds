@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, FileText, Lightbulb } 
 import type { Problem } from '@/lib/problems'
 import { debuggingIncidents, marketDataDebuggingSlug, marketDataRecoveryDebuggingSlug } from '@/lib/market-data-debugging'
 import { marketDataCapstoneHref, marketDataCapstoneSlug } from '@/lib/market-data-replay'
+import { orderBookPerformanceSlug, performanceLabHref } from '@/lib/performance-lab'
 import { useProblemFlags } from '@/lib/storage'
 import { Difficulty, SaveButton } from './problem-meta'
 import { Button } from './ui/button'
@@ -47,6 +48,10 @@ export function Instructions({ problem, onLoad, busy }: Props) {
       {incident && <Link href={incident.href}
         className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
         Open the incident replay <ArrowRight size={15} aria-hidden="true" />
+      </Link>}
+      {problem.slug === orderBookPerformanceSlug && <Link href={performanceLabHref}
+        className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
+        Open the Performance Lab <ArrowRight size={15} aria-hidden="true" />
       </Link>}
       {solution ? <>
         <h2>Approach</h2>

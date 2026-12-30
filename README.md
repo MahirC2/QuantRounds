@@ -61,7 +61,7 @@ Set port overrides separately for the two processes. Compose uses its internal s
 
 ## Practice workspace
 
-Search 23 problems by title, summary and topic. Combine difficulty, topic, status and bookmark filters. Share a filtered URL or open a problem and step through the matching results in the editor.
+Search 24 problems by title, summary and topic. Combine difficulty, topic, status and bookmark filters. Share a filtered URL or open a problem and step through the matching results in the editor.
 
 Open the [dashboard](http://127.0.0.1:3000/dashboard) for progress by topic and a shortcut back to practice. Guests keep drafts and bookmarks in their browser. Signing in adds synced drafts and bookmarks, submission history with saved code, acceptance rate, a daily streak and an activity calendar. [Account progress](docs/progress.md) explains guest imports, conflicts and retention.
 
@@ -78,7 +78,7 @@ Each exercise has seven public cases, a hint and a worked C++20 solution. Deskto
 
 **Run tests** compiles in the browser. Passing every public case marks the problem **Practiced**. Signed-in drafts sync independently of test runs. On first run, a Web Worker loads about 30 MB of compiler assets. It compiles the function and a small harness to WebAssembly using Clang. Each public case starts in a fresh WASI instance. The UI compares printed integers with expected values and highlights the first failure. The worker can be stopped and has time and output limits.
 
-**Submit** sends the draft to the API for queued grading on seven public and five hidden cases. A graded attempt marks a problem **Attempted** until an **Accepted** verdict marks it **Solved**. The [grading guide](docs/grading.md) covers the default local WebAssembly service, optional Judge0 configuration and troubleshooting. All calls in a submission run in one process. Avoid carrying global state between calls. Neither path measures native performance.
+**Submit** sends the draft to the API for queued grading on seven public and five hidden cases. A graded attempt marks a problem **Attempted** until an **Accepted** verdict marks it **Solved**. All calls in a submission run in one process. Avoid carrying global state between calls. The [C++ Performance Lab](http://127.0.0.1:3000/learn/performance-lab) adds a workload check and reports throughput and p99 latency when submitted through native Judge0. [Grading and benchmark details](docs/grading.md)
 
 ## Verify changes
 

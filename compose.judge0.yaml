@@ -46,6 +46,7 @@ services:
       JUDGE0_CPP_LANGUAGE_ID: "1054"
       JUDGE0_WORKERS: "2"
       JUDGE0_DELETE_FINISHED: "true"
+      JUDGE0_BENCHMARKS_ENABLED: "true"
     depends_on:
       judge0-workers:
         condition: service_healthy

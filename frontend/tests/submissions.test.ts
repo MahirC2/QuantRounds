@@ -110,6 +110,23 @@ test('status requests expose only optional bounded execution metrics alongside t
   }
 })
 
+test('benchmark samples are projected only for accepted order-book runs', () => {
+  const run = { ...queued, slug: 'order-book-performance', status: 'ACCEPTED', passed: 13, total: 13 }
+  const sample = { updatesPerSecond: 9_800_000, p99Ns: 105 }
+  const baseline = [sample, sample, sample]
+  const candidate = [{ updatesPerSecond: 1_600_000_000, p99Ns: 18 }, sample, sample]
+  const benchmark = { workload: 'order-book-v1', baseline, candidate }
+  assert.deepEqual(submissionView({ ...run, benchmark: { ...benchmark, candidate: candidate.map(value => ({ ...value, raw: 'private' })) } }), {
+    ...run, benchmark,
+  })
+  assert.deepEqual(submissionView({ ...run, benchmark: { ...benchmark, baseline: baseline.slice(1) } }), run)
+  assert.deepEqual(submissionView({ ...run, benchmark: { ...benchmark, baseline: [{ ...sample, updatesPerSecond: 0 }, sample, sample] } }), run)
+  assert.deepEqual(submissionView({ ...run, benchmark: { ...benchmark, workload: 'unknown' } }), run)
+  const incorrect = { ...run, status: 'WRONG_ANSWER', passed: 12 }
+  assert.deepEqual(submissionView({ ...incorrect, benchmark }), incorrect)
+  assert.deepEqual(submissionView({ ...run, slug, benchmark }), { ...run, slug })
+})
+
 test('polling follows only the given ID and stops at a terminal verdict', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const replies = [queued, { ...queued, status: 'RUNNING' }, { ...queued, status: 'ACCEPTED', passed: 12 }]

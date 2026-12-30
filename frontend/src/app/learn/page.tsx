@@ -5,6 +5,7 @@ import { QuantDeveloperPath } from '@/components/learning-path'
 import { pathModules } from '@/lib/learning-path'
 import { debuggingIncidents, marketDataDebuggingSlug, marketDataRecoveryDebuggingSlug } from '@/lib/market-data-debugging'
 import { marketDataCapstoneSlug } from '@/lib/market-data-replay'
+import { orderBookPerformanceSlug } from '@/lib/performance-lab'
 import { getCatalog } from '@/lib/problem-source'
 import './path.css'
 
@@ -25,7 +26,8 @@ export default async function LearnPage() {
     <main>
       {problems ? <QuantDeveloperPath modules={pathModules(problems)}
         capstone={problems.find(problem => problem.slug === marketDataCapstoneSlug)}
-        debugging={debugging} /> : <BankNotice unavailable />}
+        debugging={debugging} performanceAvailable={problems.some(problem => problem.slug === orderBookPerformanceSlug)} />
+        : <BankNotice unavailable />}
     </main>
   </>
 }

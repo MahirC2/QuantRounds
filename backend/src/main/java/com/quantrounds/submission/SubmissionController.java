@@ -73,7 +73,7 @@ class SubmissionController {
                 || !slug.matches("[a-z0-9]+(-[a-z0-9]+)*")) return error(400);
         GradingPrograms.Program program;
         try {
-            program = programs.create(slug, source).orElse(null);
+            program = programs.create(slug, source, judge.benchmarksEnabled()).orElse(null);
         } catch (IllegalStateException invalidSuite) {
             return error(503);
         }

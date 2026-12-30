@@ -13,6 +13,14 @@ The server reports an aggregate verdict and pass count. A compiler error, crash,
 
 The [Judge0 Compose setup](judge0.md) runs Judge0 CE, native GCC, two workers, PostgreSQL and Redis locally. The API asks for CPU time and memory in addition to status and output. The editor and history show these measurements when available. Timings cover the full program across all cases and exclude compilation and queue wait. Older results and the bundled WebAssembly service omit them.
 
+### Order book benchmark
+
+The [C++ Performance Lab](http://127.0.0.1:3000/learn/performance-lab) introduces a map-based order book to optimize. Native submissions for **Optimize Order Book Updates** check the 12 regular cases and validate the candidate against a separate map implementation on a fixed 32,768-update tape. The harness checks the changed level at each update and both books at intervals. It starts timing after these checks pass.
+
+The two books run on the same worker in one job. The harness warms both books, then runs three paired trials and alternates which book goes first. Each trial starts with fresh books. A bulk pass measures throughput and a separate pass measures the nearest-rank p99 of individual update calls, including clock overhead. The Submission tab shows the median and individual trials. This is a local comparison and readings can vary across runs and machines.
+
+The native Compose profile enables `JUDGE0_BENCHMARKS_ENABLED` for its native C++20 compiler. Browser runs and the default WebAssembly grader continue to provide correctness feedback on their usual cases. To verify the native benchmark end to end after starting the stack, run `node scripts/test-judge0.mjs 3000 order-book-performance`.
+
 ## Default WebAssembly execution
 
 Compose starts a separate [local grader](../grader) with the pinned Clang WebAssembly toolchain. It implements the small subset of the [Judge0 CE submission API](https://ce.judge0.com/) used by Spring. No external account or API key is required. The default setup sends code only to this local stack.
@@ -51,4 +59,4 @@ Queue entries capture the full grading program and expected output. The worker c
 
 Use a file named for each slug under [backend/src/main/resources/grading](../backend/src/main/resources/grading). Set `functionName` to match the public challenge. Supply five distinct cases with integer or array inputs and decimal expected outputs, using the public format. Cases must differ from the public examples. Private means withheld from the learner-facing API and web bundle. Anyone with repository or backend image access can read the files.
 
-Run `node --test backend/src/test/verify-grading.mjs` from the repository root after installing frontend dependencies. It verifies all public and private calls using trusted reference solutions in WebAssembly. Rebuild the API to publish updates. Grading measures correctness on these cases. It does not establish performance or provide tamper-proof certification.
+Run `node --test backend/src/test/verify-grading.mjs` from the repository root after installing frontend dependencies. It verifies all public and private calls using trusted reference solutions in WebAssembly. Rebuild the API to publish updates. These cases establish correctness for the supplied inputs. Use the dedicated order book benchmark for local performance comparisons.

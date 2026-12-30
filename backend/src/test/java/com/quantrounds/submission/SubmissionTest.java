@@ -41,7 +41,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(properties = {
         "GITHUB_CLIENT_ID=", "GITHUB_CLIENT_SECRET=", "GOOGLE_CLIENT_ID=", "GOOGLE_CLIENT_SECRET=",
-        "JUDGE0_URL=http://127.0.0.1:1", "SUBMISSIONS_ALLOW_GUESTS=true", "submissions.worker.enabled=false"
+        "JUDGE0_URL=http://127.0.0.1:1", "JUDGE0_BENCHMARKS_ENABLED=true",
+        "SUBMISSIONS_ALLOW_GUESTS=true", "submissions.worker.enabled=false"
 })
 @AutoConfigureMockMvc
 class SubmissionTest {
@@ -251,7 +252,7 @@ class SubmissionTest {
             try (var out = exchange.getResponseBody()) { out.write(bytes); }
         });
         server.start();
-        var judge = new Judge0Client("http://127.0.0.1:" + server.getAddress().getPort(), "test-only", 54, true, json);
+        var judge = new Judge0Client("http://127.0.0.1:" + server.getAddress().getPort(), "test-only", 54, true, false, json);
         try {
             new SubmissionWorker(queue, judge, 1).process();
             assertThat(auth.get()).isEqualTo("test-only");
@@ -268,6 +269,68 @@ class SubmissionTest {
                     .andExpect(jsonPath("$.passed").value(12)).andExpect(jsonPath("$.timeMs").value(3.125))
                     .andExpect(jsonPath("$.memoryKiB").value(4560)).andExpect(jsonPath("$.stderr").doesNotExist())
                     .andExpect(jsonPath("$.stdout").doesNotExist()).andExpect(jsonPath("$.token").doesNotExist());
+        } finally {
+            judge.close();
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void nativeBenchmarkPersistsOnlyVerifiedPairedSamples() throws Exception {
+        String slug = "order-book-performance";
+        String source = "// submitted source";
+        var standard = programs.create(slug, source).orElseThrow();
+        assertThat(standard.benchmarkRequested()).isFalse();
+        assertThat(standard.answers()).hasSize(12);
+        assertThat(standard.source()).doesNotContain("qr_book_v1");
+        assertThat(programs.create(SLUG, SOURCE, true).orElseThrow().benchmarkRequested()).isFalse();
+
+        var program = programs.create(slug, source, true).orElseThrow();
+        assertThat(program.benchmarkRequested()).isTrue();
+        assertThat(program.answers()).hasSize(13).endsWith("QR_ORDER_BOOK_V1_OK");
+        assertThat(program.source()).contains("baselineDepth", "qr_book_v1::run<OrderBook>(casesPassed)");
+        var account = signedIn(UUID.randomUUID());
+        var session = new MockHttpSession();
+        var response = mvc.perform(submit(session, slug, source)).andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.total").value(13)).andExpect(jsonPath("$.benchmark").doesNotExist())
+                .andReturn().getResponse();
+        UUID id = UUID.fromString(json.readTree(response.getContentAsByteArray()).path("id").asString());
+        ids.add(id);
+
+        String checks = String.join("\n", program.answers());
+        String rows = "4500000 410 9800000 105\n4600000 400 1600000000 100\n4400000 420 9700000 110";
+        assertThat(Judge0Client.compare(program.answers(), encode(checks), true).status()).isEqualTo(GRADER_ERROR);
+        assertThat(Judge0Client.compare(program.answers(), encode(checks + "\n" + rows.replace("410", "-1")), true).status())
+                .isEqualTo(GRADER_ERROR);
+        var mismatch = Judge0Client.compare(program.answers(), encode(checks.replace("_OK", "_MISMATCH")), true);
+        assertThat(mismatch).isEqualTo(new Verdict(WRONG_ANSWER, 12));
+
+        var posted = new AtomicReference<JsonNode>();
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/submissions", exchange -> {
+            boolean create = exchange.getRequestMethod().equals("POST");
+            if (create) posted.set(json.readTree(exchange.getRequestBody()));
+            byte[] bytes = json.writeValueAsBytes(create ? Map.of("token", "benchmark-token")
+                    : Map.of("status", Map.of("id", 3), "stdout", encode(checks + "\n" + rows), "time", "0.4", "memory", 6250));
+            exchange.sendResponseHeaders(create ? 201 : 200, bytes.length);
+            try (var out = exchange.getResponseBody()) { out.write(bytes); }
+        });
+        server.start();
+        var judge = new Judge0Client("http://127.0.0.1:" + server.getAddress().getPort(), "", 1054, false, true, json);
+        try {
+            new SubmissionWorker(queue, judge, 1).process();
+            assertThat(posted.get().path("compiler_options").asString()).isEqualTo("-std=c++20 -O2");
+            assertThat(posted.get().path("enable_network").asBoolean()).isFalse();
+            assertThat(posted.get().path("source_code").asString()).isEqualTo(encode(program.source()));
+            mvc.perform(get(URL + "/" + id).session(session)).andExpect(jsonPath("$.status").value("ACCEPTED"))
+                    .andExpect(jsonPath("$.passed").value(13)).andExpect(jsonPath("$.total").value(13))
+                    .andExpect(jsonPath("$.benchmark.workload").value("order-book-v1"))
+                    .andExpect(jsonPath("$.benchmark.baseline.length()").value(3))
+                    .andExpect(jsonPath("$.benchmark.baseline[1].updatesPerSecond").value(4_600_000))
+                    .andExpect(jsonPath("$.benchmark.candidate[1].updatesPerSecond").value(1_600_000_000))
+                    .andExpect(jsonPath("$.benchmark.candidate[1].p99Ns").value(100))
+                    .andExpect(jsonPath("$.benchmarkSamples").doesNotExist()).andExpect(jsonPath("$.stdout").doesNotExist());
+            mvc.perform(get(URL + "/" + id).session(account)).andExpect(status().isNotFound());
         } finally {
             judge.close();
             server.stop(0);
@@ -299,7 +362,7 @@ class SubmissionTest {
 
     @Test
     void bundledWasmGraderAlwaysUsesOneSlotAndWorkerCountIsBounded() {
-        var bundled = new Judge0Client("http://grader:2358/", "", 54, false, json);
+        var bundled = new Judge0Client("http://grader:2358/", "", 54, false, false, json);
         try {
             assertThat(bundled.workers(4)).isEqualTo(1);
             assertThatIllegalArgumentException().isThrownBy(() -> bundled.workers(0));
@@ -336,7 +399,7 @@ class SubmissionTest {
             exchange.sendResponseHeaders(create ? 201 : 200, bytes.length);
             try (var out = exchange.getResponseBody()) { out.write(bytes); }
         });
-        var judge = new Judge0Client("http://127.0.0.1:" + server.getAddress().getPort(), "", 54, false, json);
+        var judge = new Judge0Client("http://127.0.0.1:" + server.getAddress().getPort(), "", 54, false, false, json);
         var worker = new SubmissionWorker(queue, judge, 2);
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
             server.setExecutor(executor);

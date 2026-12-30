@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CircleAlert, CircleCheck, CloudUpload, LoaderCircle, RefreshCw } from 'lucide-react'
 import { enqueue, pollSubmission, SubmissionFailure } from '@/lib/submit-client'
+import { orderBookPerformanceSlug } from '@/lib/performance-lab'
 import { pending, submissionId, type Submission } from '@/lib/submissions'
 import { ExecutionMetrics } from './execution-metrics'
+import { PerformanceComparison } from './performance-comparison'
 import { Button } from './ui/button'
 
 type Attempt = {
@@ -117,6 +119,7 @@ export function SubmissionPanel({ attempt, code, retry }: {
   const { source, view, error, retryId } = attempt
   const waiting = !error && (!view || pending(view))
   const success = view?.status === 'ACCEPTED'
+  const performance = view?.slug === orderBookPerformanceSlug
   const [title, message] = error
     ? [retryId ? 'Status unavailable' : 'Submission unavailable', submissionErrorMessage(error)]
     : view ? verdicts[view.status] : [source === undefined ? 'Checking status' : 'Submitting', 'Connecting to the grader…']
@@ -130,8 +133,12 @@ export function SubmissionPanel({ attempt, code, retry }: {
     {source !== code && <p className="verdict-note">
       {source === undefined ? 'Restored submission. Your draft may have changed.' : 'This submission is for an earlier draft.'}
     </p>}
-    <p>{message}</p>
+    <p>{view?.benchmark ? 'Your solution passed the public, hidden, and benchmark workload checks.' : message}</p>
+    {performance && success && !view?.benchmark && <p>Use the native Judge0 setup to collect order-book benchmark results.</p>}
+    {performance && view?.status === 'WRONG_ANSWER' && view.total === 13 && view.passed === 12 &&
+      <p>The routine cases passed. Check how your book handles replacements and removals on the full benchmark workload.</p>}
     {view && <ExecutionMetrics view={view} />}
+    {view?.benchmark && <PerformanceComparison benchmark={view.benchmark} />}
     {retryId && <Button size="sm" variant="outline" className="mt-3" onClick={retry}>
       <RefreshCw size={14}/> Check status
     </Button>}

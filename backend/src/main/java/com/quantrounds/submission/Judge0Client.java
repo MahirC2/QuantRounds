@@ -31,6 +31,7 @@ class Judge0Client {
     private final String token;
     private final int language;
     private final boolean deleteFinished;
+    private final boolean nativeBenchmarks;
     private final ObjectMapper json;
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(3)).followRedirects(HttpClient.Redirect.NEVER).build();
@@ -38,11 +39,13 @@ class Judge0Client {
     Judge0Client(@Value("${JUDGE0_URL:}") String base,
                  @Value("${JUDGE0_AUTH_TOKEN:}") String token,
                  @Value("${JUDGE0_CPP_LANGUAGE_ID:54}") int language,
-                 @Value("${JUDGE0_DELETE_FINISHED:false}") boolean deleteFinished, ObjectMapper json) {
+                 @Value("${JUDGE0_DELETE_FINISHED:false}") boolean deleteFinished,
+                 @Value("${JUDGE0_BENCHMARKS_ENABLED:false}") boolean nativeBenchmarks, ObjectMapper json) {
         this.base = base.replaceFirst("/+$", "");
         this.token = token;
         this.language = language;
         this.deleteFinished = deleteFinished;
+        this.nativeBenchmarks = nativeBenchmarks;
         this.json = json;
         if (configured()) {
             URI uri = URI.create(this.base);
@@ -57,6 +60,10 @@ class Judge0Client {
         return !base.isBlank();
     }
 
+    boolean benchmarksEnabled() {
+        return configured() && nativeBenchmarks;
+    }
+
     int workers(int requested) {
         if (requested < 1 || requested > 4) throw new IllegalArgumentException("JUDGE0_WORKERS must be 1 to 4");
         // The Compose WebAssembly service accepts one request at a time.
@@ -69,11 +76,12 @@ class Judge0Client {
     }
 
     Verdict grade(Job job) throws IOException, InterruptedException {
+        if (job.benchmarkRequested() && !benchmarksEnabled()) return Verdict.error(GRADER_ERROR);
         // Only send the program and execution limits. Expected answers stay in the API.
         var payload = Map.of(
                 "language_id", language,
                 "source_code", Base64.getEncoder().encodeToString(job.program().getBytes(UTF_8)),
-                "compiler_options", "-std=c++20",
+                "compiler_options", job.benchmarkRequested() ? "-std=c++20 -O2" : "-std=c++20",
                 "enable_network", false,
                 "cpu_time_limit", 2,
                 "wall_time_limit", 3,
@@ -95,7 +103,7 @@ class Judge0Client {
             if (status == 1 || status == 2) continue;
             if (deleteFinished && status >= 3 && status <= 14) deleteResult(handle);
             Verdict verdict = switch (status) {
-                case 3 -> compare(job.answers(), result.path("stdout").asString(""));
+                case 3 -> compare(job.answers(), result.path("stdout").asString(""), job.benchmarkRequested());
                 case 4 -> Verdict.error(WRONG_ANSWER);
                 case 5 -> Verdict.error(TIME_LIMIT_EXCEEDED);
                 case 6 -> Verdict.error(COMPILATION_ERROR);
@@ -140,7 +148,7 @@ class Judge0Client {
             int kib = memory.asInt();
             if (kib >= 0 && kib <= 1048576) memoryKiB = kib;
         }
-        return new Verdict(verdict.status(), verdict.passed(), timeMs, memoryKiB);
+        return new Verdict(verdict.status(), verdict.passed(), timeMs, memoryKiB, verdict.benchmarkSamples());
     }
 
     private HttpRequest.Builder builder(String suffix) {
@@ -157,14 +165,23 @@ class Judge0Client {
     }
 
     static Verdict compare(List<String> answers, String encoded) {
+        return compare(answers, encoded, false);
+    }
+
+    static Verdict compare(List<String> answers, String encoded, boolean benchmark) {
         byte[] output = Base64.getDecoder().decode(encoded.replace("\n", "").replace("\r", ""));
         if (output.length > 16384) return Verdict.error(RUNTIME_ERROR);
         var lines = new String(output, UTF_8).lines().toList();
-        if (lines.size() != answers.size()) return Verdict.error(WRONG_ANSWER);
+        int extra = lines.size() - answers.size();
+        if (extra != 0 && (!benchmark || extra != BenchmarkResult.TRIAL_COUNT)) return Verdict.error(WRONG_ANSWER);
         int passed = 0;
         for (int i = 0; i < answers.size(); i++) {
             if (answers.get(i).equals(lines.get(i))) passed++;
         }
-        return new Verdict(passed == answers.size() ? ACCEPTED : WRONG_ANSWER, passed);
+        if (passed != answers.size()) return new Verdict(WRONG_ANSWER, passed);
+        if (!benchmark) return new Verdict(ACCEPTED, passed);
+        var samples = lines.subList(answers.size(), lines.size());
+        if (BenchmarkResult.parse(samples) == null) return Verdict.error(GRADER_ERROR);
+        return new Verdict(ACCEPTED, passed, null, null, String.join("\n", samples));
     }
 }

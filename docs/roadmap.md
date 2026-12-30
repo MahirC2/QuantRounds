@@ -1,6 +1,6 @@
 # QuantRounds build order
 
-The [problem bank](problems.md) has 23 C++ challenges. Learners can run their public examples in a browser or [submit a solution](grading.md) for server-side grading.
+The [problem bank](problems.md) has 24 C++ challenges. Learners can run their public examples in a browser or [submit a solution](grading.md) for server-side grading.
 
 QuantRounds starts with Quant Developer practice and develops HFT skills through realistic systems exercises. Across tracks, learners verify results, reproduce failures, measure trade-offs, and explain decisions with evidence. This is the practical goal behind the product brief's emphasis on skills that hold up when learners use AI.
 
@@ -13,8 +13,8 @@ QuantRounds starts with Quant Developer practice and develops HFT skills through
 | 5 | Submission history and progress by account | [Dashboard, history, synced drafts, bookmarks and progress](progress.md) implemented |
 | 5.5 | Native C++20 execution with self-hosted Judge0 | [Local Judge0 setup](judge0.md), two workers and execution metrics |
 | 6 | Quant Developer Path, HRT prep, timed C++ assessment, Market Data Capstone and two production debugging exercises | Implemented |
-| 7 | Quant Developer learner pilot and exercise improvements | Next |
-| 8 | C++ Performance Lab and HFT specialization | Planned |
+| 7 | Quant Developer learner pilot and exercise improvements | Deferred |
+| 8 | C++ Performance Lab and HFT specialization | First lab implemented |
 | 9 | Quant Trader Path and single-player market-making simulator | Planned |
 | 10 | Quant Research Path and strategy validation lab | Planned |
 | 11 | Free and paid plans with Stripe subscriptions | Planned |
@@ -34,15 +34,15 @@ The [Market Data Capstone](http://127.0.0.1:3000/learn/market-data-capstone) is 
 
 After the first patch is accepted, learners can continue to [The Book That Never Caught Up](http://127.0.0.1:3000/learn/market-data-debugging/recovery). Compare the expected and observed sequence and buffer after each arrival, reproduce the failure with two gaps, and patch the recovery handler. Both incidents are also available from the Quant Developer Path.
 
-## Upcoming phases
+## Phase details
 
 ### 7. Quant Developer learner pilot
 
-Start 3–5 learners with **The Bid That Came Back**. Observe where they need help tracing the first divergence, writing a regression case, or explaining their fix. Record how many reach an accepted patch and choose to open **The Book That Never Caught Up**. Use the sessions to revise the exercises and scope the first order-book benchmark.
+Start 3–5 learners with **The Bid That Came Back**. Observe where they need help tracing the first divergence, writing a regression case, or explaining their fix. Record how many reach an accepted patch and choose to open **The Book That Never Caught Up**. Use the sessions to refine the exercises and the explanation prompts in the Performance Lab.
 
 ### 8. C++ Performance Lab
 
-Start the HFT specialization within the Quant Developer Path. Use one reproducible order-book update workload, an implementation to improve, and a reference baseline. Check correctness before timing. Use the same isolated runner, input, and benchmark settings for the baseline and candidate, then report throughput and p99 update latency over repeated runs. Ask learners to explain the measured improvement and any trade-offs.
+The [C++ Performance Lab](http://127.0.0.1:3000/learn/performance-lab) starts the HFT specialization with **Optimize Order Book Updates**. Learners improve a correct map-based starter. Native Judge0 checks correctness before comparing the baseline and candidate over three paired trials on a fixed order-book update workload. Results include throughput, p99 update latency, and a prompt to explain the measured trade-offs.
 
 ### 9. Quant Trader Path and trading simulator
 
@@ -68,4 +68,4 @@ Persistent multiplayer, public ratings, larger capstones, verified portfolios, c
 - **AI-assisted practice** uses hidden cases, repeatable measurements, and short explanations to assess the result.
 - **Auditing** gives learners a plausible flawed implementation or result. The debugging exercises already ask learners to reproduce a fault and defend a fix. Later exercises can apply the same approach to AI-generated code and backtests.
 
-Keep Spring Boot as a modular monolith. Only isolated grading services may compile user submissions. The public deployment needs a separate execution host. Phase 5.5 reports whole-run CPU time and memory. Phase 8 will use a dedicated harness to measure per-update latency.
+Keep Spring Boot as a modular monolith. Only isolated grading services may compile user submissions. The public deployment needs a separate execution host. Phase 5.5 reports whole-run CPU time and memory. Phase 8 uses a dedicated harness to measure per-update latency.

@@ -1,0 +1,54 @@
+{
+  "position": 24,
+  "slug": "order-book-performance",
+  "title": "Optimize Order Book Updates",
+  "summary": "Replace a map-based order book with a faster representation and measure its update throughput and tail latency.",
+  "topic": "Performance",
+  "difficulty": "Medium",
+  "description": [
+    "The starter uses an ordered map for each side of an order book. It passes the correctness tests. Improve the cost of applying updates while preserving the book state.",
+    "Each event is [side, price, quantity]. Side 0 is a bid and side 1 is an ask. An update sets the absolute quantity at that level. A zero quantity removes the level. A fresh book has no levels.",
+    "Keep OrderBook default-constructible. Preserve update(side, price, quantity) and quantityAt(side, price) const. The latter returns zero for an empty price level. The supplied orderBookDepth adapter applies the events and sums one side over the inclusive band [low, high].",
+    "Submit using native Judge0 to compare your implementation with the original map on a fixed workload. The benchmark times update calls. Keep the adapter so the correctness tests can check your implementation."
+  ],
+  "constraints": [
+    "0 ≤ updates.size() ≤ 100,000. Sides are 0 or 1.",
+    "1 ≤ price ≤ 4,096. Price bands satisfy 1 ≤ low ≤ high ≤ 4,096.",
+    "0 ≤ quantity ≤ 10⁹. Use a 64-bit type for total depth."
+  ],
+  "hint": "Every price fits in a small fixed range. Think about which operations still need ordering when an update already contains its exact price.",
+  "starter": "#include <map>\n#include <vector>\n\nclass OrderBook {\n    std::map<int, int> levels[2];\n\npublic:\n    void update(int side, int price, int quantity) {\n        if (quantity == 0) levels[side].erase(price);\n        else levels[side][price] = quantity;\n    }\n\n    int quantityAt(int side, int price) const {\n        const auto found = levels[side].find(price);\n        return found == levels[side].end() ? 0 : found->second;\n    }\n};\n\n// The regular correctness grader calls this adapter.\nlong long orderBookDepth(const std::vector<std::vector<int>>& updates,\n                         int side, int low, int high) {\n    OrderBook book;\n    for (const auto& event : updates) book.update(event[0], event[1], event[2]);\n\n    long long depth = 0;\n    for (int price = low; price <= high; ++price) depth += book.quantityAt(side, price);\n    return depth;\n}",
+  "reference": "#include <array>\n#include <vector>\n\nclass OrderBook {\n    std::array<std::array<int, 4096>, 2> levels{};\n\npublic:\n    void update(int side, int price, int quantity) {\n        levels[side][price - 1] = quantity;\n    }\n\n    int quantityAt(int side, int price) const {\n        return levels[side][price - 1];\n    }\n};\n\n// The regular correctness grader calls this adapter.\nlong long orderBookDepth(const std::vector<std::vector<int>>& updates,\n                         int side, int low, int high) {\n    OrderBook book;\n    for (const auto& event : updates) book.update(event[0], event[1], event[2]);\n\n    long long depth = 0;\n    for (int price = low; price <= high; ++price) depth += book.quantityAt(side, price);\n    return depth;\n}",
+  "explanation": "Index a fixed array directly with price minus one and keep a separate array for each side. An update or lookup costs O(1). Zero represents an empty level. This reserves space for all prices, including empty ones. The regular depth query scans the requested band.",
+  "functionName": "orderBookDepth",
+  "cases": [
+    {
+      "input": "[[0, 100, 10], [0, 101, 8], [1, 101, 12], [0, 100, 4], [0, 101, 0]], 0, 100, 101",
+      "expected": "4"
+    },
+    {
+      "input": "[[0, 40, 11], [1, 40, 7], [0, 40, 0]], 1, 40, 40",
+      "expected": "7"
+    },
+    {
+      "input": "[[1, 35, 0], [1, 36, 14], [1, 36, 0], [1, 36, 9]], 1, 35, 36",
+      "expected": "9"
+    },
+    {
+      "input": "[[0, 1, 3], [0, 4096, 5], [1, 4096, 21]], 0, 1, 4096",
+      "expected": "8"
+    },
+    {
+      "input": "[], 0, 1, 4096",
+      "expected": "0"
+    },
+    {
+      "input": "[[0, 39, 20], [0, 45, 23], [1, 42, 17]], 0, 40, 44",
+      "expected": "0"
+    },
+    {
+      "input": "[[1, 500, 1000000000], [1, 501, 1000000000], [1, 502, 1000000000]], 1, 500, 502",
+      "expected": "3000000000"
+    }
+  ]
+}
