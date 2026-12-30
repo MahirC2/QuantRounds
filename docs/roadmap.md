@@ -2,6 +2,8 @@
 
 The [problem bank](problems.md) has 23 C++ challenges. Learners can run their public examples in a browser or [submit a solution](grading.md) for server-side grading.
 
+QuantRounds starts with Quant Developer practice and develops HFT skills through realistic systems exercises. Across tracks, learners verify results, reproduce failures, measure trade-offs, and explain decisions with evidence. This is the practical goal behind the product brief's emphasis on skills that hold up when learners use AI.
+
 | Phase | Deliverable | State |
 | --- | --- | --- |
 | 1 | Next.js, React, TypeScript, Tailwind, shadcn/ui, Java 25, Spring Boot 4, Maven, CI and Compose definitions | Implemented |
@@ -10,10 +12,13 @@ The [problem bank](problems.md) has 23 C++ challenges. Learners can run their pu
 | 4 | Monaco, isolated C++ submissions, Judge0 and a PostgreSQL-backed submission queue | Local WebAssembly service, Judge0 adapter and five private cases per challenge implemented |
 | 5 | Submission history and progress by account | [Dashboard, history, synced drafts, bookmarks and progress](progress.md) implemented |
 | 5.5 | Native C++20 execution with self-hosted Judge0 | [Local Judge0 setup](judge0.md), two workers and execution metrics |
-| 6 | Learning roadmaps for C++, systems and trading engineering | Quant Developer Path implemented |
-| 7 | Stripe subscriptions | Planned |
-| 8 | Automated short-form marketing pipeline | Planned |
-| 9 | Isolated native C++ benchmarking | Planned |
+| 6 | Quant Developer Path, HRT prep, timed C++ assessment, Market Data Capstone and two production debugging exercises | Implemented |
+| 7 | Quant Developer learner pilot and exercise improvements | Next |
+| 8 | C++ Performance Lab and HFT specialization | Planned |
+| 9 | Quant Trader Path and single-player market-making simulator | Planned |
+| 10 | Quant Research Path and strategy validation lab | Planned |
+| 11 | Free and paid plans with Stripe subscriptions | Planned |
+| 12 | Repeatable learner acquisition and short-form marketing | Planned |
 
 ## Quant Developer Path
 
@@ -29,4 +34,38 @@ The [Market Data Capstone](http://127.0.0.1:3000/learn/market-data-capstone) is 
 
 After the first patch is accepted, learners can continue to [The Book That Never Caught Up](http://127.0.0.1:3000/learn/market-data-debugging/recovery). Compare the expected and observed sequence and buffer after each arrival, reproduce the failure with two gaps, and patch the recovery handler. Both incidents are also available from the Quant Developer Path.
 
-Keep Spring Boot as a modular monolith. Only isolated grading services may compile user submissions. The public deployment needs a separate execution host. Phase 5.5 reports whole-run CPU time and memory. Phase 9 needs a separate workload for repeatable latency benchmarks.
+## Upcoming phases
+
+### 7. Quant Developer learner pilot
+
+Start 3–5 learners with **The Bid That Came Back**. Observe where they need help tracing the first divergence, writing a regression case, or explaining their fix. Record how many reach an accepted patch and choose to open **The Book That Never Caught Up**. Use the sessions to revise the exercises and scope the first order-book benchmark.
+
+### 8. C++ Performance Lab
+
+Start the HFT specialization within the Quant Developer Path. Use one reproducible order-book update workload, an implementation to improve, and a reference baseline. Check correctness before timing. Use the same isolated runner, input, and benchmark settings for the baseline and candidate, then report throughput and p99 update latency over repeated runs. Ask learners to explain the measured improvement and any trade-offs.
+
+### 9. Quant Trader Path and trading simulator
+
+Start with short probability, expected value, and risk drills. Add one single-player market-making scenario with a simulated order book and changing market conditions. Show fills, inventory, and P&L so learners can explain how their quoting decisions affected risk and results.
+
+### 10. Quant Research Path and strategy validation lab
+
+Start with one dataset and ask whether a proposed signal survives realistic costs and an unseen period. Ask learners to check for look-ahead bias and overfitting, document their validation method, and justify the conclusion. Finding that the signal fails is a valid outcome.
+
+### 11. Subscriptions
+
+Use learner feedback to choose what belongs in free practice and which advanced labs or assessments warrant a paid plan. Validate demand and pricing before implementing Stripe checkout and subscription access.
+
+### 12. Marketing
+
+Use examples from exercises that learners complete and return to. Test short-form content and track whether it leads to practice starts and repeat visits. Automate the workflow once it produces repeatable results.
+
+Persistent multiplayer, public ratings, larger capstones, verified portfolios, competitions, and employer partnerships can follow as the learning tracks mature.
+
+## Assessment design
+
+- **Timed practice** lets candidates practice working independently under interview conditions. Treat it as self-directed practice.
+- **AI-assisted practice** uses hidden cases, repeatable measurements, and short explanations to assess the result.
+- **Auditing** gives learners a plausible flawed implementation or result. The debugging exercises already ask learners to reproduce a fault and defend a fix. Later exercises can apply the same approach to AI-generated code and backtests.
+
+Keep Spring Boot as a modular monolith. Only isolated grading services may compile user submissions. The public deployment needs a separate execution host. Phase 5.5 reports whole-run CPU time and memory. Phase 8 will use a dedicated harness to measure per-update latency.
