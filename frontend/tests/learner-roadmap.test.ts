@@ -6,6 +6,8 @@ import { readBundledProblems } from '../src/lib/problem-source'
 import { toSummary } from '../src/lib/problems'
 import { questionBank } from '../src/lib/question-bank'
 import { questionNumber } from '../src/lib/question-number'
+import { roadmapFlow } from '../src/lib/roadmap-flow'
+import { traderQuestionContext } from '../src/lib/trader-question-navigation'
 
 test('the roadmap lists every published C++ question once and includes the trading simulator', async () => {
   const catalog = (await readBundledProblems()).map(toSummary).filter(problem => problem.slug !== 'market-data-gap')
@@ -30,4 +32,33 @@ test('stable numbers are searchable regardless of list order or missing publicat
     assert.equal(questionNumber(match.track, match.position), number)
   }
   assert.equal(coding.find(problem => problem.slug === 'tightest-spread')?.position, 2)
+})
+
+test('the flowchart splits and rejoins tracks and connects around unpublished stages', async () => {
+  const catalog = (await readBundledProblems()).map(toSummary)
+  const [development, trading] = learnerRoadmap(catalog)
+  const devFlow = roadmapFlow(development)
+  assert.deepEqual(devFlow.nodes.map(({ stage, row, column }) => [stage.id, row, column]), [
+    ['cpp-performance', 1, 2],
+    ['market-data-networking', 2, 1],
+    ['exchange-mechanics', 2, 3],
+    ['recovery', 3, 1],
+    ['performance-lab', 4, 2],
+  ])
+  const withoutRecovery = roadmapFlow({ ...development, stages: development.stages.filter(stage => stage.id !== 'recovery') })
+  assert.deepEqual(withoutRecovery.edges.filter(([, to]) => to === 'performance-lab'), [
+    ['market-data-networking', 'performance-lab'],
+    ['exchange-mechanics', 'performance-lab'],
+  ])
+  assert.deepEqual(roadmapFlow(trading).edges.filter(([, to]) => to === 'market-making'), [
+    ['expected-value', 'market-making'],
+    ['inventory-risk', 'market-making'],
+  ])
+})
+
+test('trading questions preserve the selected roadmap track and topic', () => {
+  const context = traderQuestionContext({ from: 'roadmap', view: 'tree', track: 'trading', stage: 'expected-value' })
+  assert.equal(context.backHref, '/roadmap?view=tree&track=trading&stage=expected-value')
+  assert.equal(context.query, '?from=roadmap&view=tree&track=trading&stage=expected-value')
+  assert.equal(traderQuestionContext({ from: 'roadmap' }).backHref, '/roadmap?view=list')
 })

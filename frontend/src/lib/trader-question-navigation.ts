@@ -1,7 +1,7 @@
 import { filterQuery, readFilters, topicsOf } from './problem-filter'
 import { tradingFundamentalsPlaylist } from './practice-playlists'
 import { traderQuestions } from './question-bank'
-import { roadmapQuestionQuery, roadmapView, roadmapViewHref } from './roadmap-navigation'
+import { roadmapQuestionQuery, roadmapStage, roadmapTrack, roadmapView, roadmapViewHref } from './roadmap-navigation'
 import { quantTraderHref } from './quant-trader'
 
 export function traderBankQuery(query: string) {
@@ -17,8 +17,10 @@ export function traderQuestionContext(query: Record<string, string | string[] | 
     return { backHref: '/problems' + query, backLabel: 'Question bank', query: traderBankQuery(query), filters }
   }
   if (source === 'roadmap') {
-    const view = roadmapView(params.get('view'))
-    return { backHref: roadmapViewHref(view), backLabel: 'Roadmap', query: roadmapQuestionQuery(view) }
+    const view = roadmapView(params.get('view') ?? 'list')
+    const track = params.has('track') ? roadmapTrack(params.get('track')) : undefined
+    const stage = roadmapStage(params.get('stage'))
+    return { backHref: roadmapViewHref(view, track, stage), backLabel: 'Roadmap', query: roadmapQuestionQuery(view, track, stage) }
   }
   if (source === 'playlist') {
     return { backHref: tradingFundamentalsPlaylist.href, backLabel: 'Trading Fundamentals', query: '?from=playlist' }

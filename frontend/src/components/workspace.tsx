@@ -11,7 +11,7 @@ import { learnerRoadmap } from '@/lib/learner-roadmap'
 import { pathHref, pathId, pathModules, pathProblemHref } from '@/lib/learning-path'
 import { marketDataRecoveryExercises, marketDataRecoveryId, marketDataRecoveryPlaylist } from '@/lib/practice-playlists'
 import { filterProblems, filterQuery, readFilters, topicsOf } from '@/lib/problem-filter'
-import { roadmapQuestionQuery, roadmapView, roadmapViewHref } from '@/lib/roadmap-navigation'
+import { roadmapQuestionQuery, roadmapStage, roadmapTrack, roadmapView, roadmapViewHref } from '@/lib/roadmap-navigation'
 import { createRunner } from '@/lib/runner'
 import { useAccountProgress, useDraft, useLocalValue, useProblemFlags, useProgress } from '@/lib/storage'
 import { pending } from '@/lib/submissions'
@@ -28,9 +28,11 @@ const CodeEditor = dynamic(() => import('./code-editor'), { ssr: false })
 function ProblemNav({ catalog, slug }: { catalog: ProblemSummary[]; slug: string }) {
   const params = useSearchParams()
   const filters = readFilters(params, topicsOf(catalog))
-  const view = roadmapView(params.get('view'))
+  const view = roadmapView(params.get('view') ?? 'list')
   const fromRoadmap = params.get('from') === 'roadmap'
-  const query = fromRoadmap ? roadmapQuestionQuery(view) : filterQuery(filters)
+  const track = params.has('track') ? roadmapTrack(params.get('track')) : undefined
+  const stage = roadmapStage(params.get('stage'))
+  const query = fromRoadmap ? roadmapQuestionQuery(view, track, stage) : filterQuery(filters)
   const progress = useProgress(catalog)
   const sequence = params.get('path')
   const firmPrep = sequence === hrtPrepId
@@ -51,7 +53,7 @@ function ProblemNav({ catalog, slug }: { catalog: ProblemSummary[]; slug: string
     : '/problems/' + slug + query)
   return <nav aria-label="Problem navigation" className="flex items-center gap-0.5 text-sm text-muted-foreground">
     <Button asChild variant="ghost" size="sm">
-      {fromRoadmap ? <Link href={roadmapViewHref(view)} aria-label="Back to roadmap"><List size={17} /><span>Roadmap</span></Link>
+      {fromRoadmap ? <Link href={roadmapViewHref(view, track, stage)} aria-label="Back to roadmap"><List size={17} /><span>Roadmap</span></Link>
         : inRecovery ? <Link href={marketDataRecoveryPlaylist.href} aria-label="Back to Market Data Recovery playlist">
         <BookOpen size={17} /><span>Playlist</span>
       </Link> : activeModule ? <Link href={(firmPrep ? hrtPrepHref : pathHref) + '#' + activeModule.id}
