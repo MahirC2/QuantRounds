@@ -1,0 +1,52 @@
+{
+  "position": 628,
+  "slug": "systems-overtake-delays-in-five-event-ranges",
+  "title": "Overtake Delays in Five-Event Ranges",
+  "summary": "Five-Event Ranges. For each sample, find the first strictly larger sample to its right. Its delay is the difference in indices, or zero if none exists. Return the sum of delays.",
+  "topic": "Data Structures",
+  "difficulty": "Hard",
+  "description": [
+    "A telemetry ring retains the latest five readings including the newest one. Before it fills, use all available readings. Sample the difference between the maximum and minimum retained reading on every arrival.",
+    "For each sample, find the first strictly larger sample to its right. Its delay is the difference in indices, or zero if none exists. Return the sum of delays."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in reading are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "At most five elements influence the current reading, so a short scan is sufficient. Keep unresolved indices in a stack ordered by nonincreasing reading.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsOvertakeDelaysInFiveEventRanges(\n    const std::vector<long long>& reading) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsOvertakeDelaysInFiveEventRanges(\n    const std::vector<long long>& reading) {\n    const int n = static_cast<int>(reading.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        auto first = reading.begin() + std::max(0, i - 4);\n        auto last = reading.begin() + i + 1;\n        const auto bounds = std::minmax_element(first, last);\n        samples.push_back(*bounds.second - *bounds.first);\n    }\n\n    std::vector<int> pending;\n    long long total = 0;\n    for (int i = 0; i < n; ++i) {\n        while (!pending.empty() && samples[pending.back()] < samples[i]) {\n            total += i - pending.back();\n            pending.pop_back();\n        }\n        pending.push_back(i);\n    }\n    return total;\n}",
+  "explanation": "At most five elements influence the current reading, so a short scan is sufficient. The first example produces the sample sequence [0, 13, 13, 13, 21, 21]. A new reading resolves every smaller reading on top of the stack. These are their first possible larger successors. Each index is pushed once and popped at most once. For the example, the result is 7.",
+  "functionName": "systemsOvertakeDelaysInFiveEventRanges",
+  "cases": [
+    {
+      "input": "[5, -8, 2, -4, 13, 5]",
+      "expected": "7"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1]",
+      "expected": "4"
+    },
+    {
+      "input": "[13, 5, 2, 0, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "[3, 1, 0, 2, -4, 0, 13, 0]",
+      "expected": "8"
+    },
+    {
+      "input": "[-4, 0, 0]",
+      "expected": "1"
+    }
+  ]
+}

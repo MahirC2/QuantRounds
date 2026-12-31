@@ -1,0 +1,54 @@
+{
+  "position": 134,
+  "slug": "stream-sequence-gaps-recovery-debt",
+  "title": "Sequence Gaps Recovery Debt",
+  "summary": "Sequence Gaps. Each observation below threshold starts a separate timer. It runs until the first later observation at or above threshold, or one step past the final event if no such observation arrives. Sum all timer durations in event steps.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "A receiver initializes its high-water mark from the first packet. Record zero for that arrival. On each subsequent packet, count the sequence numbers strictly between the prior high-water mark and a new maximum, or zero if the maximum does not advance. Late packets never lower the mark.",
+    "Each observation below threshold starts a separate timer. It runs until the first later observation at or above threshold, or one step past the final event if no such observation arrives. Sum all timer durations in event steps.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "sequence takes values from 1 to 1,000,000,000.",
+    "threshold is an integer from −10¹² to 10¹².",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "At every event below the boundary, all outstanding timers accrue another step, including a newly opened timer.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamSequenceGapsRecoveryDebt(\n    const std::vector<int>& sequence,\n    long long threshold) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamSequenceGapsRecoveryDebt(\n    const std::vector<int>& sequence,\n    long long threshold) {\n    const int n = static_cast<int>(sequence.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    int highest = 0;\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(i == 0 ? 0 : std::max(0, sequence[i] - highest - 1));\n        highest = std::max(highest, sequence[i]);\n    }\n\n    long long active = 0, total = 0;\n    for (long long value : samples) {\n        active = value < threshold ? active + 1 : 0;\n        total += active;\n    }\n    return total;\n}",
+  "explanation": "The gap is the forward jump minus one, floored at zero. Update the highest sequence only after calculating the gap. Maintain the number of running timers, resetting it when the threshold is reached. Summing this count after each update gives the total number of timer steps. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamSequenceGapsRecoveryDebt",
+  "cases": [
+    {
+      "input": "[24, 20, 27, 26, 33, 26, 35], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[20], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[22, 24, 26, 28, 30], 1",
+      "expected": "1"
+    },
+    {
+      "input": "[15, 19, 22, 27, 31, 35], 3",
+      "expected": "2"
+    },
+    {
+      "input": "[25, 24, 25, 26, 27, 25], -1",
+      "expected": "0"
+    },
+    {
+      "input": "[19, 25, 23, 29, 26, 33, 31, 37, 33], 0",
+      "expected": "0"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsLargestLaterDropInRegisterBitFlips",
+  "cases": [
+    {
+      "input": "[65535]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 65535, 65535, 65535, 65535, 1, 1]",
+      "expected": "15"
+    },
+    {
+      "input": "[255, 255, 255, 4, 3, 3, 1024, 0, 0, 4, 65535, 255]",
+      "expected": "8"
+    },
+    {
+      "input": "[1024, 255, 1, 65535, 3, 65535, 65535]",
+      "expected": "15"
+    },
+    {
+      "input": "[3, 4, 1024, 255, 1024, 0, 3, 1024, 1024, 255, 3, 1024, 1]",
+      "expected": "9"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "position": 574,
+  "slug": "systems-median-adjustment-for-oldest-incident-age",
+  "title": "Median Adjustment for Oldest Incident Age",
+  "summary": "Oldest Incident Age. Each unit of increase or decrease costs one. Return the minimum total cost of making every sample equal to one common integer.",
+  "topic": "Reliability",
+  "difficulty": "Hard",
+  "description": [
+    "At tick i, a positive event opens an incident with that ID if it is not already open. A negative event closes the corresponding positive ID if open. Zero is a heartbeat. After each event, record the age in ticks of the oldest open incident, using zero when none are open. Initially all incidents are closed.",
+    "Each unit of increase or decrease costs one. Return the minimum total cost of making every sample equal to one common integer."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in event are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Keep an ID-to-start map and an ordered set of opening ticks. Repeated opens must preserve the original tick. Try a median as the common value.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long systemsMedianAdjustmentForOldestIncidentAge(\n    const std::vector<long long>& event) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long systemsMedianAdjustmentForOldestIncidentAge(\n    const std::vector<long long>& event) {\n    const int n = static_cast<int>(event.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<long long, int> opened;\n    std::set<int> starts;\n    for (int i = 0; i < n; ++i) {\n        if (event[i] > 0) {\n            if (opened.emplace(event[i], i).second) {\n                starts.insert(i);\n            }\n        } else if (event[i] < 0) {\n            auto found = opened.find(-event[i]);\n            if (found != opened.end()) {\n                starts.erase(found->second);\n                opened.erase(found);\n            }\n        }\n        samples.push_back(starts.empty() ? 0 : i - *starts.begin());\n    }\n\n    std::sort(samples.begin(), samples.end());\n    const long long median = samples[n / 2];\n    long long cost = 0;\n    for (long long value : samples) {\n        cost += std::abs(value - median);\n    }\n    return cost;\n}",
+  "explanation": "Keep an ID-to-start map and an ordered set of opening ticks. Repeated opens must preserve the original tick. The first example produces the sample sequence [0, 1, 2, 3, 4, 5]. Moving the target toward a median reduces or preserves total absolute distance by balancing the counts on either side. Sort and sum distances to the middle element. For the example, the result is 9.",
+  "functionName": "systemsMedianAdjustmentForOldestIncidentAge",
+  "cases": [
+    {
+      "input": "[1, 3, 0, 1, -3, 2]",
+      "expected": "9"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[1, 2, 0, 1, -1, -1, -2, 3, 0]",
+      "expected": "11"
+    },
+    {
+      "input": "[2, -2, -1, 1, -1]",
+      "expected": "0"
+    },
+    {
+      "input": "[-1, -3, 2, 3, 2, -2, -1, -2]",
+      "expected": "10"
+    },
+    {
+      "input": "[-2, 1, 1]",
+      "expected": "1"
+    }
+  ]
+}

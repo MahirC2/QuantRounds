@@ -1,0 +1,53 @@
+{
+  "position": 217,
+  "slug": "stream-quote-interarrival-time-reversals",
+  "title": "Quote Interarrival Time Reversals",
+  "summary": "Quote Interarrival Time. Count how often the direction of movement switches between rising and falling. Ignore flat steps and retain the last nonzero direction across them.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "Record the elapsed microseconds from the previous quote update. Use zero for the first update. Distinct events can share a timestamp.",
+    "Count how often the direction of movement switches between rising and falling. Ignore flat steps and retain the last nonzero direction across them.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "time contains nondecreasing timestamps from 0 to 1,000,000,000 microseconds.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "The first nonzero move establishes a direction. It is not a reversal.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamQuoteInterarrivalTimeReversals(\n    const std::vector<int>& time) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamQuoteInterarrivalTimeReversals(\n    const std::vector<int>& time) {\n    const int n = static_cast<int>(time.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(i == 0 ? 0 : time[i] - time[i - 1]);\n    }\n\n    int lastDirection = 0, switches = 0;\n    for (int i = 1; i < n; ++i) {\n        if (samples[i] == samples[i - 1]) continue;\n        const int direction = samples[i] > samples[i - 1] ? 1 : -1;\n        if (lastDirection && direction != lastDirection) ++switches;\n        lastDirection = direction;\n    }\n    return switches;\n}",
+  "explanation": "Subtract neighboring timestamps in arrival order, retaining simultaneous observations. Compare each nonzero step with the last nonzero step, replacing the stored direction after the comparison. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamQuoteInterarrivalTimeReversals",
+  "cases": [
+    {
+      "input": "[7, 9, 10, 13, 18, 19, 20]",
+      "expected": "3"
+    },
+    {
+      "input": "[]",
+      "expected": "0"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[4, 8, 12, 16, 20]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 8, 13, 14, 18, 26]",
+      "expected": "2"
+    },
+    {
+      "input": "[0, 7, 10, 11, 12, 18]",
+      "expected": "2"
+    },
+    {
+      "input": "[4, 6, 8, 10, 11, 12, 14, 16, 16]",
+      "expected": "3"
+    }
+  ]
+}

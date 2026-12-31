@@ -1,0 +1,53 @@
+{
+  "position": 445,
+  "slug": "systems-halfway-point-of-three-worker-waits",
+  "title": "Halfway Point of Three-Worker Waits",
+  "summary": "Three-Worker Waits. Return the first zero-based index at which the inclusive prefix sum reaches at least half of the total. If the total is zero, return zero.",
+  "topic": "Concurrency",
+  "difficulty": "Medium",
+  "description": [
+    "Three idle workers operate a shared FIFO queue. Process jobs in given order, assigning each to the worker that becomes available earliest. No job may start before arrival[i]. A job runs for duration[i] ticks without preemption. Record its waiting time before service.",
+    "Return the first zero-based index at which the inclusive prefix sum reaches at least half of the total. If the total is zero, return zero."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in arrival are 0 to 1,000,000,000 in nondecreasing order.",
+    "Values in duration are 1 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Track three availability times and always update a minimum entry. Compare twice the running sum against the final sum.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsHalfwayPointOfThreeWorkerWaits(\n    const std::vector<long long>& arrival,\n    const std::vector<long long>& duration) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsHalfwayPointOfThreeWorkerWaits(\n    const std::vector<long long>& arrival,\n    const std::vector<long long>& duration) {\n    const int n = static_cast<int>(arrival.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::vector<long long> freeAt(3, 0);\n    for (int i = 0; i < n; ++i) {\n        auto worker = std::min_element(freeAt.begin(), freeAt.end());\n        const long long start = std::max(*worker, arrival[i]);\n        samples.push_back(start - arrival[i]);\n        *worker = start + duration[i];\n    }\n\n    const long long total = std::accumulate(samples.begin(), samples.end(), 0LL);\n    long long prefix = 0;\n    for (int i = 0; i < n; ++i) {\n        prefix += samples[i];\n        if (prefix * 2 >= total) {\n            return i;\n        }\n    }\n    return n - 1;\n}",
+  "explanation": "Track three availability times and always update a minimum entry. The first example produces the sample sequence [0, 0, 0, 0, 0, 0]. The prefix is nondecreasing because all samples are nonnegative. Stop at the first crossing, including a crossing at index zero. For the example, the result is 0.",
+  "functionName": "systemsHalfwayPointOfThreeWorkerWaits",
+  "cases": [
+    {
+      "input": "[2, 2, 3, 23, 43, 44], [12, 5, 3, 8, 7, 5]",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "[0, 1, 1, 2, 5, 8, 8, 10, 11], [3, 32, 4096, 1, 64, 32, 16, 8, 1]",
+      "expected": "7"
+    },
+    {
+      "input": "[0, 10, 10, 13, 23], [5, 8, 6, 10, 10]",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 30, 31, 34, 35, 55, 55, 57], [7, 24, 46, 29, 95, 21, 93, 1]",
+      "expected": "6"
+    },
+    {
+      "input": "[0, 10, 10], [1, 67, 57]",
+      "expected": "0"
+    }
+  ]
+}

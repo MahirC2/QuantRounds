@@ -1,0 +1,52 @@
+{
+  "position": 568,
+  "slug": "systems-pairwise-dispersion-of-fifo-queue-bytes",
+  "title": "Pairwise Dispersion of FIFO Queue Bytes",
+  "summary": "FIFO Queue Bytes. Sum the absolute difference over every unordered pair of distinct sample indices.",
+  "topic": "Data Structures",
+  "difficulty": "Medium",
+  "description": [
+    "A positive event appends a message of that many bytes to an initially empty FIFO queue. Any nonpositive event consumes one whole message from the front if possible. Record the total number of bytes left after each event.",
+    "Sum the absolute difference over every unordered pair of distinct sample indices."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in event are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "The byte count falls by the size of the oldest outstanding message at each successful consume. Sort the samples and group pair contributions by their larger endpoint.",
+  "starter": "#include <algorithm>\n#include <deque>\n#include <vector>\n\nlong long systemsPairwiseDispersionOfFifoQueueBytes(\n    const std::vector<long long>& event) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <deque>\n#include <vector>\n\nlong long systemsPairwiseDispersionOfFifoQueueBytes(\n    const std::vector<long long>& event) {\n    const int n = static_cast<int>(event.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::deque<long long> pending;\n    long long queuedBytes = 0;\n    for (int i = 0; i < n; ++i) {\n        if (event[i] > 0) {\n            pending.push_back(event[i]);\n            queuedBytes += event[i];\n        } else if (!pending.empty()) {\n            queuedBytes -= pending.front();\n            pending.pop_front();\n        }\n        samples.push_back(queuedBytes);\n    }\n\n    std::sort(samples.begin(), samples.end());\n    long long prefix = 0, total = 0;\n    for (int i = 0; i < n; ++i) {\n        total += i * samples[i] - prefix;\n        prefix += samples[i];\n    }\n    return total;\n}",
+  "explanation": "The byte count falls by the size of the oldest outstanding message at each successful consume. The first example produces the sample sequence [0, 1, 6, 19, 18, 13]. After sorting, the contribution at index i is i times its value minus the sum of all earlier values. A running prefix avoids a quadratic loop. For the example, the result is 153.",
+  "functionName": "systemsPairwiseDispersionOfFifoQueueBytes",
+  "cases": [
+    {
+      "input": "[-8, 1, 5, 13, -1, -4]",
+      "expected": "153"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "10"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1]",
+      "expected": "122"
+    },
+    {
+      "input": "[3, 0, 0, -1, 5]",
+      "expected": "26"
+    },
+    {
+      "input": "[-4, 13, -8, -4, 1, -1, -1, 2]",
+      "expected": "104"
+    },
+    {
+      "input": "[3, -8, 5]",
+      "expected": "10"
+    }
+  ]
+}

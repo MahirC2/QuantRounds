@@ -1,0 +1,54 @@
+{
+  "position": 535,
+  "slug": "systems-smallest-cluster-in-gross-client-exposure",
+  "title": "Smallest Cluster in Gross Client Exposure",
+  "summary": "Gross Client Exposure. Select exactly width samples at distinct indices. They may be nonconsecutive. Return the minimum possible difference between the largest and smallest selected values.",
+  "topic": "Risk",
+  "difficulty": "Hard",
+  "description": [
+    "Each client starts flat. An event adds change[i] to that client’s signed position. Record the sum of absolute positions over all clients after the event. Opposing positions in different accounts cannot offset each other.",
+    "Select exactly width samples at distinct indices. They may be nonconsecutive. Return the minimum possible difference between the largest and smallest selected values."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in client are 1 to 1,000,000.",
+    "Values in change are −1,000,000 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Only one term of the gross exposure changes per update. Consider the samples in sorted order.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <map>\n#include <vector>\n\nlong long systemsSmallestClusterInGrossClientExposure(\n    const std::vector<long long>& client,\n    const std::vector<long long>& change,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <map>\n#include <vector>\n\nlong long systemsSmallestClusterInGrossClientExposure(\n    const std::vector<long long>& client,\n    const std::vector<long long>& change,\n    int width) {\n    const int n = static_cast<int>(client.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<long long, long long> positions;\n    long long gross = 0;\n    for (int i = 0; i < n; ++i) {\n        long long& position = positions[client[i]];\n        gross -= std::abs(position);\n        position += change[i];\n        gross += std::abs(position);\n        samples.push_back(gross);\n    }\n\n    std::sort(samples.begin(), samples.end());\n    long long best = samples.back() - samples.front();\n    for (int i = width - 1; i < n; ++i) {\n        best = std::min(best, samples[i] - samples[i - width + 1]);\n    }\n    return best;\n}",
+  "explanation": "Only one term of the gross exposure changes per update. The first example produces the sample sequence [1, 1, 6, 11, 7, 13]. Any interval containing width values also contains a consecutive group of width values in sorted order. Scan such groups after an O(n log n) sort. For the example, the result is 5.",
+  "functionName": "systemsSmallestClusterInGrossClientExposure",
+  "cases": [
+    {
+      "input": "[2, 6, 7, 1, 1, 2], [1, 0, 5, 5, -4, -8], 3",
+      "expected": "5"
+    },
+    {
+      "input": "[1], [0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 4",
+      "expected": "3"
+    },
+    {
+      "input": "[1, 3, 3, 5, 2, 4, 5, 1, 6], [-1, 1, 1, 0, 8, -4, -3, 4, 3], 4",
+      "expected": "2"
+    },
+    {
+      "input": "[1, 9, 8, 3, 2], [5, 3, 5, -8, 1], 2",
+      "expected": "1"
+    },
+    {
+      "input": "[3, 1, 2, 3, 1, 4, 3, 1], [13, 13, -1, 2, 13, 13, -1, 0], 4",
+      "expected": "13"
+    },
+    {
+      "input": "[9, 2, 7], [2, 3, -4], 1",
+      "expected": "0"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsLongestPlateauInAdderCarryCounts",
+  "cases": [
+    {
+      "input": "[1000000]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1000000, 1000000, 1000000, 1000000, 1, 1]",
+      "expected": "1"
+    },
+    {
+      "input": "[97, 55, 60, 42, 18, 85, 59, 104, 10, 96, 32, 81]",
+      "expected": "1"
+    },
+    {
+      "input": "[8, 6, 9, 8, 12, 3, 0]",
+      "expected": "2"
+    },
+    {
+      "input": "[73, 31, 4, 107, 5, 96, 16, 58, 51, 0, 103, 29, 53]",
+      "expected": "2"
+    }
+  ]
+}

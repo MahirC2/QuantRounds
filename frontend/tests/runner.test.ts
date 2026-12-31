@@ -51,10 +51,25 @@ test('C++ practice runner', async (t) => {
     runner.dispose()
     Reflect.deleteProperty(globalThis, 'Worker')
   })
-  for (const problem of problems) {
+  // Generated references use distinct function names and can share a compilation.
+  const generatedPrefixes = ['stream-', 'systems-']
+  const isGenerated = ({ slug }: { slug: string }) => generatedPrefixes.some(prefix => slug.startsWith(prefix))
+  const authored = problems.filter(problem => !isGenerated(problem))
+  const generated = problems.filter(isGenerated)
+  for (const problem of authored) {
     await t.test(problem.title, async () => {
       const results = await runner.run(problem.reference, problem.cases, () => {})
       assert.deepEqual(results, problem.cases.map(({ expected }) => expected))
+    })
+  }
+  for (let offset = 0; offset < generated.length; offset += 32) {
+    const group = generated.slice(offset, offset + 32)
+    await t.test('generated coding references ' + (offset + 1) + '–' + (offset + group.length), async () => {
+      const source = group.map(problem => problem.reference).join('\n')
+      const cases = group.flatMap(({ slug, cases }) => cases.map(testCase => ({ ...testCase, slug })))
+      const outputs = await runner.run(source, cases, () => {})
+      assert.equal(outputs.length, cases.length)
+      cases.forEach(({ expected, slug, expression }, index) => assert.equal(outputs[index], expected, slug + ' ' + expression))
     })
   }
 

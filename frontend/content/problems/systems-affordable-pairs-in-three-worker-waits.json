@@ -1,0 +1,54 @@
+{
+  "position": 557,
+  "slug": "systems-affordable-pairs-in-three-worker-waits",
+  "title": "Affordable Pairs in Three-Worker Waits",
+  "summary": "Three-Worker Waits. Count the index pairs i < j with sum at most budget. Two equal values at distinct indices form a valid pair if their sum fits.",
+  "topic": "Concurrency",
+  "difficulty": "Hard",
+  "description": [
+    "Three idle workers operate a shared FIFO queue. Process jobs in given order, assigning each to the worker that becomes available earliest. No job may start before arrival[i]. A job runs for duration[i] ticks without preemption. Record its waiting time before service.",
+    "Count the index pairs i < j with sum at most budget. Two equal values at distinct indices form a valid pair if their sum fits."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in arrival are 0 to 1,000,000,000 in nondecreasing order.",
+    "Values in duration are 1 to 1,000,000.",
+    "0 ≤ budget ≤ 10¹⁵.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Track three availability times and always update a minimum entry. Sort, then hold the smallest and largest remaining values at the ends of an interval.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsAffordablePairsInThreeWorkerWaits(\n    const std::vector<long long>& arrival,\n    const std::vector<long long>& duration,\n    long long budget) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsAffordablePairsInThreeWorkerWaits(\n    const std::vector<long long>& arrival,\n    const std::vector<long long>& duration,\n    long long budget) {\n    const int n = static_cast<int>(arrival.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::vector<long long> freeAt(3, 0);\n    for (int i = 0; i < n; ++i) {\n        auto worker = std::min_element(freeAt.begin(), freeAt.end());\n        const long long start = std::max(*worker, arrival[i]);\n        samples.push_back(start - arrival[i]);\n        *worker = start + duration[i];\n    }\n\n    std::sort(samples.begin(), samples.end());\n    int left = 0, right = n - 1;\n    long long count = 0;\n    while (left < right) {\n        if (samples[left] + samples[right] <= budget) {\n            count += right - left;\n            ++left;\n        } else {\n            --right;\n        }\n    }\n    return count;\n}",
+  "explanation": "Track three availability times and always update a minimum entry. The first example produces the sample sequence [0, 0, 0, 0, 0, 0]. If the extremes fit, the smallest value pairs with every other value inside the interval. Otherwise the largest cannot pair with any remaining value. Eliminate one endpoint each time. For the example, the result is 15.",
+  "functionName": "systemsAffordablePairsInThreeWorkerWaits",
+  "cases": [
+    {
+      "input": "[0, 0, 2, 12, 15, 17], [5, 7, 9, 4, 10, 11], 0",
+      "expected": "15"
+    },
+    {
+      "input": "[0], [1], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 0",
+      "expected": "3"
+    },
+    {
+      "input": "[0, 1, 1, 2, 5, 8, 8, 10, 11], [3, 32, 4096, 1, 64, 32, 16, 8, 1], 1",
+      "expected": "10"
+    },
+    {
+      "input": "[10, 10, 10, 30, 40], [3, 5, 3, 9, 2], 0",
+      "expected": "10"
+    },
+    {
+      "input": "[20, 21, 23, 26, 26, 26, 36, 56], [57, 38, 102, 73, 37, 86, 55, 67], 89",
+      "expected": "19"
+    },
+    {
+      "input": "[20, 21, 21], [92, 108, 100], 1",
+      "expected": "3"
+    }
+  ]
+}

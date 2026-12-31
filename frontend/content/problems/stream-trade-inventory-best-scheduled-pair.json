@@ -1,0 +1,55 @@
+{
+  "position": 87,
+  "slug": "stream-trade-inventory-best-scheduled-pair",
+  "title": "Trade Inventory Best Scheduled Pair",
+  "summary": "Trade Inventory. Select two observations separated by at least width event steps. Return the maximum sum of a selected pair, or zero if no pair is eligible. A feasible pair must be selected even if all sums are negative.",
+  "topic": "Trading Systems",
+  "difficulty": "Medium",
+  "description": [
+    "A dealer starts flat. A buy adds size[i] shares and a sell removes that many. Record the resulting signed inventory after each fill. Short positions are allowed.",
+    "Select two observations separated by at least width event steps. Return the maximum sum of a selected pair, or zero if no pair is eligible. A feasible pair must be selected even if all sums are negative.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "side is +1 for a buy and −1 for a sell.",
+    "size takes values from 1 to 10,000 shares.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "At each right endpoint one new left endpoint becomes eligible.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamTradeInventoryBestScheduledPair(\n    const std::vector<int>& side,\n    const std::vector<int>& size,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamTradeInventoryBestScheduledPair(\n    const std::vector<int>& side,\n    const std::vector<int>& size,\n    int width) {\n    const int n = static_cast<int>(side.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long inventory = 0;\n    for (int i = 0; i < n; ++i) {\n        inventory += side[i] * size[i];\n        samples.push_back(inventory);\n    }\n\n    if (width >= n) return 0;\n    long long leftBest = samples[0], best = samples[0] + samples[width];\n    for (int i = width; i < n; ++i) {\n        leftBest = std::max(leftBest, samples[i - width]);\n        best = std::max(best, leftBest + samples[i]);\n    }\n    return best;\n}",
+  "explanation": "Carry a 64-bit signed balance across trades and sample after applying each fill. Keep the greatest observation in the eligible prefix. Initialize from an actual pair so negative values are handled correctly. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamTradeInventoryBestScheduledPair",
+  "cases": [
+    {
+      "input": "[1, 1, 1, -1, 1, 1, -1], [10, 4, 9, 6, 11, 2, 9], 3",
+      "expected": "53"
+    },
+    {
+      "input": "[], [], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1], [6], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1, 1], [8, 8, 8, 8, 8], 1",
+      "expected": "72"
+    },
+    {
+      "input": "[-1, 1, 1, 1, -1, -1], [1, 3, 4, 7, 9, 11], 4",
+      "expected": "3"
+    },
+    {
+      "input": "[1, 1, -1, -1, 1, 1], [11, 8, 7, 6, 5, 1], 6",
+      "expected": "0"
+    },
+    {
+      "input": "[-1, 1, -1, 1, -1, 1, -1, -1, 1], [135, 243, 135, 243, 108, 243, 135, 243, 81], 6",
+      "expected": "162"
+    }
+  ]
+}

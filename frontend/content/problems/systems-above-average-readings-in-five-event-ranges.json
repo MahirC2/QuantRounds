@@ -1,0 +1,52 @@
+{
+  "position": 404,
+  "slug": "systems-above-average-readings-in-five-event-ranges",
+  "title": "Above-Average Readings in Five-Event Ranges",
+  "summary": "Five-Event Ranges. Return the number of samples strictly above the arithmetic mean of the full trace.",
+  "topic": "Data Structures",
+  "difficulty": "Easy",
+  "description": [
+    "A telemetry ring retains the latest five readings including the newest one. Before it fills, use all available readings. Sample the difference between the maximum and minimum retained reading on every arrival.",
+    "Return the number of samples strictly above the arithmetic mean of the full trace."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in reading are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "At most five elements influence the current reading, so a short scan is sufficient. Cross-multiply to handle fractional means exactly.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsAboveAverageReadingsInFiveEventRanges(\n    const std::vector<long long>& reading) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsAboveAverageReadingsInFiveEventRanges(\n    const std::vector<long long>& reading) {\n    const int n = static_cast<int>(reading.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        auto first = reading.begin() + std::max(0, i - 4);\n        auto last = reading.begin() + i + 1;\n        const auto bounds = std::minmax_element(first, last);\n        samples.push_back(*bounds.second - *bounds.first);\n    }\n\n    const long long total = std::accumulate(samples.begin(), samples.end(), 0LL);\n    int count = 0;\n    for (long long value : samples) {\n        if (value * n > total) {\n            ++count;\n        }\n    }\n    return count;\n}",
+  "explanation": "At most five elements influence the current reading, so a short scan is sufficient. The first example produces the sample sequence [0, 8, 8, 8, 10, 10]. Sum once, then compare n times each measurement with the total. This avoids rounding and takes linear time. For the example, the result is 5.",
+  "functionName": "systemsAboveAverageReadingsInFiveEventRanges",
+  "cases": [
+    {
+      "input": "[-8, 0, -8, -8, 2, -1]",
+      "expected": "5"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1]",
+      "expected": "5"
+    },
+    {
+      "input": "[0, -8, 5, 3, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "[1, -4, 2, 3, -4, -4, 1, -4]",
+      "expected": "6"
+    },
+    {
+      "input": "[0, -1, -8]",
+      "expected": "1"
+    }
+  ]
+}

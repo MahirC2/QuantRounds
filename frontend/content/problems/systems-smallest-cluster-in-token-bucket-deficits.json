@@ -1,0 +1,54 @@
+{
+  "position": 555,
+  "slug": "systems-smallest-cluster-in-token-bucket-deficits",
+  "title": "Smallest Cluster in Token Bucket Deficits",
+  "summary": "Token Bucket Deficits. Select exactly width samples at distinct indices. They may be nonconsecutive. Return the minimum possible difference between the largest and smallest selected values.",
+  "topic": "Networking",
+  "difficulty": "Medium",
+  "description": [
+    "A packet shaper starts with 64 tokens, its maximum capacity. Before each request it earns one token per elapsed tick, discarding overflow. It grants up to requested[i] tokens and consumes each granted token. Sample the number of requested tokens it cannot grant.",
+    "Select exactly width samples at distinct indices. They may be nonconsecutive. Return the minimum possible difference between the largest and smallest selected values."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in elapsed are 0 to 1,000,000.",
+    "Values in requested are 0 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Refill before spending and apply the capacity ceiling before computing the deficit. Consider the samples in sorted order.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsSmallestClusterInTokenBucketDeficits(\n    const std::vector<long long>& elapsed,\n    const std::vector<long long>& requested,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsSmallestClusterInTokenBucketDeficits(\n    const std::vector<long long>& elapsed,\n    const std::vector<long long>& requested,\n    int width) {\n    const int n = static_cast<int>(elapsed.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long tokens = 64;\n    for (int i = 0; i < n; ++i) {\n        tokens = std::min(64LL, tokens + elapsed[i]);\n        const long long granted = std::min(tokens, requested[i]);\n        tokens -= granted;\n        samples.push_back(requested[i] - granted);\n    }\n\n    std::sort(samples.begin(), samples.end());\n    long long best = samples.back() - samples.front();\n    for (int i = width - 1; i < n; ++i) {\n        best = std::min(best, samples[i] - samples[i - width + 1]);\n    }\n    return best;\n}",
+  "explanation": "Refill before spending and apply the capacity ceiling before computing the deficit. The first example produces the sample sequence [0, 0, 0, 0, 0, 0]. Any interval containing width values also contains a consecutive group of width values in sorted order. Scan such groups after an O(n log n) sort. For the example, the result is 0.",
+  "functionName": "systemsSmallestClusterInTokenBucketDeficits",
+  "cases": [
+    {
+      "input": "[3, 4, 2, 2, 8, 11], [1, 2, 4, 6, 3, 8], 3",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[11, 12, 4, 9, 7], [0, 2, 9, 0, 7], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[56, 5, 13, 86, 108, 15, 10, 41], [76, 76, 102, 110, 93, 53, 76, 32], 4",
+      "expected": "33"
+    },
+    {
+      "input": "[41, 18, 103], [91, 81, 15], 1",
+      "expected": "0"
+    }
+  ]
+}

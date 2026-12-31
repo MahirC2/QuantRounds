@@ -1,0 +1,54 @@
+{
+  "position": 361,
+  "slug": "stream-largest-drop-in-oldest-quote-age",
+  "title": "Largest Drop in Oldest Quote Age",
+  "summary": "Oldest Quote Age. Return the largest decrease from one observation to a later one. If the series never falls, return zero.",
+  "topic": "Market Data",
+  "difficulty": "Hard",
+  "description": [
+    "Each event refreshes one venue’s quote. After the refresh, record the age in microseconds of the oldest current quote among venues that have reported at least once.",
+    "Return the largest decrease from one observation to a later one. If the series never falls, return zero.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "venue takes values from 0 to 999.",
+    "time contains nondecreasing timestamps from 0 to 1,000,000,000 microseconds.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "Compare each observation with the highest value to its left.",
+  "starter": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamLargestDropInOldestQuoteAge(\n    const std::vector<int>& venue,\n    const std::vector<int>& time) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamLargestDropInOldestQuoteAge(\n    const std::vector<int>& venue,\n    const std::vector<int>& time) {\n    const int n = static_cast<int>(venue.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::vector<int> last(1000, -1);\n    std::multiset<int> active;\n    for (int i = 0; i < n; ++i) {\n        int& previous = last[venue[i]];\n        if (previous >= 0) active.erase(active.find(previous));\n        previous = time[i];\n        active.insert(previous);\n        samples.push_back(time[i] - *active.begin());\n    }\n\n    long long peak = samples.front(), best = 0;\n    for (long long value : samples) {\n        best = std::max(best, peak - value);\n        peak = std::max(peak, value);\n    }\n    return best;\n}",
+  "explanation": "Maintain one refresh time per known venue and a multiset of all current refresh times. The minimum is the oldest. Any best decrease ending at the current event starts from a previous peak. A running peak considers every possible endpoint in one pass. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamLargestDropInOldestQuoteAge",
+  "cases": [
+    {
+      "input": "[0, 1, 2, 0, 0, 2, 1], [7, 9, 10, 13, 18, 19, 20]",
+      "expected": "8"
+    },
+    {
+      "input": "[], []",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[2, 2, 2, 2, 2], [4, 8, 12, 16, 20]",
+      "expected": "0"
+    },
+    {
+      "input": "[2, 2, 0, 2, 1, 0], [0, 8, 13, 14, 18, 26]",
+      "expected": "4"
+    },
+    {
+      "input": "[2, 2, 2, 1, 0, 1], [0, 7, 10, 11, 12, 18]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 0, 1, 0, 2, 0, 1, 0], [4, 6, 8, 10, 11, 12, 14, 16, 16]",
+      "expected": "1"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "position": 75,
+  "slug": "stream-persistent-high-limit-order-headroom",
+  "title": "Persistent High Limit Order Headroom",
+  "summary": "Limit Order Headroom. Return the length in events of the longest consecutive run of observations at or above threshold. Return zero if none qualify.",
+  "topic": "Execution",
+  "difficulty": "Easy",
+  "description": [
+    "A proposed buy can execute at or below its limit, and a proposed sell can execute at or above its limit. Measure how many ticks the price can move against the order before reaching the limit. Use a negative distance when the proposal already violates its limit.",
+    "Return the length in events of the longest consecutive run of observations at or above threshold. Return zero if none qualify.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "limit takes values from 1 to 1,000,000 ticks.",
+    "side is +1 for a buy and −1 for a sell.",
+    "threshold is an integer from −10¹² to 10¹².",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "A single value below the threshold ends the current run.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamPersistentHighLimitOrderHeadroom(\n    const std::vector<int>& price,\n    const std::vector<int>& limit,\n    const std::vector<int>& side,\n    long long threshold) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamPersistentHighLimitOrderHeadroom(\n    const std::vector<int>& price,\n    const std::vector<int>& limit,\n    const std::vector<int>& side,\n    long long threshold) {\n    const int n = static_cast<int>(price.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(side[i] * (limit[i] - price[i]));\n    }\n\n    int run = 0, longest = 0;\n    for (long long value : samples) {\n        run = value >= threshold ? run + 1 : 0;\n        longest = std::max(longest, run);\n    }\n    return longest;\n}",
+  "explanation": "Compute the limit minus price for buys and reverse the subtraction for sells. Track the length of the qualifying suffix and update the best length after every new event. A tie extends the suffix. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamPersistentHighLimitOrderHeadroom",
+  "cases": [
+    {
+      "input": "[12, 6, 11, 8, 13, 4, 11], [11, 12, 6, 11, 8, 13, 4], [1, 1, 1, -1, 1, 1, -1], -1",
+      "expected": "2"
+    },
+    {
+      "input": "[], [], [], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[8], [8], [1], 0",
+      "expected": "1"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10], [10, 10, 10, 10, 10], [1, 1, 1, 1, 1], 0",
+      "expected": "5"
+    },
+    {
+      "input": "[3, 5, 6, 9, 11, 13], [13, 3, 5, 6, 9, 11], [-1, 1, 1, 1, -1, -1], -1",
+      "expected": "2"
+    },
+    {
+      "input": "[13, 10, 9, 8, 7, 3], [3, 13, 10, 9, 8, 7], [1, 1, -1, -1, 1, 1], -11",
+      "expected": "6"
+    },
+    {
+      "input": "[7, 11, 7, 11, 6, 11, 7, 11, 5], [5, 7, 11, 7, 11, 6, 11, 7, 11], [-1, 1, -1, 1, -1, 1, -1, -1, 1], -4",
+      "expected": "4"
+    }
+  ]
+}

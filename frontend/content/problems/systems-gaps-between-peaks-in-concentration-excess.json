@@ -1,0 +1,53 @@
+{
+  "position": 484,
+  "slug": "systems-gaps-between-peaks-in-concentration-excess",
+  "title": "Gaps Between Peaks in Concentration Excess",
+  "summary": "Concentration Excess. Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums.",
+  "topic": "Risk",
+  "difficulty": "Medium",
+  "description": [
+    "A portfolio is built one holding at a time. The desk permits the largest holding to be at most 25% of total portfolio value. After each addition, sample four times the largest holding minus portfolio value, floored at zero. Inputs are holding values in dollars.",
+    "Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in weight are 0 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Keep the largest holding and portfolio value so the test can use integer arithmetic. Update both extrema on every complete block.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInConcentrationExcess(\n    const std::vector<long long>& weight,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInConcentrationExcess(\n    const std::vector<long long>& weight,\n    int width) {\n    const int n = static_cast<int>(weight.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long portfolio = 0, largest = 0;\n    for (int i = 0; i < n; ++i) {\n        portfolio += weight[i];\n        largest = std::max(largest, weight[i]);\n        samples.push_back(std::max(0LL, 4 * largest - portfolio));\n    }\n\n    long long total = std::accumulate(samples.begin(), samples.begin() + width, 0LL);\n    long long low = total, high = total;\n    for (int i = width; i < n; ++i) {\n        total += samples[i] - samples[i - width];\n        low = std::min(low, total);\n        high = std::max(high, total);\n    }\n    return high - low;\n}",
+  "explanation": "Keep the largest holding and portfolio value so the test can use integer arithmetic. The first example produces the sample sequence [27, 25, 18, 13, 13, 10]. Slide the window by subtracting its oldest sample and adding the incoming one. The largest and smallest rolling totals determine the range. For the example, the result is 34.",
+  "functionName": "systemsGapsBetweenPeaksInConcentrationExcess",
+  "cases": [
+    {
+      "input": "[9, 2, 7, 5, 0, 11], 3",
+      "expected": "34"
+    },
+    {
+      "input": "[0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], 4",
+      "expected": "328"
+    },
+    {
+      "input": "[1, 7, 3, 10, 1], 2",
+      "expected": "14"
+    },
+    {
+      "input": "[84, 34, 78, 11, 94, 27, 48, 54], 4",
+      "expected": "616"
+    },
+    {
+      "input": "[99, 42, 51], 1",
+      "expected": "93"
+    }
+  ]
+}

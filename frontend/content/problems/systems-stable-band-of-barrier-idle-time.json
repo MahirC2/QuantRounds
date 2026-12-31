@@ -1,0 +1,54 @@
+{
+  "position": 671,
+  "slug": "systems-stable-band-of-barrier-idle-time",
+  "title": "Stable Band of Barrier Idle Time",
+  "summary": "Barrier Idle Time. Return the length of the longest contiguous stretch where the maximum reading minus the minimum reading is at most tolerance.",
+  "topic": "Concurrency",
+  "difficulty": "Hard",
+  "description": [
+    "Two parallel workers begin each round together. Their processing times are firstWorker[i] and secondWorker[i] ticks. The next round cannot begin until both workers arrive at a barrier. Sample the total worker-ticks spent waiting at each barrier.",
+    "Return the length of the longest contiguous stretch where the maximum reading minus the minimum reading is at most tolerance."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in firstWorker are 0 to 1,000,000.",
+    "Values in secondWorker are 0 to 1,000,000.",
+    "0 ≤ tolerance ≤ 10¹⁵.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Only the worker that finishes first has idle time. Maintain a multiset of the readings between two moving endpoints.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <set>\n#include <vector>\n\nlong long systemsStableBandOfBarrierIdleTime(\n    const std::vector<long long>& firstWorker,\n    const std::vector<long long>& secondWorker,\n    long long tolerance) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <set>\n#include <vector>\n\nlong long systemsStableBandOfBarrierIdleTime(\n    const std::vector<long long>& firstWorker,\n    const std::vector<long long>& secondWorker,\n    long long tolerance) {\n    const int n = static_cast<int>(firstWorker.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(std::abs(firstWorker[i] - secondWorker[i]));\n    }\n\n    std::multiset<long long> active;\n    int left = 0, best = 0;\n    for (int i = 0; i < n; ++i) {\n        active.insert(samples[i]);\n        while (*active.rbegin() - *active.begin() > tolerance) {\n            active.erase(active.find(samples[left++]));\n        }\n        best = std::max(best, i - left + 1);\n    }\n    return best;\n}",
+  "explanation": "Only the worker that finishes first has idle time. The first example produces the sample sequence [6, 4, 2, 1, 11, 6]. Insert each new reading and remove the oldest until the two extremes fit. Removing a single occurrence preserves duplicates. The monotone endpoints and ordered multiset give an O(n log n) scan. For the example, the result is 3.",
+  "functionName": "systemsStableBandOfBarrierIdleTime",
+  "cases": [
+    {
+      "input": "[12, 9, 2, 6, 11, 7], [6, 5, 0, 7, 0, 1], 3",
+      "expected": "3"
+    },
+    {
+      "input": "[0], [0], 0",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 0",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0], 16",
+      "expected": "2"
+    },
+    {
+      "input": "[0, 4, 8, 6, 7], [10, 7, 4, 2, 12], 2",
+      "expected": "4"
+    },
+    {
+      "input": "[100, 28, 93, 60, 72, 60, 13, 81], [42, 3, 44, 93, 68, 58, 39, 110], 0",
+      "expected": "1"
+    },
+    {
+      "input": "[67, 59, 104], [41, 88, 101], 8",
+      "expected": "2"
+    }
+  ]
+}

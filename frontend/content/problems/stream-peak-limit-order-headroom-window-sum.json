@@ -1,0 +1,56 @@
+{
+  "position": 201,
+  "slug": "stream-peak-limit-order-headroom-window-sum",
+  "title": "Peak Limit Order Headroom Window Sum",
+  "summary": "Limit Order Headroom. Return the largest sum over exactly width consecutive observations. Include negative sums. Return zero if no complete window exists.",
+  "topic": "Execution",
+  "difficulty": "Medium",
+  "description": [
+    "A proposed buy can execute at or below its limit, and a proposed sell can execute at or above its limit. Measure how many ticks the price can move against the order before reaching the limit. Use a negative distance when the proposal already violates its limit.",
+    "Return the largest sum over exactly width consecutive observations. Include negative sums. Return zero if no complete window exists.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "limit takes values from 1 to 1,000,000 ticks.",
+    "side is +1 for a buy and −1 for a sell.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "On a full window subtract the departing value each time a new value arrives.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long streamPeakLimitOrderHeadroomWindowSum(\n    const std::vector<int>& price,\n    const std::vector<int>& limit,\n    const std::vector<int>& side,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long streamPeakLimitOrderHeadroomWindowSum(\n    const std::vector<int>& price,\n    const std::vector<int>& limit,\n    const std::vector<int>& side,\n    int width) {\n    const int n = static_cast<int>(price.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(side[i] * (limit[i] - price[i]));\n    }\n\n    if (n < width) return 0;\n    long long total = std::accumulate(samples.begin(), samples.begin() + width, 0LL);\n    long long best = total;\n    for (int i = width; i < n; ++i) {\n        total += samples[i] - samples[i - width];\n        best = std::max(best, total);\n    }\n    return best;\n}",
+  "explanation": "Compute the limit minus price for buys and reverse the subtraction for sells. Initialize the best sum from a real window so an all-negative series cannot be beaten by an empty window. Each subsequent update takes constant time. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamPeakLimitOrderHeadroomWindowSum",
+  "cases": [
+    {
+      "input": "[12, 6, 11, 8, 13, 4, 11], [11, 12, 6, 11, 8, 13, 4], [1, 1, 1, -1, 1, 1, -1], 3",
+      "expected": "11"
+    },
+    {
+      "input": "[], [], [], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[8], [8], [1], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10], [10, 10, 10, 10, 10], [1, 1, 1, 1, 1], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 5, 6, 9, 11, 13], [13, 3, 5, 6, 9, 11], [-1, 1, 1, 1, -1, -1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[13, 10, 9, 8, 7, 3], [3, 13, 10, 9, 8, 7], [1, 1, -1, -1, 1, 1], 6",
+      "expected": "-4"
+    },
+    {
+      "input": "[7, 11, 7, 11, 6, 11, 7, 11, 5], [5, 7, 11, 7, 11, 6, 11, 7, 11], [-1, 1, -1, 1, -1, 1, -1, -1, 1], 6",
+      "expected": "-8"
+    }
+  ]
+}

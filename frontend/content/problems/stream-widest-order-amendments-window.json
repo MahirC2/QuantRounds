@@ -1,0 +1,55 @@
+{
+  "position": 58,
+  "slug": "stream-widest-order-amendments-window",
+  "title": "Widest Order Amendments Window",
+  "summary": "Order Amendments. For every contiguous block of exactly width observations compute its range, the maximum minus the minimum. Return the largest such range, or zero when there is no complete block.",
+  "topic": "Order Books",
+  "difficulty": "Medium",
+  "description": [
+    "Each message replaces an order’s entire resting quantity with size[i]. Record the signed change in that order’s quantity. An unseen ID previously rested for zero shares.",
+    "For every contiguous block of exactly width observations compute its range, the maximum minus the minimum. Return the largest such range, or zero when there is no complete block.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "order takes values from 1 to 100,000.",
+    "size takes values from 1 to 10,000 shares.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "A multiset can hold equal observations and expose both extremes of the current window.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long streamWidestOrderAmendmentsWindow(\n    const std::vector<int>& order,\n    const std::vector<int>& size,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long streamWidestOrderAmendmentsWindow(\n    const std::vector<int>& order,\n    const std::vector<int>& size,\n    int width) {\n    const int n = static_cast<int>(order.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<int, int> resting;\n    for (int i = 0; i < n; ++i) {\n        int& previous = resting[order[i]];\n        samples.push_back(size[i] - previous);\n        previous = size[i];\n    }\n\n    std::multiset<long long> window;\n    long long widest = 0;\n    for (int i = 0; i < n; ++i) {\n        window.insert(samples[i]);\n        if (i >= width) window.erase(window.find(samples[i - width]));\n        if (i + 1 >= width) widest = std::max(widest, *window.rbegin() - *window.begin());\n    }\n    return widest;\n}",
+  "explanation": "Store the latest quantity by order ID. Even a size reduction replaces the stored value. Insert the arriving observation and erase one copy of the departing observation. The distance between the first and last elements is the current range. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamWidestOrderAmendmentsWindow",
+  "cases": [
+    {
+      "input": "[4, 1, 2, 1, 4, 1, 3], [10, 4, 9, 6, 11, 2, 9], 3",
+      "expected": "13"
+    },
+    {
+      "input": "[], [], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1], [6], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 3, 3, 3, 3], [8, 8, 8, 8, 8], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 2, 4, 2, 2, 4], [1, 3, 4, 7, 9, 11], 4",
+      "expected": "5"
+    },
+    {
+      "input": "[2, 1, 2, 2, 2, 3], [11, 8, 7, 6, 5, 1], 6",
+      "expected": "15"
+    },
+    {
+      "input": "[2, 4, 3, 4, 2, 4, 4, 2, 4], [135, 243, 135, 243, 108, 243, 135, 243, 81], 6",
+      "expected": "351"
+    }
+  ]
+}

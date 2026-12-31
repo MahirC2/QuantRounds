@@ -1,0 +1,55 @@
+{
+  "position": 162,
+  "slug": "stream-ordered-quote-dislocation-subsequence",
+  "title": "Ordered Quote Dislocation Subsequence",
+  "summary": "Quote Dislocation. Return the largest number of observations you can keep in their original order while making the retained sequence nondecreasing. You may discard observations anywhere in the tape.",
+  "topic": "Market Data",
+  "difficulty": "Hard",
+  "description": [
+    "At each quote, measure the distance in ticks from the external benchmark to the closed interval from bid to ask. A benchmark inside the interval or on its boundary has distance zero.",
+    "Return the largest number of observations you can keep in their original order while making the retained sequence nondecreasing. You may discard observations anywhere in the tape.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "bid takes values from 1 to 999,900 ticks.",
+    "ask takes values from the corresponding bid to 1,000,000 ticks.",
+    "benchmark takes values from 1 to 1,000,000 ticks.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "For a subsequence of any fixed length, a smaller end value leaves at least as many future extensions.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamOrderedQuoteDislocationSubsequence(\n    const std::vector<int>& bid,\n    const std::vector<int>& ask,\n    const std::vector<int>& benchmark) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamOrderedQuoteDislocationSubsequence(\n    const std::vector<int>& bid,\n    const std::vector<int>& ask,\n    const std::vector<int>& benchmark) {\n    const int n = static_cast<int>(bid.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(std::max(0, std::max(bid[i] - benchmark[i], benchmark[i] - ask[i])));\n    }\n\n    std::vector<long long> tails;\n    for (long long value : samples) {\n        auto start = std::upper_bound(tails.begin(), tails.end(), value);\n        if (start == tails.end()) tails.push_back(value);\n        else *start = value;\n    }\n    return tails.size();\n}",
+  "explanation": "The dislocation is the larger of the lower and upper boundary violations, floored at zero. Store the smallest attainable tail for each length. An upper-bound search places a value after all equal tails, allowing ties to extend a chain. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamOrderedQuoteDislocationSubsequence",
+  "cases": [
+    {
+      "input": "[10, 5, 10, 6, 11, 4, 11], [10, 9, 12, 8, 14, 5, 13], [11, 8, 13, 4, 11, 12, 6]",
+      "expected": "4"
+    },
+    {
+      "input": "[], [], []",
+      "expected": "0"
+    },
+    {
+      "input": "[6], [6], [8]",
+      "expected": "1"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10], [10, 10, 10, 10, 10], [10, 10, 10, 10, 10]",
+      "expected": "5"
+    },
+    {
+      "input": "[3, 4, 4, 8, 10, 11], [5, 5, 5, 10, 11, 12], [6, 9, 11, 13, 3, 5]",
+      "expected": "4"
+    },
+    {
+      "input": "[12, 10, 9, 7, 5, 3], [13, 10, 12, 8, 5, 6], [9, 8, 7, 3, 13, 10]",
+      "expected": "4"
+    },
+    {
+      "input": "[5, 11, 5, 11, 4, 10, 5, 11, 3], [7, 15, 5, 15, 8, 10, 6, 11, 3], [7, 11, 6, 11, 7, 11, 5, 7, 11]",
+      "expected": "7"
+    }
+  ]
+}

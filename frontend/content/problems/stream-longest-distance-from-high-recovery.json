@@ -1,0 +1,53 @@
+{
+  "position": 261,
+  "slug": "stream-longest-distance-from-high-recovery",
+  "title": "Longest Distance from High Recovery",
+  "summary": "Distance from High. For each observation, measure the wait until the first later observation at least as large. Return the longest such wait in event steps. Ignore observations that have no qualifying successor.",
+  "topic": "Time Series",
+  "difficulty": "Hard",
+  "description": [
+    "At each event, record the decline in ticks from the highest price seen so far to the current trade price. Set the decline to zero whenever the current trade ties or exceeds that high.",
+    "For each observation, measure the wait until the first later observation at least as large. Return the longest such wait in event steps. Ignore observations that have no qualifying successor.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "Treat a tie as a recovery. Only observations still waiting belong on the stack.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamLongestDistanceFromHighRecovery(\n    const std::vector<int>& price) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamLongestDistanceFromHighRecovery(\n    const std::vector<int>& price) {\n    const int n = static_cast<int>(price.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    int high = 0;\n    for (int i = 0; i < n; ++i) {\n        high = std::max(high, price[i]);\n        samples.push_back(high - price[i]);\n    }\n\n    std::vector<int> pending;\n    int longest = 0;\n    for (int i = 0; i < n; ++i) {\n        while (!pending.empty() && samples[pending.back()] <= samples[i]) {\n            longest = std::max(longest, i - pending.back());\n            pending.pop_back();\n        }\n        pending.push_back(i);\n    }\n    return longest;\n}",
+  "explanation": "Update the highest price including the current fill before measuring the decline. The stack holds unresolved events with strictly decreasing values. A new observation is the first recovery for every index it removes. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamLongestDistanceFromHighRecovery",
+  "cases": [
+    {
+      "input": "[12, 6, 11, 8, 13, 4, 11]",
+      "expected": "4"
+    },
+    {
+      "input": "[]",
+      "expected": "0"
+    },
+    {
+      "input": "[8]",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10]",
+      "expected": "1"
+    },
+    {
+      "input": "[3, 5, 6, 9, 11, 13]",
+      "expected": "1"
+    },
+    {
+      "input": "[13, 10, 9, 8, 7, 3]",
+      "expected": "1"
+    },
+    {
+      "input": "[7, 11, 7, 11, 6, 11, 7, 11, 5]",
+      "expected": "4"
+    }
+  ]
+}

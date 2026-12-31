@@ -1,0 +1,53 @@
+{
+  "position": 541,
+  "slug": "systems-equal-pairs-in-page-footprints",
+  "title": "Equal Pairs in Page Footprints",
+  "summary": "Page Footprints. Count the index pairs i < j whose sample values are equal.",
+  "topic": "Performance",
+  "difficulty": "Medium",
+  "description": [
+    "Each independent request reads size[i] consecutive bytes beginning at offset[i]. The first memory page starts at byte zero. Sample the number of distinct 4,096-byte pages touched by the request.",
+    "Count the index pairs i < j whose sample values are equal."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in offset are 0 to 1,000,000,000.",
+    "Values in size are 1 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Work with the last included byte so an exact endpoint on a boundary is handled correctly. At a new occurrence, each previous occurrence contributes one additional pair.",
+  "starter": "#include <map>\n#include <vector>\n\nlong long systemsEqualPairsInPageFootprints(\n    const std::vector<long long>& offset,\n    const std::vector<long long>& size) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <map>\n#include <vector>\n\nlong long systemsEqualPairsInPageFootprints(\n    const std::vector<long long>& offset,\n    const std::vector<long long>& size) {\n    const int n = static_cast<int>(offset.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        const long long first = offset[i] / 4096;\n        const long long last = (offset[i] + size[i] - 1) / 4096;\n        samples.push_back(last - first + 1);\n    }\n\n    std::map<long long, int> seen;\n    long long pairs = 0;\n    for (long long value : samples) {\n        pairs += seen[value];\n        ++seen[value];\n    }\n    return pairs;\n}",
+  "explanation": "Work with the last included byte so an exact endpoint on a boundary is handled correctly. The first example produces the sample sequence [1, 2, 3, 2, 5, 1]. A frequency table counts previous matches before inserting the current value. Each pair is charged to its later endpoint exactly once. For the example, the result is 2.",
+  "functionName": "systemsEqualPairsInPageFootprints",
+  "cases": [
+    {
+      "input": "[0, 1, 4095, 4096, 8191, 8192], [4096, 4096, 4098, 8192, 16384, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[0], [1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "6"
+    },
+    {
+      "input": "[0, 4095, 4096, 8191, 8192, 4095, 0, 32768, 1], [3, 32, 4096, 1, 64, 32, 16, 8, 1]",
+      "expected": "22"
+    },
+    {
+      "input": "[8192, 16382, 4097, 16394, 12286], [2, 1, 10, 12, 3]",
+      "expected": "6"
+    },
+    {
+      "input": "[8192, 12287, 16384, 12286, 8191, 20478, 8193, 8192], [58, 83, 81, 20, 58, 39, 85, 101]",
+      "expected": "12"
+    },
+    {
+      "input": "[8202, 12289, 4106], [99, 2, 22]",
+      "expected": "3"
+    }
+  ]
+}

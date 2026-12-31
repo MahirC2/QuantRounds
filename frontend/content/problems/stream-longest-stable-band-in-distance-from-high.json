@@ -1,0 +1,54 @@
+{
+  "position": 135,
+  "slug": "stream-longest-stable-band-in-distance-from-high",
+  "title": "Longest Stable Band in Distance from High",
+  "summary": "Distance from High. Find the longest contiguous block whose maximum and minimum differ by at most tolerance. Return its length in observations.",
+  "topic": "Time Series",
+  "difficulty": "Hard",
+  "description": [
+    "At each event, record the decline in ticks from the highest price seen so far to the current trade price. Set the decline to zero whenever the current trade ties or exceeds that high.",
+    "Find the longest contiguous block whose maximum and minimum differ by at most tolerance. Return its length in observations.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "tolerance is an integer from 0 to 10¹².",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "Adding an observation can only widen a range. Move the left boundary forward until the tolerance is satisfied.",
+  "starter": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamLongestStableBandInDistanceFromHigh(\n    const std::vector<int>& price,\n    long long tolerance) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamLongestStableBandInDistanceFromHigh(\n    const std::vector<int>& price,\n    long long tolerance) {\n    const int n = static_cast<int>(price.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    int high = 0;\n    for (int i = 0; i < n; ++i) {\n        high = std::max(high, price[i]);\n        samples.push_back(high - price[i]);\n    }\n\n    std::multiset<long long> window;\n    int left = 0, longest = 0;\n    for (int i = 0; i < n; ++i) {\n        window.insert(samples[i]);\n        while (*window.rbegin() - *window.begin() > tolerance) {\n            window.erase(window.find(samples[left++]));\n        }\n        longest = std::max(longest, i - left + 1);\n    }\n    return longest;\n}",
+  "explanation": "Update the highest price including the current fill before measuring the decline. Maintain a sliding multiset with multiplicities. For a fixed right edge the earliest valid left edge gives the largest valid block ending there. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamLongestStableBandInDistanceFromHigh",
+  "cases": [
+    {
+      "input": "[12, 6, 11, 8, 13, 4, 11], 4",
+      "expected": "3"
+    },
+    {
+      "input": "[], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[8], 0",
+      "expected": "1"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10], 0",
+      "expected": "5"
+    },
+    {
+      "input": "[3, 5, 6, 9, 11, 13], 0",
+      "expected": "6"
+    },
+    {
+      "input": "[13, 10, 9, 8, 7, 3], 5",
+      "expected": "4"
+    },
+    {
+      "input": "[7, 11, 7, 11, 6, 11, 7, 11, 5], 0",
+      "expected": "2"
+    }
+  ]
+}

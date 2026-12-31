@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { Bookmark, ChartCandlestick, Check, ChevronDown, CodeXml, RotateCcw, Search, SearchX, X } from 'lucide-react'
+import { Bookmark, ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, CodeXml, RotateCcw, Search, SearchX, X } from 'lucide-react'
 import { companies } from '@/lib/company-tags'
 import { difficulties, type ProblemSummary } from '@/lib/problems'
 import { filterProblems, filterQuery, readFilters, statusOf, statuses, topicsOf, tracks, type Filters, type Progress } from '@/lib/problem-filter'
@@ -16,6 +16,28 @@ import { Difficulty, QuestionNumber, SaveButton } from './problem-meta'
 
 const trackLabels = { development: 'Development', trading: 'Trading' }
 const tradingStatuses = statuses.filter(status => status !== 'Practiced')
+const pageSize = 50
+const number = new Intl.NumberFormat('en-US')
+
+function Pagination({ page, pages, change }: {
+  page: number; pages: number; change: (page: number) => void
+}) {
+  if (pages < 2) return null
+  return <nav className="bank-pagination" aria-label="Question bank pages">
+    <button type="button" aria-label="Previous page" disabled={page === 1} onClick={() => change(page - 1)}>
+      <ChevronLeft size={16} aria-hidden="true" />
+    </button>
+    <label className="bank-choice">
+      <select aria-label="Jump to page" value={page} onChange={event => change(Number(event.target.value))}>
+        {Array.from({ length: pages }, (_, i) => <option key={i + 1} value={i + 1}>Page {i + 1} of {pages}</option>)}
+      </select>
+      <ChevronDown size={14} aria-hidden="true" />
+    </label>
+    <button type="button" aria-label="Next page" disabled={page === pages} onClick={() => change(page + 1)}>
+      <ChevronRight size={16} aria-hidden="true" />
+    </button>
+  </nav>
+}
 
 function Choice({ label, options, value, change }: {
   label: string; options: readonly string[]; value: string; change: (choice: string) => void
@@ -100,8 +122,12 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] | null })
   }
 
   const matches = filterProblems(questions, filters, progress)
-  const query = filterQuery(filters)
-  const hasFilters = Boolean(filterQuery({ ...filters, track: '' }))
+  const pages = Math.max(1, Math.ceil(matches.length / pageSize))
+  const page = Math.min(filters.page ?? 1, pages)
+  const start = (page - 1) * pageSize
+  const end = Math.min(start + pageSize, matches.length)
+  const query = filterQuery({ ...filters, page: page === 1 ? undefined : page })
+  const hasFilters = Boolean(filterQuery({ ...filters, track: '', page: undefined }))
   const counts = { '': questions.length, development: catalog.length, trading: traderQuestions.length }
   const emptySaved = filters.saved && !questions.some(question =>
     (!filters.track || question.track === filters.track) && progress.saved.has(question.slug))
@@ -109,7 +135,7 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] | null })
 
   function update(change: Partial<Filters> | null) {
     const current = readFilters(new URLSearchParams(window.location.search), allTopics)
-    const next = change ? { ...current, ...change } : { track: current.track }
+    const next = change ? { ...current, page: undefined, ...change } : { track: current.track }
     window.history.replaceState(null, '', '/problems' + filterQuery(next))
   }
 
@@ -141,7 +167,7 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] | null })
       <div className="bank-scopes" role="group" aria-label="Question track">
         {(['', ...tracks] as const).map(track => <button key={track} type="button" aria-pressed={filters.track === track}
           onClick={() => selectTrack(track)}>
-          {track ? trackLabels[track] : 'All'} <span aria-hidden="true">{counts[track]}</span>
+          {track ? trackLabels[track] : 'All'} <span aria-hidden="true">{number.format(counts[track])}</span>
         </button>)}
       </div>
       <div className="bank-tools" role="search" aria-label="Filter questions">
@@ -169,11 +195,15 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] | null })
       {' '}<button type="button" onClick={() => window.location.reload()}>Retry</button>
     </p>}
 
-    <div className="bank-results">
-      <span role="status">{matches.length} of {counts[filters.track]} {counts[filters.track] === 1 ? 'question' : 'questions'}</span>
+    <div className="bank-results" id="question-results">
+      <span role="status">
+        {pages > 1 ? `${number.format(start + 1)}–${number.format(end)} of ${number.format(matches.length)} matches`
+          : `${number.format(matches.length)} of ${number.format(counts[filters.track])} ${counts[filters.track] === 1 ? 'question' : 'questions'}`}
+      </span>
       {hasFilters && <button type="button" onClick={() => update(null)}><RotateCcw size={13} aria-hidden="true" /> Clear filters</button>}
       <Choice label="Sort by" options={['Title', 'Difficulty']}
         value={filters.sort} change={sort => update({ sort })} />
+      <Pagination page={page} pages={pages} change={page => update({ page: page > 1 ? page : undefined })} />
     </div>
 
     {matches.length ? <div className="bank-list">
@@ -186,13 +216,19 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] | null })
           <th scope="col" className="bank-detail">Status</th>
           <th scope="col" className="bank-bookmark"><Bookmark size={15} aria-hidden="true" /><span className="sr-only">Save</span></th>
         </tr></thead>
-        <tbody>{matches.map(question => <BankRow key={question.slug} question={question} query={query} progress={progress}
+        <tbody>{matches.slice(start, end).map(question => <BankRow key={question.slug} question={question} query={query} progress={progress}
           toggleTraderSaved={toggleTraderSaved} />)}</tbody>
       </table>
     </div> : <div className="bank-list bank-empty">
       {emptySaved ? <Bookmark size={24} aria-hidden="true" /> : <SearchX size={24} aria-hidden="true" />}
       <h2>{emptySaved ? 'No saved questions yet' : 'No matching questions'}</h2>
       <p>{emptySaved ? 'Bookmark a question to find it here.' : 'Try a different search or change your filters.'}</p>
+    </div>}
+    {pages > 1 && <div className="bank-footer">
+      <Pagination page={page} pages={pages} change={page => {
+        update({ page: page > 1 ? page : undefined })
+        document.getElementById('question-results')?.scrollIntoView({ block: 'center' })
+      }} />
     </div>}
   </div>
 }

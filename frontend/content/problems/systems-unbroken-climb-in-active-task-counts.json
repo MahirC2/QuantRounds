@@ -1,0 +1,53 @@
+{
+  "position": 448,
+  "slug": "systems-unbroken-climb-in-active-task-counts",
+  "title": "Unbroken Climb in Active Task Counts",
+  "summary": "Active Task Counts. Return the number of samples in the longest contiguous strictly increasing run.",
+  "topic": "Concurrency",
+  "difficulty": "Medium",
+  "description": [
+    "Every task starts at its arrival timestamp and finishes exactly duration[i] ticks later. Unlimited workers are available. Sample the number of active tasks just after each arrival. Tasks finishing at that instant are already gone, and later input events at the same timestamp have yet to arrive.",
+    "Return the number of samples in the longest contiguous strictly increasing run."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in arrival are 0 to 1,000,000,000 in nondecreasing order.",
+    "Values in duration are 1 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Discard expired finish times from the front of a minimum heap. A tie resets the current run to length one.",
+  "starter": "#include <algorithm>\n#include <functional>\n#include <queue>\n#include <vector>\n\nlong long systemsUnbrokenClimbInActiveTaskCounts(\n    const std::vector<long long>& arrival,\n    const std::vector<long long>& duration) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <functional>\n#include <queue>\n#include <vector>\n\nlong long systemsUnbrokenClimbInActiveTaskCounts(\n    const std::vector<long long>& arrival,\n    const std::vector<long long>& duration) {\n    const int n = static_cast<int>(arrival.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::priority_queue<long long, std::vector<long long>, std::greater<long long>> ends;\n    for (int i = 0; i < n; ++i) {\n        while (!ends.empty() && ends.top() <= arrival[i]) {\n            ends.pop();\n        }\n        ends.push(arrival[i] + duration[i]);\n        samples.push_back(ends.size());\n    }\n\n    int best = 1, length = 1;\n    for (int i = 1; i < n; ++i) {\n        length = samples[i] > samples[i - 1] ? length + 1 : 1;\n        best = std::max(best, length);\n    }\n    return best;\n}",
+  "explanation": "Discard expired finish times from the front of a minimum heap. The first example produces the sample sequence [1, 2, 3, 4, 4, 4]. Extend a run exactly when the next sample exceeds its predecessor. The maximum run length seen during the scan is the answer. For the example, the result is 4.",
+  "functionName": "systemsUnbrokenClimbInActiveTaskCounts",
+  "cases": [
+    {
+      "input": "[0, 0, 1, 1, 4, 5], [11, 2, 10, 4, 9, 6]",
+      "expected": "4"
+    },
+    {
+      "input": "[0], [1]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 1, 1, 2, 5, 8, 8, 10, 11], [3, 32, 4096, 1, 64, 32, 16, 8, 1]",
+      "expected": "5"
+    },
+    {
+      "input": "[1, 2, 12, 22, 42], [9, 4, 6, 7, 6]",
+      "expected": "2"
+    },
+    {
+      "input": "[10, 10, 20, 30, 30, 40, 50, 50], [25, 78, 102, 88, 66, 2, 90, 78]",
+      "expected": "5"
+    },
+    {
+      "input": "[20, 20, 40], [20, 36, 54]",
+      "expected": "2"
+    }
+  ]
+}

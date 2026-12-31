@@ -1,0 +1,53 @@
+{
+  "position": 693,
+  "slug": "systems-rolling-highs-in-dominance-spans",
+  "title": "Rolling Highs in Dominance Spans",
+  "summary": "Dominance Spans. Sum the maximum value of each contiguous window of exactly width samples.",
+  "topic": "Algorithms",
+  "difficulty": "Hard",
+  "description": [
+    "After each new measurement, record the length of the longest suffix ending there whose values are all at most the current reading. The suffix always includes the current measurement.",
+    "Sum the maximum value of each contiguous window of exactly width samples."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in reading are −1,000,000 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Find the most recent earlier value strictly greater than the current reading. Store candidate indices in a deque. Keep larger readings ahead of smaller ones.",
+  "starter": "#include <deque>\n#include <vector>\n\nlong long systemsRollingHighsInDominanceSpans(\n    const std::vector<long long>& reading,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <deque>\n#include <vector>\n\nlong long systemsRollingHighsInDominanceSpans(\n    const std::vector<long long>& reading,\n    int width) {\n    const int n = static_cast<int>(reading.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::vector<int> larger;\n    for (int i = 0; i < n; ++i) {\n        while (!larger.empty() && reading[larger.back()] <= reading[i]) {\n            larger.pop_back();\n        }\n        const int previous = larger.empty() ? -1 : larger.back();\n        samples.push_back(i - previous);\n        larger.push_back(i);\n    }\n\n    std::deque<int> candidates;\n    long long total = 0;\n    for (int i = 0; i < n; ++i) {\n        while (!candidates.empty() && candidates.front() <= i - width) {\n            candidates.pop_front();\n        }\n        while (!candidates.empty() && samples[candidates.back()] <= samples[i]) {\n            candidates.pop_back();\n        }\n        candidates.push_back(i);\n        if (i + 1 >= width) {\n            total += samples[candidates.front()];\n        }\n    }\n    return total;\n}",
+  "explanation": "Find the most recent earlier value strictly greater than the current reading. The first example produces the sample sequence [1, 1, 1, 1, 5, 1]. Discard expired indices from the front. A new reading dominates smaller or equal earlier candidates, which can be removed from the back. Each index enters and leaves at most once. For the example, the result is 12.",
+  "functionName": "systemsRollingHighsInDominanceSpans",
+  "cases": [
+    {
+      "input": "[5, 4, 3, 2, 6, 1], 3",
+      "expected": "12"
+    },
+    {
+      "input": "[0], 1",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], 4",
+      "expected": "4"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1], 4",
+      "expected": "25"
+    },
+    {
+      "input": "[1, 2, 13, -4, 0], 2",
+      "expected": "10"
+    },
+    {
+      "input": "[-4, -8, -8, 3, 3, 1, -4, 3], 4",
+      "expected": "27"
+    },
+    {
+      "input": "[2, 5, 0], 1",
+      "expected": "4"
+    }
+  ]
+}

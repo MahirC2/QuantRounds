@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsPairwiseDispersionOfBufferGrowthCopies",
+  "cases": [
+    {
+      "input": "[1000000]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1000000, 1000000, 1000000, 1000000, 1, 1]",
+      "expected": "19000031"
+    },
+    {
+      "input": "[43, 1, 65, 1, 86, 75, 72, 50, 102, 110, 49, 72]",
+      "expected": "8199"
+    },
+    {
+      "input": "[10, 3, 7, 6, 0, 11, 1]",
+      "expected": "208"
+    },
+    {
+      "input": "[99, 48, 36, 43, 96, 90, 99, 32, 63, 94, 52, 52, 97]",
+      "expected": "9184"
+    }
+  ]
+}

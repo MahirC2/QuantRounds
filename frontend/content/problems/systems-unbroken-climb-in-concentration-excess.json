@@ -1,0 +1,52 @@
+{
+  "position": 428,
+  "slug": "systems-unbroken-climb-in-concentration-excess",
+  "title": "Unbroken Climb in Concentration Excess",
+  "summary": "Concentration Excess. Return the number of samples in the longest contiguous strictly increasing run.",
+  "topic": "Risk",
+  "difficulty": "Easy",
+  "description": [
+    "A portfolio is built one holding at a time. The desk permits the largest holding to be at most 25% of total portfolio value. After each addition, sample four times the largest holding minus portfolio value, floored at zero. Inputs are holding values in dollars.",
+    "Return the number of samples in the longest contiguous strictly increasing run."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in weight are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Keep the largest holding and portfolio value so the test can use integer arithmetic. A tie resets the current run to length one.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsUnbrokenClimbInConcentrationExcess(\n    const std::vector<long long>& weight) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsUnbrokenClimbInConcentrationExcess(\n    const std::vector<long long>& weight) {\n    const int n = static_cast<int>(weight.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long portfolio = 0, largest = 0;\n    for (int i = 0; i < n; ++i) {\n        portfolio += weight[i];\n        largest = std::max(largest, weight[i]);\n        samples.push_back(std::max(0LL, 4 * largest - portfolio));\n    }\n\n    int best = 1, length = 1;\n    for (int i = 1; i < n; ++i) {\n        length = samples[i] > samples[i - 1] ? length + 1 : 1;\n        best = std::max(best, length);\n    }\n    return best;\n}",
+  "explanation": "Keep the largest holding and portfolio value so the test can use integer arithmetic. The first example produces the sample sequence [12, 12, 20, 13, 12, 7]. Extend a run exactly when the next sample exceeds its predecessor. The maximum run length seen during the scan is the answer. For the example, the result is 2.",
+  "functionName": "systemsUnbrokenClimbInConcentrationExcess",
+  "cases": [
+    {
+      "input": "[4, 0, 8, 7, 1, 9]",
+      "expected": "2"
+    },
+    {
+      "input": "[0]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49]",
+      "expected": "4"
+    },
+    {
+      "input": "[4, 4, 8, 1, 4]",
+      "expected": "2"
+    },
+    {
+      "input": "[60, 98, 8, 77, 48, 77, 21, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[20, 32, 72]",
+      "expected": "3"
+    }
+  ]
+}

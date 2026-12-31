@@ -1,0 +1,53 @@
+{
+  "position": 545,
+  "slug": "systems-smallest-cluster-in-page-return-distances",
+  "title": "Smallest Cluster in Page Return Distances",
+  "summary": "Page Return Distances. Select exactly width samples at distinct indices. They may be nonconsecutive. Return the minimum possible difference between the largest and smallest selected values.",
+  "topic": "Performance",
+  "difficulty": "Hard",
+  "description": [
+    "A profiler receives byte addresses with 4,096-byte pages starting from address zero. On a revisit to a page, sample the difference between the current index and the previous visit index for that page. Record zero on a first visit.",
+    "Select exactly width samples at distinct indices. They may be nonconsecutive. Return the minimum possible difference between the largest and smallest selected values."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in address are 0 to 1,000,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Index the last occurrence map by page number rather than by raw address. Consider the samples in sorted order.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long systemsSmallestClusterInPageReturnDistances(\n    const std::vector<long long>& address,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long systemsSmallestClusterInPageReturnDistances(\n    const std::vector<long long>& address,\n    int width) {\n    const int n = static_cast<int>(address.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<long long, int> previous;\n    for (int i = 0; i < n; ++i) {\n        const long long page = address[i] / 4096;\n        auto found = previous.find(page);\n        samples.push_back(found == previous.end() ? 0 : i - found->second);\n        previous[page] = i;\n    }\n\n    std::sort(samples.begin(), samples.end());\n    long long best = samples.back() - samples.front();\n    for (int i = width - 1; i < n; ++i) {\n        best = std::min(best, samples[i] - samples[i - width + 1]);\n    }\n    return best;\n}",
+  "explanation": "Index the last occurrence map by page number rather than by raw address. The first example produces the sample sequence [0, 1, 0, 0, 0, 0]. Any interval containing width values also contains a consecutive group of width values in sorted order. Scan such groups after an O(n log n) sort. For the example, the result is 0.",
+  "functionName": "systemsSmallestClusterInPageReturnDistances",
+  "cases": [
+    {
+      "input": "[4096, 8190, 4094, 8202, 24575, 16384], 3",
+      "expected": "0"
+    },
+    {
+      "input": "[0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], 4",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 4095, 4096, 8191, 8192, 4095, 0, 32768, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[4097, 8192, 20490, 12288, 4106], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[4094, 12288, 8192, 4097, 4097, 12286, 0, 20481], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[8193, 4106, 16382], 1",
+      "expected": "0"
+    }
+  ]
+}

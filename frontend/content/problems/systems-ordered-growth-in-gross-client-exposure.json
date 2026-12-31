@@ -1,0 +1,53 @@
+{
+  "position": 591,
+  "slug": "systems-ordered-growth-in-gross-client-exposure",
+  "title": "Ordered Growth in Gross Client Exposure",
+  "summary": "Gross Client Exposure. Return the length of a longest strictly increasing subsequence. You may skip samples, but must preserve their original order.",
+  "topic": "Risk",
+  "difficulty": "Hard",
+  "description": [
+    "Each client starts flat. An event adds change[i] to that client’s signed position. Record the sum of absolute positions over all clients after the event. Opposing positions in different accounts cannot offset each other.",
+    "Return the length of a longest strictly increasing subsequence. You may skip samples, but must preserve their original order."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in client are 1 to 1,000,000.",
+    "Values in change are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Only one term of the gross exposure changes per update. For each subsequence length, retain the smallest possible final value.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <map>\n#include <vector>\n\nlong long systemsOrderedGrowthInGrossClientExposure(\n    const std::vector<long long>& client,\n    const std::vector<long long>& change) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <map>\n#include <vector>\n\nlong long systemsOrderedGrowthInGrossClientExposure(\n    const std::vector<long long>& client,\n    const std::vector<long long>& change) {\n    const int n = static_cast<int>(client.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<long long, long long> positions;\n    long long gross = 0;\n    for (int i = 0; i < n; ++i) {\n        long long& position = positions[client[i]];\n        gross -= std::abs(position);\n        position += change[i];\n        gross += std::abs(position);\n        samples.push_back(gross);\n    }\n\n    std::vector<long long> tails;\n    for (long long value : samples) {\n        auto it = std::lower_bound(tails.begin(), tails.end(), value);\n        if (it == tails.end()) {\n            tails.push_back(value);\n        } else {\n            *it = value;\n        }\n    }\n    return tails.size();\n}",
+  "explanation": "Only one term of the gross exposure changes per update. The first example produces the sample sequence [2, 15, 15, 23, 19, 27]. Use lower_bound to locate the first tail greater than or equal to the new value. Replace that tail or extend the list. Equal readings cannot increase the length. This takes O(n log n) time. For the example, the result is 4.",
+  "functionName": "systemsOrderedGrowthInGrossClientExposure",
+  "cases": [
+    {
+      "input": "[7, 2, 2, 1, 2, 1], [2, 13, 0, -8, -4, -8]",
+      "expected": "4"
+    },
+    {
+      "input": "[1], [0]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[1, 3, 3, 5, 2, 4, 5, 1, 6], [-1, 1, 1, 0, 8, -4, -3, 4, 3]",
+      "expected": "8"
+    },
+    {
+      "input": "[4, 3, 4, 3, 2], [-4, 13, 1, 2, -4]",
+      "expected": "4"
+    },
+    {
+      "input": "[6, 2, 3, 9, 2, 5, 5, 1], [0, 1, -8, -4, -1, -1, 3, 13]",
+      "expected": "7"
+    },
+    {
+      "input": "[2, 3, 3], [-1, 1, 2]",
+      "expected": "3"
+    }
+  ]
+}

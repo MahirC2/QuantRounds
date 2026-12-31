@@ -1,0 +1,52 @@
+{
+  "position": 694,
+  "slug": "systems-full-coverage-of-timing-drift",
+  "title": "Full Coverage of Timing Drift",
+  "summary": "Timing Drift. Return the minimum length of a contiguous segment that contains every distinct reading found in the full trace.",
+  "topic": "Algorithms",
+  "difficulty": "Hard",
+  "description": [
+    "A clock starts synchronized with zero rate error. At each tick, add change[i] to its signed rate error, then add the updated rate error to its cumulative time offset. Sample the absolute offset. Keep both internal values signed throughout.",
+    "Return the minimum length of a contiguous segment that contains every distinct reading found in the full trace."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in change are −100 to 100.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "The signed offset is a prefix sum of prefix sums. Find the number of required values, then track how many have positive frequency inside the current window.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long systemsFullCoverageOfTimingDrift(\n    const std::vector<long long>& change) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long systemsFullCoverageOfTimingDrift(\n    const std::vector<long long>& change) {\n    const int n = static_cast<int>(change.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long rate = 0, offset = 0;\n    for (int i = 0; i < n; ++i) {\n        rate += change[i];\n        offset += rate;\n        samples.push_back(std::abs(offset));\n    }\n\n    const std::set<long long> required(samples.begin(), samples.end());\n    std::map<long long, int> freq;\n    int left = 0, best = n;\n    for (int i = 0; i < n; ++i) {\n        ++freq[samples[i]];\n        while (freq.size() == required.size()) {\n            best = std::min(best, i - left + 1);\n            const long long old = samples[left++];\n            if (--freq[old] == 0) {\n                freq.erase(old);\n            }\n        }\n    }\n    return best;\n}",
+  "explanation": "The signed offset is a prefix sum of prefix sums. The first example produces the sample sequence [3, 11, 22, 25, 33, 40]. Each time the window covers every reading, shrink it until one frequency disappears. Record the smallest covering length. Every reading enters and leaves at most once. For the example, the result is 6.",
+  "functionName": "systemsFullCoverageOfTimingDrift",
+  "cases": [
+    {
+      "input": "[3, 5, 3, -8, 5, -1]",
+      "expected": "6"
+    },
+    {
+      "input": "[0]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[1, -1, 3, -1, 1, -3, -1, -1, 1]",
+      "expected": "8"
+    },
+    {
+      "input": "[5, 13, 3, 5, 3]",
+      "expected": "5"
+    },
+    {
+      "input": "[1, 5, -8, -8, -4, -8, 3, 5]",
+      "expected": "8"
+    },
+    {
+      "input": "[2, -1, 2]",
+      "expected": "3"
+    }
+  ]
+}

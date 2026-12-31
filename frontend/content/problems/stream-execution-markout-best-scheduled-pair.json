@@ -1,0 +1,56 @@
+{
+  "position": 306,
+  "slug": "stream-execution-markout-best-scheduled-pair",
+  "title": "Execution Markout Best Scheduled Pair",
+  "summary": "Execution Markout. Select two observations separated by at least width event steps. Return the maximum sum of a selected pair, or zero if no pair is eligible. A feasible pair must be selected even if all sums are negative.",
+  "topic": "Execution",
+  "difficulty": "Medium",
+  "description": [
+    "At each trade after the first, mark the immediately preceding trade to the new price. Multiply the price change by the preceding size and preceding side. A buy benefits from a rise and a sell benefits from a fall. Use zero for the first observation.",
+    "Select two observations separated by at least width event steps. Return the maximum sum of a selected pair, or zero if no pair is eligible. A feasible pair must be selected even if all sums are negative.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "side is +1 for a buy and −1 for a sell.",
+    "size takes values from 1 to 10,000 shares.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "At each right endpoint one new left endpoint becomes eligible.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamExecutionMarkoutBestScheduledPair(\n    const std::vector<int>& price,\n    const std::vector<int>& side,\n    const std::vector<int>& size,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamExecutionMarkoutBestScheduledPair(\n    const std::vector<int>& price,\n    const std::vector<int>& side,\n    const std::vector<int>& size,\n    int width) {\n    const int n = static_cast<int>(price.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        const long long move = i == 0 ? 0 : price[i] - price[i - 1];\n        samples.push_back(i == 0 ? 0 : move * size[i - 1] * side[i - 1]);\n    }\n\n    if (width >= n) return 0;\n    long long leftBest = samples[0], best = samples[0] + samples[width];\n    for (int i = width; i < n; ++i) {\n        leftBest = std::max(leftBest, samples[i - width]);\n        best = std::max(best, leftBest + samples[i]);\n    }\n    return best;\n}",
+  "explanation": "Lag the quantity and sign by one event, then multiply by the current price move using 64-bit arithmetic. Keep the greatest observation in the eligible prefix. Initialize from an actual pair so negative values are handled correctly. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamExecutionMarkoutBestScheduledPair",
+  "cases": [
+    {
+      "input": "[12, 6, 11, 8, 13, 4, 11], [1, 1, 1, -1, 1, 1, -1], [10, 4, 9, 6, 11, 2, 9], 3",
+      "expected": "34"
+    },
+    {
+      "input": "[], [], [], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[8], [1], [6], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10], [1, 1, 1, 1, 1], [8, 8, 8, 8, 8], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 5, 6, 9, 11, 13], [-1, 1, 1, 1, -1, -1], [1, 3, 4, 7, 9, 11], 4",
+      "expected": "14"
+    },
+    {
+      "input": "[13, 10, 9, 8, 7, 3], [1, 1, -1, -1, 1, 1], [11, 8, 7, 6, 5, 1], 6",
+      "expected": "0"
+    },
+    {
+      "input": "[7, 11, 7, 11, 6, 11, 7, 11, 5], [-1, 1, -1, 1, -1, 1, -1, -1, 1], [135, 243, 135, 243, 108, 243, 135, 243, 81], 6",
+      "expected": "1458"
+    }
+  ]
+}

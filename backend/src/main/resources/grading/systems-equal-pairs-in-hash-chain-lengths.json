@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsEqualPairsInHashChainLengths",
+  "cases": [
+    {
+      "input": "[1000000]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1000000, 1000000, 1000000, 1000000, 1, 1]",
+      "expected": "28"
+    },
+    {
+      "input": "[0, 8, 16, 3, 7, 15, 1, 9, 2, 10, 3, 4]",
+      "expected": "27"
+    },
+    {
+      "input": "[8, 0, 12, 4, 5, 10, 1]",
+      "expected": "11"
+    },
+    {
+      "input": "[62, 77, 103, 4, 79, 81, 56, 35, 41, 6, 5, 49, 50]",
+      "expected": "34"
+    }
+  ]
+}

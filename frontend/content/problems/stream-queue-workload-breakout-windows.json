@@ -1,0 +1,55 @@
+{
+  "position": 346,
+  "slug": "stream-queue-workload-breakout-windows",
+  "title": "Queue Workload Breakout Windows",
+  "summary": "Queue Workload. Count complete windows of exactly width observations in which the last value is strictly greater than every earlier value in the window. A window of one observation qualifies.",
+  "topic": "Market Data",
+  "difficulty": "Hard",
+  "description": [
+    "An initially idle gateway processes one message at a time in arrival order. Message i arrives at time[i] and takes delay[i] microseconds to process. It may start as soon as both the gateway and the message are available. Record each message’s completion time minus arrival time.",
+    "Count complete windows of exactly width observations in which the last value is strictly greater than every earlier value in the window. A window of one observation qualifies.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "time contains nondecreasing timestamps from 0 to 1,000,000,000 microseconds.",
+    "delay takes values from 0 to 1,000,000 microseconds.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "Maintain previous candidates in decreasing order and check the current value before inserting it.",
+  "starter": "#include <algorithm>\n#include <deque>\n#include <vector>\n\nlong long streamQueueWorkloadBreakoutWindows(\n    const std::vector<int>& time,\n    const std::vector<int>& delay,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <deque>\n#include <vector>\n\nlong long streamQueueWorkloadBreakoutWindows(\n    const std::vector<int>& time,\n    const std::vector<int>& delay,\n    int width) {\n    const int n = static_cast<int>(time.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long available = 0;\n    for (int i = 0; i < n; ++i) {\n        available = std::max(available, 1LL * time[i]) + delay[i];\n        samples.push_back(available - time[i]);\n    }\n\n    std::deque<int> prior;\n    int breakouts = 0;\n    for (int i = 0; i < n; ++i) {\n        while (!prior.empty() && prior.front() <= i - width) prior.pop_front();\n        if (i + 1 >= width && (prior.empty() || samples[i] > samples[prior.front()])) {\n            ++breakouts;\n        }\n        while (!prior.empty() && samples[prior.back()] <= samples[i]) prior.pop_back();\n        prior.push_back(i);\n    }\n    return breakouts;\n}",
+  "explanation": "Start each job at the later of its own timestamp and the preceding completion time, then add service time. Evict indices to the left of the window. A strict breakout beats even the largest preceding candidate, while a tie fails. Each index enters and leaves the deque at most once. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamQueueWorkloadBreakoutWindows",
+  "cases": [
+    {
+      "input": "[7, 9, 10, 13, 18, 19, 20], [8, 5, 10, 1, 8, 9, 3], 3",
+      "expected": "4"
+    },
+    {
+      "input": "[], [], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [5], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[4, 8, 12, 16, 20], [7, 7, 7, 7, 7], 1",
+      "expected": "5"
+    },
+    {
+      "input": "[0, 8, 13, 14, 18, 26], [3, 6, 8, 10, 0, 2], 4",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 7, 10, 11, 12, 18], [6, 5, 4, 0, 10, 7], 6",
+      "expected": "1"
+    },
+    {
+      "input": "[4, 6, 8, 10, 11, 12, 14, 16, 16], [4, 8, 3, 8, 4, 8, 2, 4, 8], 6",
+      "expected": "3"
+    }
+  ]
+}

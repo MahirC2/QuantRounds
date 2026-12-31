@@ -1,0 +1,54 @@
+{
+  "position": 259,
+  "slug": "stream-quote-interarrival-time-recovery-debt",
+  "title": "Quote Interarrival Time Recovery Debt",
+  "summary": "Quote Interarrival Time. Each observation below threshold starts a separate timer. It runs until the first later observation at or above threshold, or one step past the final event if no such observation arrives. Sum all timer durations in event steps.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "Record the elapsed microseconds from the previous quote update. Use zero for the first update. Distinct events can share a timestamp.",
+    "Each observation below threshold starts a separate timer. It runs until the first later observation at or above threshold, or one step past the final event if no such observation arrives. Sum all timer durations in event steps.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "time contains nondecreasing timestamps from 0 to 1,000,000,000 microseconds.",
+    "threshold is an integer from −10¹² to 10¹².",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "At every event below the boundary, all outstanding timers accrue another step, including a newly opened timer.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamQuoteInterarrivalTimeRecoveryDebt(\n    const std::vector<int>& time,\n    long long threshold) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamQuoteInterarrivalTimeRecoveryDebt(\n    const std::vector<int>& time,\n    long long threshold) {\n    const int n = static_cast<int>(time.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(i == 0 ? 0 : time[i] - time[i - 1]);\n    }\n\n    long long active = 0, total = 0;\n    for (long long value : samples) {\n        active = value < threshold ? active + 1 : 0;\n        total += active;\n    }\n    return total;\n}",
+  "explanation": "Subtract neighboring timestamps in arrival order, retaining simultaneous observations. Maintain the number of running timers, resetting it when the threshold is reached. Summing this count after each update gives the total number of timer steps. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamQuoteInterarrivalTimeRecoveryDebt",
+  "cases": [
+    {
+      "input": "[7, 9, 10, 13, 18, 19, 20], 1",
+      "expected": "1"
+    },
+    {
+      "input": "[], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[0], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[4, 8, 12, 16, 20], 4",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 8, 13, 14, 18, 26], 5",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 7, 10, 11, 12, 18], -1",
+      "expected": "0"
+    },
+    {
+      "input": "[4, 6, 8, 10, 11, 12, 14, 16, 16], 2",
+      "expected": "5"
+    }
+  ]
+}

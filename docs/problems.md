@@ -13,6 +13,8 @@ Open [the bank](http://127.0.0.1:3000/problems) or a [filtered networking list](
 
 **Everything in these files is public.** Keep grading cases, private solutions and credentials outside this folder. The importer rejects unknown fields. Neither the list nor detail endpoint accepts edits.
 
+The expanded bank uses original practice families with varied inputs and objectives. To edit a generated question, change its family in [scripts/bank](../scripts/bank) and run `python3 -B scripts/bank/build.py` from the repository root with Python 3.10 or later. Commit the resulting catalogs, solutions and grading fixtures together. Preserve the IDs and positions when revising a published family.
+
 ## Publishing in Docker
 
 The API imports the bundle in one transaction on startup. Changed content increments its revision. Rebuilding the same content preserves the revision and the publishing decision. Entries missing from a clean build are retired but retained in PostgreSQL.

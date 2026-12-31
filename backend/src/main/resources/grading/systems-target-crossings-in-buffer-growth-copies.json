@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsTargetCrossingsInBufferGrowthCopies",
+  "cases": [
+    {
+      "input": "[1000000], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1000000, 1000000, 1000000, 1000000, 1, 1], 1",
+      "expected": "1"
+    },
+    {
+      "input": "[18, 41, 24, 36, 109, 31, 30, 97, 7, 104, 14, 27], 701",
+      "expected": "7"
+    },
+    {
+      "input": "[10, 9, 8, 11, 5, 0, 3], 10",
+      "expected": "1"
+    },
+    {
+      "input": "[87, 3, 73, 3, 91, 41, 37, 3, 77, 22, 44, 108, 23], 552",
+      "expected": "8"
+    }
+  ]
+}

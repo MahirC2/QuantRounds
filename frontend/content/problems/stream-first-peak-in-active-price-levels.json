@@ -1,0 +1,54 @@
+{
+  "position": 101,
+  "slug": "stream-first-peak-in-active-price-levels",
+  "title": "First Peak in Active Price Levels",
+  "summary": "Active Price Levels. Return the one-based event number of the first occurrence of the largest observation.",
+  "topic": "Order Books",
+  "difficulty": "Hard",
+  "description": [
+    "Each event moves an existing order ID to a new price or introduces it if unseen. All other orders retain their prices. Record how many distinct price levels have at least one order after each event.",
+    "Return the one-based event number of the first occurrence of the largest observation.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "order takes values from 1 to 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "Keep the earlier event on tied observations.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long streamFirstPeakInActivePriceLevels(\n    const std::vector<int>& order,\n    const std::vector<int>& price) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long streamFirstPeakInActivePriceLevels(\n    const std::vector<int>& order,\n    const std::vector<int>& price) {\n    const int n = static_cast<int>(order.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<int, int> priceByOrder, ordersAtPrice;\n    for (int i = 0; i < n; ++i) {\n        int& old = priceByOrder[order[i]];\n        if (old != 0 && --ordersAtPrice[old] == 0) ordersAtPrice.erase(old);\n        old = price[i];\n        ++ordersAtPrice[old];\n        samples.push_back(ordersAtPrice.size());\n    }\n\n    int peak = 0;\n    for (int i = 1; i < n; ++i) {\n        if (samples[i] > samples[peak]) peak = i;\n    }\n    return peak + 1;\n}",
+  "explanation": "Track both the price per order and number of orders per price. Delete empty levels on replacement. Only a strict improvement can replace the earliest maximum. Convert from array index to event number at the end. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamFirstPeakInActivePriceLevels",
+  "cases": [
+    {
+      "input": "[4, 1, 2, 1, 4, 1, 3], [12, 6, 11, 8, 13, 4, 11]",
+      "expected": "3"
+    },
+    {
+      "input": "[], []",
+      "expected": "0"
+    },
+    {
+      "input": "[1], [8]",
+      "expected": "1"
+    },
+    {
+      "input": "[3, 3, 3, 3, 3], [10, 10, 10, 10, 10]",
+      "expected": "1"
+    },
+    {
+      "input": "[3, 2, 4, 2, 2, 4], [3, 5, 6, 9, 11, 13]",
+      "expected": "3"
+    },
+    {
+      "input": "[2, 1, 2, 2, 2, 3], [13, 10, 9, 8, 7, 3]",
+      "expected": "6"
+    },
+    {
+      "input": "[2, 4, 3, 4, 2, 4, 4, 2, 4], [7, 11, 7, 11, 6, 11, 7, 11, 5]",
+      "expected": "5"
+    }
+  ]
+}

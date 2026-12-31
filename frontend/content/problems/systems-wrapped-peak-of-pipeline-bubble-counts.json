@@ -1,0 +1,54 @@
+{
+  "position": 491,
+  "slug": "systems-wrapped-peak-of-pipeline-bubble-counts",
+  "title": "Wrapped Peak of Pipeline Bubble Counts",
+  "summary": "Pipeline Bubble Counts. Treat the measured samples as a cycle. Return the largest sum of exactly width consecutive samples, allowing a block to wrap from the end to the beginning. Perform the measurement step only once.",
+  "topic": "Performance",
+  "difficulty": "Medium",
+  "description": [
+    "A single nonpreemptive pipeline is available at tick zero. Jobs start in input order as soon as both the job and pipeline are ready. Each occupies cycles[i] ticks. Record the idle ticks immediately before each job, including idle time before the first job.",
+    "Treat the measured samples as a cycle. Return the largest sum of exactly width consecutive samples, allowing a block to wrap from the end to the beginning. Perform the measurement step only once."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in ready are 0 to 1,000,000,000 in nondecreasing order.",
+    "Values in cycles are 1 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Maintain the earliest tick at which the pipeline becomes free. Use modulo indexing on the reconstructed sequence.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsWrappedPeakOfPipelineBubbleCounts(\n    const std::vector<long long>& ready,\n    const std::vector<long long>& cycles,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsWrappedPeakOfPipelineBubbleCounts(\n    const std::vector<long long>& ready,\n    const std::vector<long long>& cycles,\n    int width) {\n    const int n = static_cast<int>(ready.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long available = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long start = std::max(available, ready[i]);\n        samples.push_back(start - available);\n        available = start + cycles[i];\n    }\n\n    long long sum = std::accumulate(samples.begin(), samples.begin() + width, 0LL);\n    long long best = sum;\n    for (int start = 1; start < n; ++start) {\n        sum += samples[(start + width - 1) % n] - samples[start - 1];\n        best = std::max(best, sum);\n    }\n    return best;\n}",
+  "explanation": "Maintain the earliest tick at which the pipeline becomes free. The first example produces the sample sequence [0, 2, 0, 5, 8, 3]. Start with the first width samples and slide through the other n − 1 starting locations. Modulo indexing supplies any sample past the end in constant time. For the example, the result is 16.",
+  "functionName": "systemsWrappedPeakOfPipelineBubbleCounts",
+  "cases": [
+    {
+      "input": "[0, 4, 5, 17, 30, 41], [2, 7, 1, 5, 8, 12], 3",
+      "expected": "16"
+    },
+    {
+      "input": "[0], [1], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 4",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 1, 1, 2, 5, 8, 8, 10, 11], [3, 32, 4096, 1, 64, 32, 16, 8, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[2, 3, 13, 16, 19], [9, 6, 3, 9, 7], 2",
+      "expected": "2"
+    },
+    {
+      "input": "[0, 20, 20, 30, 30, 50, 51, 53], [9, 64, 20, 106, 75, 28, 66, 1], 4",
+      "expected": "11"
+    },
+    {
+      "input": "[0, 20, 20], [107, 27, 43], 1",
+      "expected": "0"
+    }
+  ]
+}

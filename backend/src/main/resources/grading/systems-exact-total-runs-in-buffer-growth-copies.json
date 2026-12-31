@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsExactTotalRunsInBufferGrowthCopies",
+  "cases": [
+    {
+      "input": "[1000000], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1000000, 1000000, 1000000, 1000000, 1, 1], 0",
+      "expected": "7"
+    },
+    {
+      "input": "[38, 85, 40, 101, 104, 82, 50, 4, 6, 60, 91, 25], 324",
+      "expected": "12"
+    },
+    {
+      "input": "[12, 11, 12, 8, 7, 6, 7], 35",
+      "expected": "10"
+    },
+    {
+      "input": "[42, 4, 61, 8, 68, 42, 4, 19, 65, 1, 61, 48, 28], 161",
+      "expected": "12"
+    }
+  ]
+}

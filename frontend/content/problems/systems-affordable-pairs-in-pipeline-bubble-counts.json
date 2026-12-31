@@ -1,0 +1,54 @@
+{
+  "position": 547,
+  "slug": "systems-affordable-pairs-in-pipeline-bubble-counts",
+  "title": "Affordable Pairs in Pipeline Bubble Counts",
+  "summary": "Pipeline Bubble Counts. Count the index pairs i < j with sum at most budget. Two equal values at distinct indices form a valid pair if their sum fits.",
+  "topic": "Performance",
+  "difficulty": "Medium",
+  "description": [
+    "A single nonpreemptive pipeline is available at tick zero. Jobs start in input order as soon as both the job and pipeline are ready. Each occupies cycles[i] ticks. Record the idle ticks immediately before each job, including idle time before the first job.",
+    "Count the index pairs i < j with sum at most budget. Two equal values at distinct indices form a valid pair if their sum fits."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in ready are 0 to 1,000,000,000 in nondecreasing order.",
+    "Values in cycles are 1 to 1,000,000.",
+    "0 ≤ budget ≤ 10¹⁵.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Maintain the earliest tick at which the pipeline becomes free. Sort, then hold the smallest and largest remaining values at the ends of an interval.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsAffordablePairsInPipelineBubbleCounts(\n    const std::vector<long long>& ready,\n    const std::vector<long long>& cycles,\n    long long budget) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsAffordablePairsInPipelineBubbleCounts(\n    const std::vector<long long>& ready,\n    const std::vector<long long>& cycles,\n    long long budget) {\n    const int n = static_cast<int>(ready.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long available = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long start = std::max(available, ready[i]);\n        samples.push_back(start - available);\n        available = start + cycles[i];\n    }\n\n    std::sort(samples.begin(), samples.end());\n    int left = 0, right = n - 1;\n    long long count = 0;\n    while (left < right) {\n        if (samples[left] + samples[right] <= budget) {\n            count += right - left;\n            ++left;\n        } else {\n            --right;\n        }\n    }\n    return count;\n}",
+  "explanation": "Maintain the earliest tick at which the pipeline becomes free. The first example produces the sample sequence [0, 2, 0, 5, 8, 3]. If the extremes fit, the smallest value pairs with every other value inside the interval. Otherwise the largest cannot pair with any remaining value. Eliminate one endpoint each time. For the example, the result is 3.",
+  "functionName": "systemsAffordablePairsInPipelineBubbleCounts",
+  "cases": [
+    {
+      "input": "[0, 4, 5, 17, 30, 41], [2, 7, 1, 5, 8, 12], 2",
+      "expected": "3"
+    },
+    {
+      "input": "[0], [1], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 0",
+      "expected": "3"
+    },
+    {
+      "input": "[0, 1, 1, 2, 5, 8, 8, 10, 11], [3, 32, 4096, 1, 64, 32, 16, 8, 1], 0",
+      "expected": "36"
+    },
+    {
+      "input": "[0, 3, 4, 6, 7], [9, 4, 8, 5, 2], 0",
+      "expected": "10"
+    },
+    {
+      "input": "[20, 23, 33, 43, 53, 56, 56, 59], [88, 98, 58, 101, 64, 26, 23, 40], 20",
+      "expected": "28"
+    },
+    {
+      "input": "[3, 13, 33], [46, 77, 110], 4",
+      "expected": "3"
+    }
+  ]
+}

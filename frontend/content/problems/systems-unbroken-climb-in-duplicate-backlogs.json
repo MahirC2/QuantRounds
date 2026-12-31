@@ -1,0 +1,52 @@
+{
+  "position": 472,
+  "slug": "systems-unbroken-climb-in-duplicate-backlogs",
+  "title": "Unbroken Climb in Duplicate Backlogs",
+  "summary": "Duplicate Backlogs. Return the number of samples in the longest contiguous strictly increasing run.",
+  "topic": "Algorithms",
+  "difficulty": "Medium",
+  "description": [
+    "An append-only buffer stores events by key. The first occurrence of each key is a primary record. Every later occurrence of that same key is a duplicate. Record the number of duplicates currently stored across all keys after each insertion.",
+    "Return the number of samples in the longest contiguous strictly increasing run."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in key are 1 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Maintain a set of distinct primary keys so the total duplicate count is the prefix length minus the set size. A tie resets the current run to length one.",
+  "starter": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long systemsUnbrokenClimbInDuplicateBacklogs(\n    const std::vector<long long>& key) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long systemsUnbrokenClimbInDuplicateBacklogs(\n    const std::vector<long long>& key) {\n    const int n = static_cast<int>(key.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::set<long long> primary;\n    for (int i = 0; i < n; ++i) {\n        primary.insert(key[i]);\n        samples.push_back(i + 1 - static_cast<long long>(primary.size()));\n    }\n\n    int best = 1, length = 1;\n    for (int i = 1; i < n; ++i) {\n        length = samples[i] > samples[i - 1] ? length + 1 : 1;\n        best = std::max(best, length);\n    }\n    return best;\n}",
+  "explanation": "Maintain a set of distinct primary keys so the total duplicate count is the prefix length minus the set size. The first example produces the sample sequence [0, 0, 0, 1, 2, 3]. Extend a run exactly when the next sample exceeds its predecessor. The maximum run length seen during the scan is the answer. For the example, the result is 4.",
+  "functionName": "systemsUnbrokenClimbInDuplicateBacklogs",
+  "cases": [
+    {
+      "input": "[1, 8, 3, 1, 3, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[1]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[1, 3, 3, 5, 2, 4, 5, 1, 6]",
+      "expected": "3"
+    },
+    {
+      "input": "[2, 1, 2, 5, 2]",
+      "expected": "2"
+    },
+    {
+      "input": "[4, 2, 1, 1, 5, 1, 9, 2]",
+      "expected": "2"
+    },
+    {
+      "input": "[2, 3, 4]",
+      "expected": "1"
+    }
+  ]
+}

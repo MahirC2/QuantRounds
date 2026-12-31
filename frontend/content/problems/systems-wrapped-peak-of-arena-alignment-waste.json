@@ -1,0 +1,54 @@
+{
+  "position": 486,
+  "slug": "systems-wrapped-peak-of-arena-alignment-waste",
+  "title": "Wrapped Peak of Arena Alignment Waste",
+  "summary": "Arena Alignment Waste. Treat the measured samples as a cycle. Return the largest sum of exactly width consecutive samples, allowing a block to wrap from the end to the beginning. Perform the measurement step only once.",
+  "topic": "Performance",
+  "difficulty": "Medium",
+  "description": [
+    "A bump allocator starts at byte zero. Place each size[i]-byte object at the first free address divisible by alignment[i]. Record the number of padding bytes skipped immediately before each object. Objects are never freed.",
+    "Treat the measured samples as a cycle. Return the largest sum of exactly width consecutive samples, allowing a block to wrap from the end to the beginning. Perform the measurement step only once."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in size are 1 to 1,000,000.",
+    "Values in alignment are powers of two from 1 to 64 inclusive.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Round the end of the previous object up to the next valid start address. Use modulo indexing on the reconstructed sequence.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsWrappedPeakOfArenaAlignmentWaste(\n    const std::vector<long long>& size,\n    const std::vector<long long>& alignment,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsWrappedPeakOfArenaAlignmentWaste(\n    const std::vector<long long>& size,\n    const std::vector<long long>& alignment,\n    int width) {\n    const int n = static_cast<int>(size.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long end = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long padding = (alignment[i] - end % alignment[i]) % alignment[i];\n        end += padding + size[i];\n        samples.push_back(padding);\n    }\n\n    long long sum = std::accumulate(samples.begin(), samples.begin() + width, 0LL);\n    long long best = sum;\n    for (int start = 1; start < n; ++start) {\n        sum += samples[(start + width - 1) % n] - samples[start - 1];\n        best = std::max(best, sum);\n    }\n    return best;\n}",
+  "explanation": "Round the end of the previous object up to the next valid start address. The first example produces the sample sequence [0, 1, 1, 0, 3, 1]. Start with the first width samples and slide through the other n − 1 starting locations. Modulo indexing supplies any sample past the end in constant time. For the example, the result is 4.",
+  "functionName": "systemsWrappedPeakOfArenaAlignmentWaste",
+  "cases": [
+    {
+      "input": "[3, 3, 8, 5, 3, 4], [8, 4, 8, 8, 8, 4], 3",
+      "expected": "4"
+    },
+    {
+      "input": "[1], [1], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 8, 16, 32, 64, 1, 4096, 32, 3], [64, 8, 2, 2, 64, 32, 16, 4, 1], 4",
+      "expected": "15"
+    },
+    {
+      "input": "[1, 7, 2, 8, 10], [64, 16, 4, 4, 2], 2",
+      "expected": "16"
+    },
+    {
+      "input": "[101, 31, 43, 87, 87, 109, 77, 100], [64, 1, 16, 4, 8, 8, 2, 4], 4",
+      "expected": "19"
+    },
+    {
+      "input": "[108, 57, 28], [4, 2, 8], 1",
+      "expected": "3"
+    }
+  ]
+}

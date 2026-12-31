@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsStrongestBlockOfHashChainLengths",
+  "cases": [
+    {
+      "input": "[1000000], 1",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1000000, 1000000, 1000000, 1000000, 1, 1], 1",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 8, 16, 3, 7, 15, 1, 9, 2, 10, 3, 4], 6",
+      "expected": "10"
+    },
+    {
+      "input": "[7, 3, 6, 5, 7, 9, 10], 7",
+      "expected": "7"
+    },
+    {
+      "input": "[8, 81, 59, 4, 53, 53, 29, 18, 105, 26, 63, 85, 81], 12",
+      "expected": "18"
+    }
+  ]
+}

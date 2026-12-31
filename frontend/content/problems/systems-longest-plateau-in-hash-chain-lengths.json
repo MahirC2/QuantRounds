@@ -1,0 +1,52 @@
+{
+  "position": 459,
+  "slug": "systems-longest-plateau-in-hash-chain-lengths",
+  "title": "Longest Plateau in Hash Chain Lengths",
+  "summary": "Hash Chain Lengths. Return the greatest number of consecutive samples with an identical value.",
+  "topic": "Data Structures",
+  "difficulty": "Medium",
+  "description": [
+    "A hash set starts empty and has eight buckets with separate chaining. Insert key[i] into bucket key[i] modulo eight unless already present. Sample the number of distinct keys in that bucket after this operation.",
+    "Return the greatest number of consecutive samples with an identical value."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in key are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "A repeated key leaves its bucket length unchanged. Count the length of the current block since the most recent change.",
+  "starter": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long systemsLongestPlateauInHashChainLengths(\n    const std::vector<long long>& key) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long systemsLongestPlateauInHashChainLengths(\n    const std::vector<long long>& key) {\n    const int n = static_cast<int>(key.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::vector<std::set<long long>> buckets(8);\n    for (int i = 0; i < n; ++i) {\n        auto& bucket = buckets[key[i] % 8];\n        bucket.insert(key[i]);\n        samples.push_back(bucket.size());\n    }\n\n    int longest = 1, run = 1;\n    for (int i = 1; i < n; ++i) {\n        if (samples[i] == samples[i - 1]) {\n            ++run;\n        } else {\n            run = 1;\n        }\n        longest = std::max(longest, run);\n    }\n    return longest;\n}",
+  "explanation": "A repeated key leaves its bucket length unchanged. The first example produces the sample sequence [1, 2, 1, 3, 1, 1]. At each change, a new plateau starts with length one. Track the longest block including the final one. For the example, the result is 2.",
+  "functionName": "systemsLongestPlateauInHashChainLengths",
+  "cases": [
+    {
+      "input": "[1, 9, 2, 17, 3, 0]",
+      "expected": "2"
+    },
+    {
+      "input": "[0]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49]",
+      "expected": "3"
+    },
+    {
+      "input": "[10, 12, 12, 11, 2]",
+      "expected": "4"
+    },
+    {
+      "input": "[51, 108, 95, 2, 22, 56, 51, 42]",
+      "expected": "7"
+    },
+    {
+      "input": "[39, 10, 45]",
+      "expected": "3"
+    }
+  ]
+}

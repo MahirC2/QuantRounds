@@ -1,0 +1,53 @@
+{
+  "position": 494,
+  "slug": "systems-gaps-between-peaks-in-decoder-residues",
+  "title": "Gaps Between Peaks in Decoder Residues",
+  "summary": "Decoder Residues. Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums.",
+  "topic": "Networking",
+  "difficulty": "Medium",
+  "description": [
+    "An initially empty decoder receives received[i] additional bytes and emits as many complete 48-byte records as possible. Sample the number of bytes left in the decoder after each event.",
+    "Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in received are 0 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "A partial record can span any number of consecutive reads. Update both extrema on every complete block.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInDecoderResidues(\n    const std::vector<long long>& received,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInDecoderResidues(\n    const std::vector<long long>& received,\n    int width) {\n    const int n = static_cast<int>(received.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long remaining = 0;\n    for (int i = 0; i < n; ++i) {\n        remaining = (remaining + received[i]) % 48;\n        samples.push_back(remaining);\n    }\n\n    long long total = std::accumulate(samples.begin(), samples.begin() + width, 0LL);\n    long long low = total, high = total;\n    for (int i = width; i < n; ++i) {\n        total += samples[i] - samples[i - width];\n        low = std::min(low, total);\n        high = std::max(high, total);\n    }\n    return high - low;\n}",
+  "explanation": "A partial record can span any number of consecutive reads. The first example produces the sample sequence [10, 19, 30, 40, 42, 42]. Slide the window by subtracting its oldest sample and adding the incoming one. The largest and smallest rolling totals determine the range. For the example, the result is 65.",
+  "functionName": "systemsGapsBetweenPeaksInDecoderResidues",
+  "cases": [
+    {
+      "input": "[10, 9, 11, 10, 2, 0], 3",
+      "expected": "65"
+    },
+    {
+      "input": "[0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], 4",
+      "expected": "106"
+    },
+    {
+      "input": "[0, 10, 7, 4, 6], 2",
+      "expected": "38"
+    },
+    {
+      "input": "[35, 50, 52, 109, 103, 25, 52, 50], 4",
+      "expected": "40"
+    },
+    {
+      "input": "[83, 50, 91], 1",
+      "expected": "5"
+    }
+  ]
+}

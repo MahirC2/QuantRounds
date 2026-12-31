@@ -1,0 +1,53 @@
+{
+  "position": 256,
+  "slug": "stream-ordered-resting-orders-subsequence",
+  "title": "Ordered Resting Orders Subsequence",
+  "summary": "Resting Orders. Return the largest number of observations you can keep in their original order while making the retained sequence nondecreasing. You may discard observations anywhere in the tape.",
+  "topic": "Order Books",
+  "difficulty": "Hard",
+  "description": [
+    "A price level starts empty. Positive changes add shares and negative changes cancel shares. A cancellation in excess of resting quantity removes only what is available. Record the queue size after each update.",
+    "Return the largest number of observations you can keep in their original order while making the retained sequence nondecreasing. You may discard observations anywhere in the tape.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "change takes values from −10,000 to 10,000 shares.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "For a subsequence of any fixed length, a smaller end value leaves at least as many future extensions.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamOrderedRestingOrdersSubsequence(\n    const std::vector<int>& change) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamOrderedRestingOrdersSubsequence(\n    const std::vector<int>& change) {\n    const int n = static_cast<int>(change.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long depth = 0;\n    for (int i = 0; i < n; ++i) {\n        depth = std::max(0LL, depth + change[i]);\n        samples.push_back(depth);\n    }\n\n    std::vector<long long> tails;\n    for (long long value : samples) {\n        auto start = std::upper_bound(tails.begin(), tails.end(), value);\n        if (start == tails.end()) tails.push_back(value);\n        else *start = value;\n    }\n    return tails.size();\n}",
+  "explanation": "Clamp the running balance at zero on each step. Clamping only after all updates would create fictitious cancellation debt. Store the smallest attainable tail for each length. An upper-bound search places a value after all equal tails, allowing ties to extend a chain. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamOrderedRestingOrdersSubsequence",
+  "cases": [
+    {
+      "input": "[4, -2, 3, 0, 5, -4, 3]",
+      "expected": "5"
+    },
+    {
+      "input": "[]",
+      "expected": "0"
+    },
+    {
+      "input": "[0]",
+      "expected": "1"
+    },
+    {
+      "input": "[2, 2, 2, 2, 2]",
+      "expected": "5"
+    },
+    {
+      "input": "[-5, -3, -2, 1, 3, 5]",
+      "expected": "6"
+    },
+    {
+      "input": "[5, 2, 1, 0, -1, -5]",
+      "expected": "4"
+    },
+    {
+      "input": "[-27, 81, -27, 81, -54, 81, -27, 81, -81]",
+      "expected": "5"
+    }
+  ]
+}

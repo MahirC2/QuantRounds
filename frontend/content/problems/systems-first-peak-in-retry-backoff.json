@@ -1,0 +1,52 @@
+{
+  "position": 385,
+  "slug": "systems-first-peak-in-retry-backoff",
+  "title": "First Peak in Retry Backoff",
+  "summary": "Retry Backoff. Return the zero-based index of the first maximum sample.",
+  "topic": "Networking",
+  "difficulty": "Easy",
+  "description": [
+    "Each attempt either succeeds (1) or fails (0). Sample the retry delay assigned after the attempt. A first failure sets the delay to one millisecond. Each further consecutive failure doubles the delay up to 64 ms. Success clears it to zero.",
+    "Return the zero-based index of the first maximum sample."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in success are either 0 or 1.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Use the current delay as the complete backoff state, including the reset value. Only replace a candidate when the next value is strictly larger.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsFirstPeakInRetryBackoff(\n    const std::vector<long long>& success) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsFirstPeakInRetryBackoff(\n    const std::vector<long long>& success) {\n    const int n = static_cast<int>(success.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long delay = 0;\n    for (int i = 0; i < n; ++i) {\n        if (success[i]) {\n            delay = 0;\n        } else {\n            delay = std::min(64LL, std::max(1LL, delay * 2));\n        }\n        samples.push_back(delay);\n    }\n\n    int peak = 0;\n    for (int i = 1; i < n; ++i) {\n        if (samples[i] > samples[peak]) {\n            peak = i;\n        }\n    }\n    return peak;\n}",
+  "explanation": "Use the current delay as the complete backoff state, including the reset value. The first example produces the sample sequence [1, 2, 4, 0, 1, 2]. A strict comparison keeps the first occurrence on a tie. One pass suffices. For the example, the result is 2.",
+  "functionName": "systemsFirstPeakInRetryBackoff",
+  "cases": [
+    {
+      "input": "[0, 0, 0, 1, 0, 0]",
+      "expected": "2"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 0, 0, 0, 1, 0, 1, 0]",
+      "expected": "4"
+    },
+    {
+      "input": "[1, 1, 0, 0, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "[0, 0, 1, 1, 0, 0, 1, 0]",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 0, 1]",
+      "expected": "1"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "position": 119,
+  "slug": "stream-widest-odd-lot-residue-window",
+  "title": "Widest Odd Lot Residue Window",
+  "summary": "Odd Lot Residue. For every contiguous block of exactly width observations compute its range, the maximum minus the minimum. Return the largest such range, or zero when there is no complete block.",
+  "topic": "Execution",
+  "difficulty": "Medium",
+  "description": [
+    "A router divides each order into as many full 100-share lots as possible. Record the number of shares left for the odd-lot route on each order.",
+    "For every contiguous block of exactly width observations compute its range, the maximum minus the minimum. Return the largest such range, or zero when there is no complete block.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "size takes values from 1 to 10,000 shares.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "A multiset can hold equal observations and expose both extremes of the current window.",
+  "starter": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamWidestOddLotResidueWindow(\n    const std::vector<int>& size,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamWidestOddLotResidueWindow(\n    const std::vector<int>& size,\n    int width) {\n    const int n = static_cast<int>(size.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(size[i] % 100);\n    }\n\n    std::multiset<long long> window;\n    long long widest = 0;\n    for (int i = 0; i < n; ++i) {\n        window.insert(samples[i]);\n        if (i >= width) window.erase(window.find(samples[i - width]));\n        if (i + 1 >= width) widest = std::max(widest, *window.rbegin() - *window.begin());\n    }\n    return widest;\n}",
+  "explanation": "Only the remainder after removing whole lots contributes. Insert the arriving observation and erase one copy of the departing observation. The distance between the first and last elements is the current range. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamWidestOddLotResidueWindow",
+  "cases": [
+    {
+      "input": "[10, 4, 9, 6, 11, 2, 9], 3",
+      "expected": "9"
+    },
+    {
+      "input": "[], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[6], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[8, 8, 8, 8, 8], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 3, 4, 7, 9, 11], 4",
+      "expected": "7"
+    },
+    {
+      "input": "[11, 8, 7, 6, 5, 1], 6",
+      "expected": "10"
+    },
+    {
+      "input": "[135, 243, 135, 243, 108, 243, 135, 243, 81], 6",
+      "expected": "73"
+    }
+  ]
+}

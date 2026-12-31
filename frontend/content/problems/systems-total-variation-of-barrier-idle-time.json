@@ -1,0 +1,53 @@
+{
+  "position": 391,
+  "slug": "systems-total-variation-of-barrier-idle-time",
+  "title": "Total Variation of Barrier Idle Time",
+  "summary": "Barrier Idle Time. Return the sum of the absolute differences between consecutive samples. A single sample contributes zero.",
+  "topic": "Concurrency",
+  "difficulty": "Easy",
+  "description": [
+    "Two parallel workers begin each round together. Their processing times are firstWorker[i] and secondWorker[i] ticks. The next round cannot begin until both workers arrive at a barrier. Sample the total worker-ticks spent waiting at each barrier.",
+    "Return the sum of the absolute differences between consecutive samples. A single sample contributes zero."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in firstWorker are 0 to 1,000,000.",
+    "Values in secondWorker are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Only the worker that finishes first has idle time. Start the comparison at the second event.",
+  "starter": "#include <cstdlib>\n#include <vector>\n\nlong long systemsTotalVariationOfBarrierIdleTime(\n    const std::vector<long long>& firstWorker,\n    const std::vector<long long>& secondWorker) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <cstdlib>\n#include <vector>\n\nlong long systemsTotalVariationOfBarrierIdleTime(\n    const std::vector<long long>& firstWorker,\n    const std::vector<long long>& secondWorker) {\n    const int n = static_cast<int>(firstWorker.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(std::abs(firstWorker[i] - secondWorker[i]));\n    }\n\n    long long distance = 0;\n    for (int i = 1; i < n; ++i) {\n        distance += std::abs(samples[i] - samples[i - 1]);\n    }\n    return distance;\n}",
+  "explanation": "Only the worker that finishes first has idle time. The first example produces the sample sequence [5, 0, 4, 10, 7, 3]. Each adjacent pair contributes one nonnegative distance. Add the distances in a 64-bit accumulator. For the example, the result is 22.",
+  "functionName": "systemsTotalVariationOfBarrierIdleTime",
+  "cases": [
+    {
+      "input": "[7, 2, 11, 10, 3, 10], [2, 2, 7, 0, 10, 7]",
+      "expected": "22"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "158"
+    },
+    {
+      "input": "[9, 11, 0, 3, 3], [6, 11, 6, 1, 3]",
+      "expected": "15"
+    },
+    {
+      "input": "[82, 15, 63, 52, 102, 47, 35, 80], [36, 82, 25, 52, 61, 63, 74, 9]",
+      "expected": "209"
+    },
+    {
+      "input": "[4, 44, 79], [51, 71, 39]",
+      "expected": "33"
+    }
+  ]
+}

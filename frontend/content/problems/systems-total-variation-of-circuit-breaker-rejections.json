@@ -1,0 +1,53 @@
+{
+  "position": 411,
+  "slug": "systems-total-variation-of-circuit-breaker-rejections",
+  "title": "Total Variation of Circuit Breaker Rejections",
+  "summary": "Circuit Breaker Rejections. Return the sum of the absolute differences between consecutive samples. A single sample contributes zero.",
+  "topic": "Reliability",
+  "difficulty": "Medium",
+  "description": [
+    "In normal mode the service processes each batch. A processed batch with failure[i] = 1 fails, and one with failure[i] = 0 succeeds. Two consecutive processed failures open the circuit for exactly the next batch. Reject that batch without observing its flag, then reset the failure streak. Record the rejected volume at each step, using zero for processed batches. The circuit starts closed.",
+    "Return the sum of the absolute differences between consecutive samples. A single sample contributes zero."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in failure are either 0 or 1.",
+    "Values in volume are 1 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Distinguish rejected batches from processed failures so a rejected flag cannot extend the streak. Start the comparison at the second event.",
+  "starter": "#include <cstdlib>\n#include <vector>\n\nlong long systemsTotalVariationOfCircuitBreakerRejections(\n    const std::vector<long long>& failure,\n    const std::vector<long long>& volume) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <cstdlib>\n#include <vector>\n\nlong long systemsTotalVariationOfCircuitBreakerRejections(\n    const std::vector<long long>& failure,\n    const std::vector<long long>& volume) {\n    const int n = static_cast<int>(failure.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    int failures = 0;\n    for (int i = 0; i < n; ++i) {\n        if (failures == 2) {\n            samples.push_back(volume[i]);\n            failures = 0;\n        } else {\n            samples.push_back(0);\n            failures = failure[i] ? failures + 1 : 0;\n        }\n    }\n\n    long long distance = 0;\n    for (int i = 1; i < n; ++i) {\n        distance += std::abs(samples[i] - samples[i - 1]);\n    }\n    return distance;\n}",
+  "explanation": "Distinguish rejected batches from processed failures so a rejected flag cannot extend the streak. The first example produces the sample sequence [0, 0, 4, 0, 0, 1]. Each adjacent pair contributes one nonnegative distance. Add the distances in a 64-bit accumulator. For the example, the result is 9.",
+  "functionName": "systemsTotalVariationOfCircuitBreakerRejections",
+  "cases": [
+    {
+      "input": "[1, 1, 1, 1, 1, 0], [12, 6, 4, 8, 2, 1]",
+      "expected": "9"
+    },
+    {
+      "input": "[0], [1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[1, 1, 0, 0, 0, 1, 0, 1, 0], [3, 32, 4096, 1, 64, 32, 16, 8, 1]",
+      "expected": "8192"
+    },
+    {
+      "input": "[0, 0, 1, 0, 1], [7, 4, 1, 12, 11]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 0, 1, 0, 0, 1, 1], [37, 96, 41, 76, 6, 7, 32, 103]",
+      "expected": "82"
+    },
+    {
+      "input": "[1, 0, 0], [18, 2, 10]",
+      "expected": "0"
+    }
+  ]
+}

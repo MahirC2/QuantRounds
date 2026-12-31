@@ -1,0 +1,54 @@
+{
+  "position": 575,
+  "slug": "systems-smallest-cluster-in-failover-latency",
+  "title": "Smallest Cluster in Failover Latency",
+  "summary": "Failover Latency. Select exactly width samples at distinct indices. They may be nonconsecutive. Return the minimum possible difference between the largest and smallest selected values.",
+  "topic": "Reliability",
+  "difficulty": "Medium",
+  "description": [
+    "A service starts on its primary route. Before each request, compare the two supplied latencies and switch to the alternate route only if it is at least three ticks faster than the current route. Stay on the selected route until a later comparison triggers another switch. Sample the chosen latency.",
+    "Select exactly width samples at distinct indices. They may be nonconsecutive. Return the minimum possible difference between the largest and smallest selected values."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in primary are 0 to 1,000,000.",
+    "Values in backup are 0 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Remember the selected route, including across ties and small improvements. Consider the samples in sorted order.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsSmallestClusterInFailoverLatency(\n    const std::vector<long long>& primary,\n    const std::vector<long long>& backup,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsSmallestClusterInFailoverLatency(\n    const std::vector<long long>& primary,\n    const std::vector<long long>& backup,\n    int width) {\n    const int n = static_cast<int>(primary.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    bool onBackup = false;\n    for (int i = 0; i < n; ++i) {\n        if (onBackup && primary[i] + 3 <= backup[i]) {\n            onBackup = false;\n        } else if (!onBackup && backup[i] + 3 <= primary[i]) {\n            onBackup = true;\n        }\n        samples.push_back(onBackup ? backup[i] : primary[i]);\n    }\n\n    std::sort(samples.begin(), samples.end());\n    long long best = samples.back() - samples.front();\n    for (int i = width - 1; i < n; ++i) {\n        best = std::min(best, samples[i] - samples[i - width + 1]);\n    }\n    return best;\n}",
+  "explanation": "Remember the selected route, including across ties and small improvements. The first example produces the sample sequence [1, 6, 7, 6, 0, 6]. Any interval containing width values also contains a consecutive group of width values in sorted order. Scan such groups after an O(n log n) sort. For the example, the result is 0.",
+  "functionName": "systemsSmallestClusterInFailoverLatency",
+  "cases": [
+    {
+      "input": "[4, 11, 10, 12, 0, 6], [1, 6, 7, 6, 10, 9], 3",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0], 4",
+      "expected": "1"
+    },
+    {
+      "input": "[10, 11, 5, 1, 4], [7, 2, 4, 11, 4], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[90, 72, 3, 50, 88, 24, 5, 29], [107, 94, 85, 92, 46, 50, 44, 29], 4",
+      "expected": "26"
+    },
+    {
+      "input": "[99, 57, 82], [78, 16, 62], 1",
+      "expected": "0"
+    }
+  ]
+}

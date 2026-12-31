@@ -1,0 +1,53 @@
+{
+  "position": 636,
+  "slug": "systems-ordered-growth-in-rack-load-imbalance",
+  "title": "Ordered Growth in Rack Load Imbalance",
+  "summary": "Rack Load Imbalance. Return the length of a longest strictly increasing subsequence. You may skip samples, but must preserve their original order.",
+  "topic": "Reliability",
+  "difficulty": "Hard",
+  "description": [
+    "Four racks start empty. Each event adds requests[i] units of work to rack server[i] modulo four. No work finishes during collection. Sample the difference between the busiest and least busy racks after each event, including racks with zero assignments.",
+    "Return the length of a longest strictly increasing subsequence. You may skip samples, but must preserve their original order."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in server are 1 to 1,000,000.",
+    "Values in requests are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Track all four cumulative loads and compare their extremes after each assignment. For each subsequence length, retain the smallest possible final value.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsOrderedGrowthInRackLoadImbalance(\n    const std::vector<long long>& server,\n    const std::vector<long long>& requests) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsOrderedGrowthInRackLoadImbalance(\n    const std::vector<long long>& server,\n    const std::vector<long long>& requests) {\n    const int n = static_cast<int>(server.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::vector<long long> load(4, 0);\n    for (int i = 0; i < n; ++i) {\n        load[server[i] % 4] += requests[i];\n        auto range = std::minmax_element(load.begin(), load.end());\n        samples.push_back(*range.second - *range.first);\n    }\n\n    std::vector<long long> tails;\n    for (long long value : samples) {\n        auto it = std::lower_bound(tails.begin(), tails.end(), value);\n        if (it == tails.end()) {\n            tails.push_back(value);\n        } else {\n            *it = value;\n        }\n    }\n    return tails.size();\n}",
+  "explanation": "Track all four cumulative loads and compare their extremes after each assignment. The first example produces the sample sequence [8, 8, 19, 19, 19, 30]. Use lower_bound to locate the first tail greater than or equal to the new value. Replace that tail or extend the list. Equal readings cannot increase the length. This takes O(n log n) time. For the example, the result is 3.",
+  "functionName": "systemsOrderedGrowthInRackLoadImbalance",
+  "cases": [
+    {
+      "input": "[1, 3, 9, 4, 3, 5], [8, 4, 11, 0, 5, 11]",
+      "expected": "3"
+    },
+    {
+      "input": "[1], [0]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[1, 3, 3, 5, 2, 4, 5, 1, 6], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "3"
+    },
+    {
+      "input": "[3, 1, 1, 3, 1], [0, 8, 0, 8, 9]",
+      "expected": "3"
+    },
+    {
+      "input": "[7, 2, 1, 4, 1, 2, 3, 4], [26, 9, 23, 55, 8, 52, 10, 55]",
+      "expected": "3"
+    },
+    {
+      "input": "[4, 3, 5], [90, 8, 80]",
+      "expected": "1"
+    }
+  ]
+}

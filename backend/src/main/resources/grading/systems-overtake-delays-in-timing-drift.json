@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsOvertakeDelaysInTimingDrift",
+  "cases": [
+    {
+      "input": "[100]",
+      "expected": "0"
+    },
+    {
+      "input": "[100, 100, 100, -100, 100, -100, -100, -100]",
+      "expected": "6"
+    },
+    {
+      "input": "[1, -8, -8, 0, -1, 2, 13, 13, -4, 1, 13, -1]",
+      "expected": "6"
+    },
+    {
+      "input": "[3, 3, 0, -8, 3, -4, 0]",
+      "expected": "3"
+    },
+    {
+      "input": "[1, 13, -4, 2, 3, 3, -4, -8, -8, 1, 0, 3, -8]",
+      "expected": "10"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "position": 475,
+  "slug": "systems-halfway-point-of-grid-routing-distances",
+  "title": "Halfway Point of Grid Routing Distances",
+  "summary": "Grid Routing Distances. Return the first zero-based index at which the inclusive prefix sum reaches at least half of the total. If the total is zero, return zero.",
+  "topic": "Algorithms",
+  "difficulty": "Easy",
+  "description": [
+    "A switch fabric has a controller at grid coordinates (0, 0). Each event describes one destination by signed row and column. A hop moves one unit horizontally or vertically along an unrestricted grid. Record the minimum number of hops from the controller to each destination.",
+    "Return the first zero-based index at which the inclusive prefix sum reaches at least half of the total. If the total is zero, return zero."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in row are −1,000,000 to 1,000,000.",
+    "Values in column are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Horizontal and vertical displacement must both be covered. Compare twice the running sum against the final sum.",
+  "starter": "#include <cstdlib>\n#include <numeric>\n#include <vector>\n\nlong long systemsHalfwayPointOfGridRoutingDistances(\n    const std::vector<long long>& row,\n    const std::vector<long long>& column) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <cstdlib>\n#include <numeric>\n#include <vector>\n\nlong long systemsHalfwayPointOfGridRoutingDistances(\n    const std::vector<long long>& row,\n    const std::vector<long long>& column) {\n    const int n = static_cast<int>(row.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(std::abs(row[i]) + std::abs(column[i]));\n    }\n\n    const long long total = std::accumulate(samples.begin(), samples.end(), 0LL);\n    long long prefix = 0;\n    for (int i = 0; i < n; ++i) {\n        prefix += samples[i];\n        if (prefix * 2 >= total) {\n            return i;\n        }\n    }\n    return n - 1;\n}",
+  "explanation": "Horizontal and vertical displacement must both be covered. The first example produces the sample sequence [26, 9, 18, 6, 1, 26]. The prefix is nondecreasing because all samples are nonnegative. Stop at the first crossing, including a crossing at index zero. For the example, the result is 2.",
+  "functionName": "systemsHalfwayPointOfGridRoutingDistances",
+  "cases": [
+    {
+      "input": "[13, -8, 5, 2, 0, 13], [13, -1, 13, -4, 1, 13]",
+      "expected": "2"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "1"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1], [-1, 1, 1, 0, 8, -4, -3, 4, 3]",
+      "expected": "4"
+    },
+    {
+      "input": "[0, -4, -1, 3, -8], [-4, -4, 3, 5, 3]",
+      "expected": "3"
+    },
+    {
+      "input": "[2, 1, -8, -1, -8, 3, 3, -1], [-1, 0, -8, 5, -8, 1, 13, 2]",
+      "expected": "4"
+    },
+    {
+      "input": "[-4, 13, 5], [1, 5, -8]",
+      "expected": "1"
+    }
+  ]
+}

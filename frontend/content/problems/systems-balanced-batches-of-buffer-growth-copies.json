@@ -1,0 +1,53 @@
+{
+  "position": 660,
+  "slug": "systems-balanced-batches-of-buffer-growth-copies",
+  "title": "Balanced Batches of Buffer Growth Copies",
+  "summary": "Buffer Growth Copies. Divide the readings into at most groups nonempty contiguous batches. Minimize and return the largest batch sum.",
+  "topic": "Performance",
+  "difficulty": "Hard",
+  "description": [
+    "A growable byte buffer starts empty with capacity one byte. For each append, double capacity until the new bytes fit. If any growth was needed, copy the previously stored data exactly once into the new allocation. Sample bytes copied during each event, excluding newly appended bytes.",
+    "Divide the readings into at most groups nonempty contiguous batches. Minimize and return the largest batch sum."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in appended are 0 to 1,000,000.",
+    "1 ≤ groups ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Check the required size before making any capacity changes. Test a proposed maximum by packing each batch greedily, then search for the least feasible maximum.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsBalancedBatchesOfBufferGrowthCopies(\n    const std::vector<long long>& appended,\n    int groups) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsBalancedBatchesOfBufferGrowthCopies(\n    const std::vector<long long>& appended,\n    int groups) {\n    const int n = static_cast<int>(appended.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long size = 0, capacity = 1;\n    for (int i = 0; i < n; ++i) {\n        const long long needed = size + appended[i];\n        samples.push_back(needed > capacity ? size : 0LL);\n        while (capacity < needed) {\n            capacity *= 2;\n        }\n        size = needed;\n    }\n\n    long long low = *std::max_element(samples.begin(), samples.end());\n    long long high = std::accumulate(samples.begin(), samples.end(), 0LL);\n    while (low < high) {\n        const long long cap = low + (high - low) / 2;\n        int used = 1;\n        long long load = 0;\n        for (long long value : samples) {\n            if (load + value > cap) {\n                ++used;\n                load = 0;\n            }\n            load += value;\n        }\n        if (used <= groups) {\n            high = cap;\n        } else {\n            low = cap + 1;\n        }\n    }\n    return low;\n}",
+  "explanation": "Check the required size before making any capacity changes. The first example produces the sample sequence [0, 0, 10, 0, 32, 0]. For a fixed cap, each greedy batch covers the longest prefix that fits. Because all values are nonnegative, this uses the fewest batches. Feasibility is monotone in the cap, so binary search from the maximum reading to the full sum. For the example, the result is 32.",
+  "functionName": "systemsBalancedBatchesOfBufferGrowthCopies",
+  "cases": [
+    {
+      "input": "[0, 10, 10, 12, 6, 4], 3",
+      "expected": "32"
+    },
+    {
+      "input": "[0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], 4",
+      "expected": "2"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], 4",
+      "expected": "238"
+    },
+    {
+      "input": "[1, 2, 2, 10, 1], 2",
+      "expected": "5"
+    },
+    {
+      "input": "[70, 33, 48, 3, 90, 60, 69, 102], 4",
+      "expected": "244"
+    },
+    {
+      "input": "[72, 90, 69], 1",
+      "expected": "72"
+    }
+  ]
+}

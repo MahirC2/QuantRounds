@@ -1,0 +1,55 @@
+{
+  "position": 181,
+  "slug": "stream-expiry-window-volume-best-scheduled-pair",
+  "title": "Expiry Window Volume Best Scheduled Pair",
+  "summary": "Expiry Window Volume. Select two observations separated by at least width event steps. Return the maximum sum of a selected pair, or zero if no pair is eligible. A feasible pair must be selected even if all sums are negative.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "Each trade remains active through age 10 microseconds, inclusive. Record the total number of shares still active immediately after each arrival. Only trades already processed count, even among equal timestamps.",
+    "Select two observations separated by at least width event steps. Return the maximum sum of a selected pair, or zero if no pair is eligible. A feasible pair must be selected even if all sums are negative.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "time contains nondecreasing timestamps from 0 to 1,000,000,000 microseconds.",
+    "size takes values from 1 to 10,000 shares.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "At each right endpoint one new left endpoint becomes eligible.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamExpiryWindowVolumeBestScheduledPair(\n    const std::vector<int>& time,\n    const std::vector<int>& size,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamExpiryWindowVolumeBestScheduledPair(\n    const std::vector<int>& time,\n    const std::vector<int>& size,\n    int width) {\n    const int n = static_cast<int>(time.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    int oldest = 0;\n    long long active = 0;\n    for (int i = 0; i < n; ++i) {\n        active += size[i];\n        while (time[i] - time[oldest] > 10) {\n            active -= size[oldest++];\n        }\n        samples.push_back(active);\n    }\n\n    if (width >= n) return 0;\n    long long leftBest = samples[0], best = samples[0] + samples[width];\n    for (int i = width; i < n; ++i) {\n        leftBest = std::max(leftBest, samples[i - width]);\n        best = std::max(best, leftBest + samples[i]);\n    }\n    return best;\n}",
+  "explanation": "Advance the left boundary past expired trades. Each trade enters once and expires at most once. Keep the greatest observation in the eligible prefix. Initialize from an actual pair so negative values are handled correctly. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamExpiryWindowVolumeBestScheduledPair",
+  "cases": [
+    {
+      "input": "[7, 9, 10, 13, 18, 19, 20], [10, 4, 9, 6, 11, 2, 9], 3",
+      "expected": "66"
+    },
+    {
+      "input": "[], [], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [6], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[4, 8, 12, 16, 20], [8, 8, 8, 8, 8], 1",
+      "expected": "48"
+    },
+    {
+      "input": "[0, 8, 13, 14, 18, 26], [1, 3, 4, 7, 9, 11], 4",
+      "expected": "24"
+    },
+    {
+      "input": "[0, 7, 10, 11, 12, 18], [11, 8, 7, 6, 5, 1], 6",
+      "expected": "0"
+    },
+    {
+      "input": "[4, 6, 8, 10, 11, 12, 14, 16, 16], [135, 243, 135, 243, 108, 243, 135, 243, 81], 6",
+      "expected": "1944"
+    }
+  ]
+}

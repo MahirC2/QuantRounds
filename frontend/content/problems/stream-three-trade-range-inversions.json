@@ -1,0 +1,53 @@
+{
+  "position": 90,
+  "slug": "stream-three-trade-range-inversions",
+  "title": "Three-Trade Range Inversions",
+  "summary": "Three-Trade Range. Count pairs of events i < j where the earlier observation is strictly larger than the later one.",
+  "topic": "Time Series",
+  "difficulty": "Hard",
+  "description": [
+    "After each trade, record the highest minus lowest trade price among the latest three trades, including the current one. Use all trades seen so far before three are available.",
+    "Count pairs of events i < j where the earlier observation is strictly larger than the later one.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "Sort a copy of the values for coordinate compression and count observations up to the current rank.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamThreeTradeRangeInversions(\n    const std::vector<int>& price) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamThreeTradeRangeInversions(\n    const std::vector<int>& price) {\n    const int n = static_cast<int>(price.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        const int start = std::max(0, i - 2);\n        const auto bounds = std::minmax_element(price.begin() + start, price.begin() + i + 1);\n        samples.push_back(*bounds.second - *bounds.first);\n    }\n\n    auto sorted = samples;\n    std::sort(sorted.begin(), sorted.end());\n    std::vector<int> tree(n + 1);\n    long long inversions = 0;\n    for (int i = 0; i < n; ++i) {\n        const int rank = 1 + (std::lower_bound(sorted.begin(), sorted.end(), samples[i]) - sorted.begin());\n        int noLarger = 0;\n        for (int j = rank; j > 0; j -= j & -j) noLarger += tree[j];\n        inversions += i - noLarger;\n        for (int j = rank; j <= n; j += j & -j) ++tree[j];\n    }\n    return inversions;\n}",
+  "explanation": "Search at most three values per event and include both endpoints of the trailing window. Store frequencies by rank in a Fenwick tree. The number of prior observations minus the count at or below this rank gives strict inversions ending here. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamThreeTradeRangeInversions",
+  "cases": [
+    {
+      "input": "[12, 6, 11, 8, 13, 4, 11]",
+      "expected": "4"
+    },
+    {
+      "input": "[]",
+      "expected": "0"
+    },
+    {
+      "input": "[8]",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10]",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 5, 6, 9, 11, 13]",
+      "expected": "1"
+    },
+    {
+      "input": "[13, 10, 9, 8, 7, 3]",
+      "expected": "4"
+    },
+    {
+      "input": "[7, 11, 7, 11, 6, 11, 7, 11, 5]",
+      "expected": "3"
+    }
+  ]
+}

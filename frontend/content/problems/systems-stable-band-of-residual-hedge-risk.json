@@ -1,0 +1,54 @@
+{
+  "position": 651,
+  "slug": "systems-stable-band-of-residual-hedge-risk",
+  "title": "Stable Band of Residual Hedge Risk",
+  "summary": "Residual Hedge Risk. Return the length of the longest contiguous stretch where the maximum reading minus the minimum reading is at most tolerance.",
+  "topic": "Risk",
+  "difficulty": "Hard",
+  "description": [
+    "Each snapshot is an independent hedge request. One whole contract offsets lot[i] units of exposure. You can buy or sell any whole number of contracts, including zero. Sample the smallest absolute residual possible for delta[i].",
+    "Return the length of the longest contiguous stretch where the maximum reading minus the minimum reading is at most tolerance."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in delta are −1,000,000 to 1,000,000.",
+    "Values in lot are 1 to 1,000,000.",
+    "0 ≤ tolerance ≤ 10¹⁵.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Compare the two whole contract counts adjacent to the exact hedge. Maintain a multiset of the readings between two moving endpoints.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <set>\n#include <vector>\n\nlong long systemsStableBandOfResidualHedgeRisk(\n    const std::vector<long long>& delta,\n    const std::vector<long long>& lot,\n    long long tolerance) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <set>\n#include <vector>\n\nlong long systemsStableBandOfResidualHedgeRisk(\n    const std::vector<long long>& delta,\n    const std::vector<long long>& lot,\n    long long tolerance) {\n    const int n = static_cast<int>(delta.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        const long long remainder = std::abs(delta[i]) % lot[i];\n        samples.push_back(std::min(remainder, lot[i] - remainder));\n    }\n\n    std::multiset<long long> active;\n    int left = 0, best = 0;\n    for (int i = 0; i < n; ++i) {\n        active.insert(samples[i]);\n        while (*active.rbegin() - *active.begin() > tolerance) {\n            active.erase(active.find(samples[left++]));\n        }\n        best = std::max(best, i - left + 1);\n    }\n    return best;\n}",
+  "explanation": "Compare the two whole contract counts adjacent to the exact hedge. The first example produces the sample sequence [0, 2, 1, 2, 3, 0]. Insert each new reading and remove the oldest until the two extremes fit. Removing a single occurrence preserves duplicates. The monotone endpoints and ordered multiset give an O(n log n) scan. For the example, the result is 3.",
+  "functionName": "systemsStableBandOfResidualHedgeRisk",
+  "cases": [
+    {
+      "input": "[-8, 2, 3, -8, 13, -8], [4, 5, 4, 6, 10, 1], 1",
+      "expected": "3"
+    },
+    {
+      "input": "[0], [1], 0",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 0",
+      "expected": "4"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1], [3, 32, 4096, 1, 64, 32, 16, 8, 1], 2",
+      "expected": "4"
+    },
+    {
+      "input": "[2, 3, 3, 5, 5], [12, 10, 1, 9, 6], 1",
+      "expected": "2"
+    },
+    {
+      "input": "[0, -4, 5, 0, -4, 2, -8, 1], [86, 20, 80, 88, 7, 66, 18, 27], 0",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, -4], [8, 22, 91], 1",
+      "expected": "2"
+    }
+  ]
+}

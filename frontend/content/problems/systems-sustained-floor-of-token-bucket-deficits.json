@@ -1,0 +1,53 @@
+{
+  "position": 667,
+  "slug": "systems-sustained-floor-of-token-bucket-deficits",
+  "title": "Sustained Floor of Token Bucket Deficits",
+  "summary": "Token Bucket Deficits. For any nonempty contiguous interval, multiply its length by its minimum sample. Return the greatest such product.",
+  "topic": "Networking",
+  "difficulty": "Hard",
+  "description": [
+    "A packet shaper starts with 64 tokens, its maximum capacity. Before each request it earns one token per elapsed tick, discarding overflow. It grants up to requested[i] tokens and consumes each granted token. Sample the number of requested tokens it cannot grant.",
+    "For any nonempty contiguous interval, multiply its length by its minimum sample. Return the greatest such product."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in elapsed are 0 to 1,000,000.",
+    "Values in requested are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Refill before spending and apply the capacity ceiling before computing the deficit. For each possible minimum, look for the widest consecutive span in which no reading falls below it.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsSustainedFloorOfTokenBucketDeficits(\n    const std::vector<long long>& elapsed,\n    const std::vector<long long>& requested) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsSustainedFloorOfTokenBucketDeficits(\n    const std::vector<long long>& elapsed,\n    const std::vector<long long>& requested) {\n    const int n = static_cast<int>(elapsed.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long tokens = 64;\n    for (int i = 0; i < n; ++i) {\n        tokens = std::min(64LL, tokens + elapsed[i]);\n        const long long granted = std::min(tokens, requested[i]);\n        tokens -= granted;\n        samples.push_back(requested[i] - granted);\n    }\n\n    std::vector<int> stack;\n    long long best = 0;\n    for (int i = 0; i <= n; ++i) {\n        const long long height = i == n ? 0 : samples[i];\n        while (!stack.empty() && samples[stack.back()] >= height) {\n            const long long floor = samples[stack.back()];\n            stack.pop_back();\n            const int left = stack.empty() ? 0 : stack.back() + 1;\n            best = std::max(best, floor * (i - left));\n        }\n        if (i < n) {\n            stack.push_back(i);\n        }\n    }\n    return best;\n}",
+  "explanation": "Refill before spending and apply the capacity ceiling before computing the deficit. The first example produces the sample sequence [0, 0, 0, 0, 0, 0]. A stack holds indices in increasing order of height. Popping a height reveals its left boundary, and the current index supplies the exclusive right boundary. A final zero closes all positive spans. For the example, the result is 0.",
+  "functionName": "systemsSustainedFloorOfTokenBucketDeficits",
+  "cases": [
+    {
+      "input": "[1, 8, 6, 10, 6, 5], [4, 5, 2, 1, 7, 10]",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "32"
+    },
+    {
+      "input": "[7, 5, 3, 2, 10], [8, 7, 8, 6, 0]",
+      "expected": "0"
+    },
+    {
+      "input": "[67, 17, 7, 82, 92, 83, 10, 11], [92, 57, 56, 102, 19, 64, 73, 102]",
+      "expected": "126"
+    },
+    {
+      "input": "[71, 69, 41], [2, 59, 94]",
+      "expected": "48"
+    }
+  ]
+}

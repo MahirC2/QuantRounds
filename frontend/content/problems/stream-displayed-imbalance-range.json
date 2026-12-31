@@ -1,0 +1,54 @@
+{
+  "position": 239,
+  "slug": "stream-displayed-imbalance-range",
+  "title": "Displayed Imbalance Range",
+  "summary": "Displayed Imbalance. Return the difference between the greatest and least observations, regardless of their order.",
+  "topic": "Order Books",
+  "difficulty": "Easy",
+  "description": [
+    "At each snapshot, subtract displayed ask size from displayed bid size. Positive values mean the bid is deeper.",
+    "Return the difference between the greatest and least observations, regardless of their order.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "bidSize takes values from 0 to 10,000 shares.",
+    "askSize takes values from 0 to 10,000 shares.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "Track both ends of the range, including negative observations.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamDisplayedImbalanceRange(\n    const std::vector<int>& bidSize,\n    const std::vector<int>& askSize) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamDisplayedImbalanceRange(\n    const std::vector<int>& bidSize,\n    const std::vector<int>& askSize) {\n    const int n = static_cast<int>(bidSize.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(bidSize[i] - askSize[i]);\n    }\n\n    const auto bounds = std::minmax_element(samples.begin(), samples.end());\n    return *bounds.second - *bounds.first;\n}",
+  "explanation": "Subtract quantities in the stated order to retain the direction of the imbalance. If all observations are equal, both extrema are identical. Otherwise their distance gives the full range. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamDisplayedImbalanceRange",
+  "cases": [
+    {
+      "input": "[9, 3, 8, 5, 10, 1, 8], [8, 5, 10, 1, 8, 9, 3]",
+      "expected": "13"
+    },
+    {
+      "input": "[], []",
+      "expected": "0"
+    },
+    {
+      "input": "[5], [5]",
+      "expected": "0"
+    },
+    {
+      "input": "[7, 7, 7, 7, 7], [7, 7, 7, 7, 7]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 2, 3, 6, 8, 10], [3, 6, 8, 10, 0, 2]",
+      "expected": "13"
+    },
+    {
+      "input": "[10, 7, 6, 5, 4, 0], [6, 5, 4, 0, 10, 7]",
+      "expected": "12"
+    },
+    {
+      "input": "[108, 216, 108, 216, 81, 216, 108, 216, 54], [108, 216, 81, 216, 108, 216, 54, 108, 216]",
+      "expected": "270"
+    }
+  ]
+}

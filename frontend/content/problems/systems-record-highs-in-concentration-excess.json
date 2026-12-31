@@ -1,0 +1,52 @@
+{
+  "position": 372,
+  "slug": "systems-record-highs-in-concentration-excess",
+  "title": "Record Highs in Concentration Excess",
+  "summary": "Concentration Excess. Count samples strictly larger than all earlier samples. The first sample always counts.",
+  "topic": "Risk",
+  "difficulty": "Easy",
+  "description": [
+    "A portfolio is built one holding at a time. The desk permits the largest holding to be at most 25% of total portfolio value. After each addition, sample four times the largest holding minus portfolio value, floored at zero. Inputs are holding values in dollars.",
+    "Count samples strictly larger than all earlier samples. The first sample always counts."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in weight are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Keep the largest holding and portfolio value so the test can use integer arithmetic. Compare against the peak before updating it.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsRecordHighsInConcentrationExcess(\n    const std::vector<long long>& weight) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsRecordHighsInConcentrationExcess(\n    const std::vector<long long>& weight) {\n    const int n = static_cast<int>(weight.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long portfolio = 0, largest = 0;\n    for (int i = 0; i < n; ++i) {\n        portfolio += weight[i];\n        largest = std::max(largest, weight[i]);\n        samples.push_back(std::max(0LL, 4 * largest - portfolio));\n    }\n\n    long long peak = -1;\n    int records = 0;\n    for (long long value : samples) {\n        if (value > peak) {\n            ++records;\n            peak = value;\n        }\n    }\n    return records;\n}",
+  "explanation": "Keep the largest holding and portfolio value so the test can use integer arithmetic. The first example produces the sample sequence [3, 32, 21, 16, 13, 12]. Scan while maintaining the largest sample seen. A tie with an earlier peak adds no record. For the example, the result is 2.",
+  "functionName": "systemsRecordHighsInConcentrationExcess",
+  "cases": [
+    {
+      "input": "[1, 11, 11, 5, 3, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[0]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49]",
+      "expected": "4"
+    },
+    {
+      "input": "[8, 3, 11, 7, 6]",
+      "expected": "1"
+    },
+    {
+      "input": "[76, 64, 95, 27, 55, 16, 75, 38]",
+      "expected": "1"
+    },
+    {
+      "input": "[31, 47, 7]",
+      "expected": "2"
+    }
+  ]
+}

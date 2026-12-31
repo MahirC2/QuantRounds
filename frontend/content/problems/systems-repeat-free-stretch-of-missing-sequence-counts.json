@@ -1,0 +1,52 @@
+{
+  "position": 607,
+  "slug": "systems-repeat-free-stretch-of-missing-sequence-counts",
+  "title": "Repeat-Free Stretch of Missing Sequence Counts",
+  "summary": "Missing Sequence Counts. Return the length of the longest contiguous stretch containing no repeated reading.",
+  "topic": "Networking",
+  "difficulty": "Hard",
+  "description": [
+    "Sequence numbers begin at one. Packets can arrive out of order and can be duplicated. After every arrival, count the sequence numbers from one through the highest number observed so far that have never arrived. Record this count.",
+    "Return the length of the longest contiguous stretch containing no repeated reading."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in sequence are 1 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "The response depends on the highest observed sequence number and the number of distinct arrivals. Remember the last occurrence of every reading and move the left boundary only forward.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long systemsRepeatFreeStretchOfMissingSequenceCounts(\n    const std::vector<long long>& sequence) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long systemsRepeatFreeStretchOfMissingSequenceCounts(\n    const std::vector<long long>& sequence) {\n    const int n = static_cast<int>(sequence.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::set<long long> observed;\n    long long largest = 0;\n    for (int i = 0; i < n; ++i) {\n        largest = std::max(largest, sequence[i]);\n        observed.insert(sequence[i]);\n        samples.push_back(largest - static_cast<long long>(observed.size()));\n    }\n\n    std::map<long long, int> nextStart;\n    int left = 0, best = 0;\n    for (int i = 0; i < n; ++i) {\n        left = std::max(left, nextStart[samples[i]]);\n        nextStart[samples[i]] = i + 1;\n        best = std::max(best, i - left + 1);\n    }\n    return best;\n}",
+  "explanation": "The response depends on the highest observed sequence number and the number of distinct arrivals. The first example produces the sample sequence [0, 2, 1, 3, 2, 1]. Maintain the earliest possible start of a duplicate-free suffix. A repeat pushes the start past its previous occurrence if that occurrence is still inside. A map gives O(n log n) time. For the example, the result is 4.",
+  "functionName": "systemsRepeatFreeStretchOfMissingSequenceCounts",
+  "cases": [
+    {
+      "input": "[1, 4, 2, 7, 3, 6]",
+      "expected": "4"
+    },
+    {
+      "input": "[1]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 3, 3, 5, 2, 4, 5, 1, 6]",
+      "expected": "3"
+    },
+    {
+      "input": "[2, 1, 1, 3, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[3, 2, 2, 6, 5, 2, 2, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "[1, 3, 5]",
+      "expected": "3"
+    }
+  ]
+}

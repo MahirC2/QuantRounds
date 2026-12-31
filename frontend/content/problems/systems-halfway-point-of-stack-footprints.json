@@ -1,0 +1,52 @@
+{
+  "position": 455,
+  "slug": "systems-halfway-point-of-stack-footprints",
+  "title": "Halfway Point of Stack Footprints",
+  "summary": "Stack Footprints. Return the first zero-based index at which the inclusive prefix sum reaches at least half of the total. If the total is zero, return zero.",
+  "topic": "Data Structures",
+  "difficulty": "Easy",
+  "description": [
+    "A positive event pushes a frame with that many bytes. Any nonpositive event pops the most recent frame, if one exists, regardless of the event’s magnitude. The stack starts empty. Record the total bytes on the stack after each event.",
+    "Return the first zero-based index at which the inclusive prefix sum reaches at least half of the total. If the total is zero, return zero."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in event are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Maintain the total alongside a stack of sizes so popping can subtract the exact released size. Compare twice the running sum against the final sum.",
+  "starter": "#include <numeric>\n#include <vector>\n\nlong long systemsHalfwayPointOfStackFootprints(\n    const std::vector<long long>& event) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <numeric>\n#include <vector>\n\nlong long systemsHalfwayPointOfStackFootprints(\n    const std::vector<long long>& event) {\n    const int n = static_cast<int>(event.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::vector<long long> frames;\n    long long bytes = 0;\n    for (int i = 0; i < n; ++i) {\n        if (event[i] > 0) {\n            frames.push_back(event[i]);\n            bytes += event[i];\n        } else if (!frames.empty()) {\n            bytes -= frames.back();\n            frames.pop_back();\n        }\n        samples.push_back(bytes);\n    }\n\n    const long long total = std::accumulate(samples.begin(), samples.end(), 0LL);\n    long long prefix = 0;\n    for (int i = 0; i < n; ++i) {\n        prefix += samples[i];\n        if (prefix * 2 >= total) {\n            return i;\n        }\n    }\n    return n - 1;\n}",
+  "explanation": "Maintain the total alongside a stack of sizes so popping can subtract the exact released size. The first example produces the sample sequence [13, 16, 13, 15, 17, 15]. The prefix is nondecreasing because all samples are nonnegative. Stop at the first crossing, including a crossing at index zero. For the example, the result is 3.",
+  "functionName": "systemsHalfwayPointOfStackFootprints",
+  "cases": [
+    {
+      "input": "[13, 3, 0, 2, 2, -1]",
+      "expected": "3"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1]",
+      "expected": "2"
+    },
+    {
+      "input": "[13, 13, -1, 1, -4]",
+      "expected": "2"
+    },
+    {
+      "input": "[2, 5, -4, -8, 1, 5, -8, 0]",
+      "expected": "2"
+    },
+    {
+      "input": "[-1, 0, 13]",
+      "expected": "2"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "position": 519,
+  "slug": "systems-gaps-between-peaks-in-failover-latency",
+  "title": "Gaps Between Peaks in Failover Latency",
+  "summary": "Failover Latency. Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums.",
+  "topic": "Reliability",
+  "difficulty": "Medium",
+  "description": [
+    "A service starts on its primary route. Before each request, compare the two supplied latencies and switch to the alternate route only if it is at least three ticks faster than the current route. Stay on the selected route until a later comparison triggers another switch. Sample the chosen latency.",
+    "Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in primary are 0 to 1,000,000.",
+    "Values in backup are 0 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Remember the selected route, including across ties and small improvements. Update both extrema on every complete block.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInFailoverLatency(\n    const std::vector<long long>& primary,\n    const std::vector<long long>& backup,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInFailoverLatency(\n    const std::vector<long long>& primary,\n    const std::vector<long long>& backup,\n    int width) {\n    const int n = static_cast<int>(primary.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    bool onBackup = false;\n    for (int i = 0; i < n; ++i) {\n        if (onBackup && primary[i] + 3 <= backup[i]) {\n            onBackup = false;\n        } else if (!onBackup && backup[i] + 3 <= primary[i]) {\n            onBackup = true;\n        }\n        samples.push_back(onBackup ? backup[i] : primary[i]);\n    }\n\n    long long total = std::accumulate(samples.begin(), samples.begin() + width, 0LL);\n    long long low = total, high = total;\n    for (int i = width; i < n; ++i) {\n        total += samples[i] - samples[i - width];\n        low = std::min(low, total);\n        high = std::max(high, total);\n    }\n    return high - low;\n}",
+  "explanation": "Remember the selected route, including across ties and small improvements. The first example produces the sample sequence [4, 7, 0, 5, 3, 2]. Slide the window by subtracting its oldest sample and adding the incoming one. The largest and smallest rolling totals determine the range. For the example, the result is 4.",
+  "functionName": "systemsGapsBetweenPeaksInFailoverLatency",
+  "cases": [
+    {
+      "input": "[9, 7, 0, 5, 3, 2], [4, 12, 8, 3, 9, 0], 3",
+      "expected": "4"
+    },
+    {
+      "input": "[0], [0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0], 4",
+      "expected": "95"
+    },
+    {
+      "input": "[9, 6, 10, 3, 2], [1, 11, 6, 4, 0], 2",
+      "expected": "8"
+    },
+    {
+      "input": "[56, 52, 23, 38, 83, 72, 9, 89], [26, 79, 12, 11, 49, 4, 42, 41], 4",
+      "expected": "51"
+    },
+    {
+      "input": "[34, 79, 47], [0, 39, 48], 1",
+      "expected": "48"
+    }
+  ]
+}

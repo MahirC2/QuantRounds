@@ -1,0 +1,53 @@
+{
+  "position": 437,
+  "slug": "systems-alternating-moves-in-wire-byte-counts",
+  "title": "Alternating Moves in Wire Byte Counts",
+  "summary": "Wire Byte Counts. Find the longest contiguous run in which consecutive changes are nonzero and alternate sign. A single sample has length one.",
+  "topic": "Networking",
+  "difficulty": "Medium",
+  "description": [
+    "Each logical message is split into the fewest possible frames, each with at most mtu[i] payload bytes. Every frame adds 24 bytes of overhead outside this limit. Sample the total wire bytes for each message.",
+    "Find the longest contiguous run in which consecutive changes are nonzero and alternate sign. A single sample has length one."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in payload are 1 to 1,000,000.",
+    "Values in mtu are 1 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Round the frame count up and include overhead for the last partial frame. Store the sign of the last move. A repeated direction can still start a fresh two-sample run.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsAlternatingMovesInWireByteCounts(\n    const std::vector<long long>& payload,\n    const std::vector<long long>& mtu) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsAlternatingMovesInWireByteCounts(\n    const std::vector<long long>& payload,\n    const std::vector<long long>& mtu) {\n    const int n = static_cast<int>(payload.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        const long long frames = (payload[i] + mtu[i] - 1) / mtu[i];\n        samples.push_back(payload[i] + 24 * frames);\n    }\n\n    int sign = 0, run = 1, longest = 1;\n    for (int i = 1; i < n; ++i) {\n        const int next = (samples[i] > samples[i - 1]) - (samples[i] < samples[i - 1]);\n        if (next == 0) {\n            run = 1;\n        } else {\n            run = next == -sign ? run + 1 : 2;\n        }\n        sign = next;\n        longest = std::max(longest, run);\n    }\n    return longest;\n}",
+  "explanation": "Round the frame count up and include overhead for the last partial frame. The first example produces the sample sequence [33, 29, 26, 25, 27, 25]. A tie resets to length one. An opposite sign extends the run and a repeated sign restarts with the last two samples. For the example, the result is 4.",
+  "functionName": "systemsAlternatingMovesInWireByteCounts",
+  "cases": [
+    {
+      "input": "[9, 5, 2, 1, 3, 1], [10, 5, 8, 11, 12, 8]",
+      "expected": "4"
+    },
+    {
+      "input": "[1], [1]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 8, 16, 32, 64, 1, 4096, 32, 3], [3, 32, 4096, 1, 64, 32, 16, 8, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[10, 6, 11, 11, 5], [6, 1, 7, 5, 10]",
+      "expected": "5"
+    },
+    {
+      "input": "[85, 3, 72, 15, 46, 101, 55, 23], [13, 2, 2, 33, 80, 65, 95, 9]",
+      "expected": "5"
+    },
+    {
+      "input": "[82, 65, 91], [42, 56, 22]",
+      "expected": "3"
+    }
+  ]
+}

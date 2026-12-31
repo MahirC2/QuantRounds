@@ -47,7 +47,8 @@ export function traderRating(firstCorrectAt: ReadonlyMap<string, string>, now: D
 export function skillProfile(problems: readonly ProblemSummary[], codingSolved: ReadonlySet<string>, tradingDone: ReadonlySet<string>) {
   const systems = new Set(['Market Data', 'Networking', 'Trading Systems', 'Order Books'])
   const mathematics = traderDrills.filter(drill =>
-    drill.topic === 'Probability' || drill.topic === 'Expected value' || drill.topic === 'Statistics').map(drill => drill.id)
+    drill.id.startsWith('math-') || drill.topic === 'Probability' ||
+    drill.topic === 'Expected value' || drill.topic === 'Statistics').map(drill => drill.id)
   function count(label: string, ids: readonly string[], completed: ReadonlySet<string>) {
     return { label, total: ids.length, completed: ids.filter(id => completed.has(id)).length }
   }

@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsMedianAdjustmentForDuplicateBacklogs",
+  "cases": [
+    {
+      "input": "[1000000]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 2, 5, 4, 3, 2, 1000000, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[1, 9, 2, 9, 1, 3, 3, 1, 1, 1, 6, 2]",
+      "expected": "26"
+    },
+    {
+      "input": "[2, 5, 1, 2, 2, 6, 6]",
+      "expected": "7"
+    },
+    {
+      "input": "[2, 2, 7, 2, 2, 4, 6, 2, 3, 3, 1, 3, 2]",
+      "expected": "21"
+    }
+  ]
+}

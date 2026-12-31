@@ -1,0 +1,52 @@
+{
+  "position": 538,
+  "slug": "systems-pairwise-dispersion-of-four-day-loss-reserves",
+  "title": "Pairwise Dispersion of Four-Day Loss Reserves",
+  "summary": "Four-Day Loss Reserves. Sum the absolute difference over every unordered pair of distinct sample indices.",
+  "topic": "Risk",
+  "difficulty": "Medium",
+  "description": [
+    "A desk reserves cash for each losing day independently. Sample the total absolute losses over the latest four days including today, using all available days during start-up. Gains do not offset losses.",
+    "Sum the absolute difference over every unordered pair of distinct sample indices."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in pnl are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "A losing day enters the reserve once and expires four days later. Sort the samples and group pair contributions by their larger endpoint.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsPairwiseDispersionOfFourDayLossReserves(\n    const std::vector<long long>& pnl) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsPairwiseDispersionOfFourDayLossReserves(\n    const std::vector<long long>& pnl) {\n    const int n = static_cast<int>(pnl.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long reserve = 0;\n    for (int i = 0; i < n; ++i) {\n        reserve += std::max(0LL, -pnl[i]);\n        if (i >= 4) {\n            reserve -= std::max(0LL, -pnl[i - 4]);\n        }\n        samples.push_back(reserve);\n    }\n\n    std::sort(samples.begin(), samples.end());\n    long long prefix = 0, total = 0;\n    for (int i = 0; i < n; ++i) {\n        total += i * samples[i] - prefix;\n        prefix += samples[i];\n    }\n    return total;\n}",
+  "explanation": "A losing day enters the reserve once and expires four days later. The first example produces the sample sequence [1, 9, 9, 13, 13, 5]. After sorting, the contribution at index i is i times its value minus the sum of all earlier values. A running prefix avoids a quadratic loop. For the example, the result is 84.",
+  "functionName": "systemsPairwiseDispersionOfFourDayLossReserves",
+  "cases": [
+    {
+      "input": "[-1, -8, 0, -4, -1, 13]",
+      "expected": "84"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1]",
+      "expected": "132"
+    },
+    {
+      "input": "[5, 5, 13, 3, 0]",
+      "expected": "0"
+    },
+    {
+      "input": "[-8, 1, 0, 3, 13, -1, -1, 1]",
+      "expected": "115"
+    },
+    {
+      "input": "[13, 1, 5]",
+      "expected": "0"
+    }
+  ]
+}

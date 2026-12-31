@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsOrderedGrowthInConcentrationExcess",
+  "cases": [
+    {
+      "input": "[1000000]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1000000, 1000000, 1000000, 1000000, 1, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[41, 8, 95, 75, 76, 10, 75, 58, 56, 80, 8, 28]",
+      "expected": "2"
+    },
+    {
+      "input": "[0, 4, 8, 5, 6, 0, 11]",
+      "expected": "3"
+    },
+    {
+      "input": "[42, 85, 102, 60, 6, 76, 69, 16, 79, 99, 78, 97, 91]",
+      "expected": "2"
+    }
+  ]
+}

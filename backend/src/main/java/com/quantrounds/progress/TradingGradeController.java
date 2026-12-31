@@ -103,7 +103,8 @@ class TradingGradeController {
         double scale = percent && parts.length == 2 && !explicitPercent ? 100 : 1;
         double value = numerator / denominator * scale;
         if (!Double.isFinite(value)) return "invalid";
-        return Math.abs(value - key.answer()) < 1e-9 ? "correct" : "incorrect";
+        double tolerance = key.answer() == 0 ? 1e-9 : Math.min(1e-9, Math.abs(key.answer()) * 1e-6);
+        return Math.abs(value - key.answer()) < tolerance ? "correct" : "incorrect";
     }
 
     private static ResponseEntity<Grade> reject(int status) {

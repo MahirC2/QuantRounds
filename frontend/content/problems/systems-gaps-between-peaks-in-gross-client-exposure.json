@@ -1,0 +1,54 @@
+{
+  "position": 479,
+  "slug": "systems-gaps-between-peaks-in-gross-client-exposure",
+  "title": "Gaps Between Peaks in Gross Client Exposure",
+  "summary": "Gross Client Exposure. Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums.",
+  "topic": "Risk",
+  "difficulty": "Hard",
+  "description": [
+    "Each client starts flat. An event adds change[i] to that client’s signed position. Record the sum of absolute positions over all clients after the event. Opposing positions in different accounts cannot offset each other.",
+    "Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in client are 1 to 1,000,000.",
+    "Values in change are −1,000,000 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Only one term of the gross exposure changes per update. Update both extrema on every complete block.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <map>\n#include <numeric>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInGrossClientExposure(\n    const std::vector<long long>& client,\n    const std::vector<long long>& change,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <map>\n#include <numeric>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInGrossClientExposure(\n    const std::vector<long long>& client,\n    const std::vector<long long>& change,\n    int width) {\n    const int n = static_cast<int>(client.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<long long, long long> positions;\n    long long gross = 0;\n    for (int i = 0; i < n; ++i) {\n        long long& position = positions[client[i]];\n        gross -= std::abs(position);\n        position += change[i];\n        gross += std::abs(position);\n        samples.push_back(gross);\n    }\n\n    long long total = std::accumulate(samples.begin(), samples.begin() + width, 0LL);\n    long long low = total, high = total;\n    for (int i = width; i < n; ++i) {\n        total += samples[i] - samples[i - width];\n        low = std::min(low, total);\n        high = std::max(high, total);\n    }\n    return high - low;\n}",
+  "explanation": "Only one term of the gross exposure changes per update. The first example produces the sample sequence [4, 6, 8, 13, 15, 14]. Slide the window by subtracting its oldest sample and adding the incoming one. The largest and smallest rolling totals determine the range. For the example, the result is 24.",
+  "functionName": "systemsGapsBetweenPeaksInGrossClientExposure",
+  "cases": [
+    {
+      "input": "[5, 9, 9, 3, 1, 1], [-4, 2, 2, 5, 2, -1], 3",
+      "expected": "24"
+    },
+    {
+      "input": "[1], [0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 3, 3, 5, 2, 4, 5, 1, 6], [-1, 1, 1, 0, 8, -4, -3, 4, 3], 4",
+      "expected": "67"
+    },
+    {
+      "input": "[3, 4, 5, 9, 6], [13, 2, 2, 5, -8], 2",
+      "expected": "24"
+    },
+    {
+      "input": "[1, 6, 1, 2, 1, 1, 1, 5], [1, -1, 13, 5, 13, -8, 3, 3], 4",
+      "expected": "79"
+    },
+    {
+      "input": "[2, 1, 3], [1, 3, 3], 1",
+      "expected": "6"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "position": 410,
+  "slug": "systems-first-peak-in-checkpoint-replay-work",
+  "title": "First Peak in Checkpoint Replay Work",
+  "summary": "Checkpoint Replay Work. Return the zero-based index of the first maximum sample.",
+  "topic": "Reliability",
+  "difficulty": "Easy",
+  "description": [
+    "Append work[i] units of recovery work to an initially empty redo log. If checkpoint[i] is one, commit all accumulated work including this event and clear the log. Sample the amount of work that would need replay after that event.",
+    "Return the zero-based index of the first maximum sample."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in checkpoint are either 0 or 1.",
+    "Values in work are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "A checkpoint clears the whole running total, including work just added. Only replace a candidate when the next value is strictly larger.",
+  "starter": "#include <vector>\n\nlong long systemsFirstPeakInCheckpointReplayWork(\n    const std::vector<long long>& checkpoint,\n    const std::vector<long long>& work) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <vector>\n\nlong long systemsFirstPeakInCheckpointReplayWork(\n    const std::vector<long long>& checkpoint,\n    const std::vector<long long>& work) {\n    const int n = static_cast<int>(checkpoint.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long redo = 0;\n    for (int i = 0; i < n; ++i) {\n        redo += work[i];\n        if (checkpoint[i]) {\n            redo = 0;\n        }\n        samples.push_back(redo);\n    }\n\n    int peak = 0;\n    for (int i = 1; i < n; ++i) {\n        if (samples[i] > samples[peak]) {\n            peak = i;\n        }\n    }\n    return peak;\n}",
+  "explanation": "A checkpoint clears the whole running total, including work just added. The first example produces the sample sequence [7, 0, 3, 5, 0, 0]. A strict comparison keeps the first occurrence on a tie. One pass suffices. For the example, the result is 0.",
+  "functionName": "systemsFirstPeakInCheckpointReplayWork",
+  "cases": [
+    {
+      "input": "[0, 1, 0, 0, 1, 1], [7, 3, 3, 2, 2, 7]",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 0, 0, 0, 1, 0, 1, 0], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 1, 1, 1, 0], [2, 8, 7, 11, 11]",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 0, 1, 1, 1, 1, 0, 1], [54, 53, 16, 12, 36, 45, 108, 95]",
+      "expected": "6"
+    },
+    {
+      "input": "[0, 1, 0], [39, 66, 18]",
+      "expected": "0"
+    }
+  ]
+}

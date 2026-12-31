@@ -1,6 +1,6 @@
 # QuantRounds
 
-A C++ practice site for quant developer and high-frequency trading interviews.
+A practice site for quant developer and trader interviews with 700 C++ challenges and 2,000 graded Trading questions.
 
 Start with **Market Data Gap**, where receiving messages 101, 102, and 104 should flag 103. Run the starter code to see the failing cases, implement the function, then compare your approach with the reference solution. All challenges work as a guest. Accounts support optional GitHub and Google sign-in.
 

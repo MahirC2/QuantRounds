@@ -1,0 +1,55 @@
+{
+  "position": 311,
+  "slug": "stream-active-price-levels-recovery-debt",
+  "title": "Active Price Levels Recovery Debt",
+  "summary": "Active Price Levels. Each observation below threshold starts a separate timer. It runs until the first later observation at or above threshold, or one step past the final event if no such observation arrives. Sum all timer durations in event steps.",
+  "topic": "Order Books",
+  "difficulty": "Hard",
+  "description": [
+    "Each event moves an existing order ID to a new price or introduces it if unseen. All other orders retain their prices. Record how many distinct price levels have at least one order after each event.",
+    "Each observation below threshold starts a separate timer. It runs until the first later observation at or above threshold, or one step past the final event if no such observation arrives. Sum all timer durations in event steps.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "order takes values from 1 to 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "threshold is an integer from −10¹² to 10¹².",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "At every event below the boundary, all outstanding timers accrue another step, including a newly opened timer.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long streamActivePriceLevelsRecoveryDebt(\n    const std::vector<int>& order,\n    const std::vector<int>& price,\n    long long threshold) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long streamActivePriceLevelsRecoveryDebt(\n    const std::vector<int>& order,\n    const std::vector<int>& price,\n    long long threshold) {\n    const int n = static_cast<int>(order.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<int, int> priceByOrder, ordersAtPrice;\n    for (int i = 0; i < n; ++i) {\n        int& old = priceByOrder[order[i]];\n        if (old != 0 && --ordersAtPrice[old] == 0) ordersAtPrice.erase(old);\n        old = price[i];\n        ++ordersAtPrice[old];\n        samples.push_back(ordersAtPrice.size());\n    }\n\n    long long active = 0, total = 0;\n    for (long long value : samples) {\n        active = value < threshold ? active + 1 : 0;\n        total += active;\n    }\n    return total;\n}",
+  "explanation": "Track both the price per order and number of orders per price. Delete empty levels on replacement. Maintain the number of running timers, resetting it when the threshold is reached. Summing this count after each update gives the total number of timer steps. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamActivePriceLevelsRecoveryDebt",
+  "cases": [
+    {
+      "input": "[4, 1, 2, 1, 4, 1, 3], [12, 6, 11, 8, 13, 4, 11], 3",
+      "expected": "3"
+    },
+    {
+      "input": "[], [], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[1], [8], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 3, 3, 3, 3], [10, 10, 10, 10, 10], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 2, 4, 2, 2, 4], [3, 5, 6, 9, 11, 13], 3",
+      "expected": "3"
+    },
+    {
+      "input": "[2, 1, 2, 2, 2, 3], [13, 10, 9, 8, 7, 3], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[2, 4, 3, 4, 2, 4, 4, 2, 4], [7, 11, 7, 11, 6, 11, 7, 11, 5], 2",
+      "expected": "1"
+    }
+  ]
+}

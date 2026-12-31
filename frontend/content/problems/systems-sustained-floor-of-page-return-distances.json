@@ -1,0 +1,52 @@
+{
+  "position": 657,
+  "slug": "systems-sustained-floor-of-page-return-distances",
+  "title": "Sustained Floor of Page Return Distances",
+  "summary": "Page Return Distances. For any nonempty contiguous interval, multiply its length by its minimum sample. Return the greatest such product.",
+  "topic": "Performance",
+  "difficulty": "Hard",
+  "description": [
+    "A profiler receives byte addresses with 4,096-byte pages starting from address zero. On a revisit to a page, sample the difference between the current index and the previous visit index for that page. Record zero on a first visit.",
+    "For any nonempty contiguous interval, multiply its length by its minimum sample. Return the greatest such product."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in address are 0 to 1,000,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Index the last occurrence map by page number rather than by raw address. For each possible minimum, look for the widest consecutive span in which no reading falls below it.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long systemsSustainedFloorOfPageReturnDistances(\n    const std::vector<long long>& address) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long systemsSustainedFloorOfPageReturnDistances(\n    const std::vector<long long>& address) {\n    const int n = static_cast<int>(address.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<long long, int> previous;\n    for (int i = 0; i < n; ++i) {\n        const long long page = address[i] / 4096;\n        auto found = previous.find(page);\n        samples.push_back(found == previous.end() ? 0 : i - found->second);\n        previous[page] = i;\n    }\n\n    std::vector<int> stack;\n    long long best = 0;\n    for (int i = 0; i <= n; ++i) {\n        const long long height = i == n ? 0 : samples[i];\n        while (!stack.empty() && samples[stack.back()] >= height) {\n            const long long floor = samples[stack.back()];\n            stack.pop_back();\n            const int left = stack.empty() ? 0 : stack.back() + 1;\n            best = std::max(best, floor * (i - left));\n        }\n        if (i < n) {\n            stack.push_back(i);\n        }\n    }\n    return best;\n}",
+  "explanation": "Index the last occurrence map by page number rather than by raw address. The first example produces the sample sequence [0, 0, 1, 0, 1, 1]. A stack holds indices in increasing order of height. Popping a height reveals its left boundary, and the current index supplies the exclusive right boundary. A final zero closes all positive spans. For the example, the result is 2.",
+  "functionName": "systemsSustainedFloorOfPageReturnDistances",
+  "cases": [
+    {
+      "input": "[16394, 8202, 8202, 12288, 16382, 16382]",
+      "expected": "2"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "[0, 4095, 4096, 8191, 8192, 4095, 0, 32768, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 10, 0, 20480, 20478]",
+      "expected": "2"
+    },
+    {
+      "input": "[12287, 12287, 24574, 16384, 8193, 12286, 4106, 8193]",
+      "expected": "3"
+    },
+    {
+      "input": "[0, 12286, 8193]",
+      "expected": "1"
+    }
+  ]
+}

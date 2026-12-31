@@ -1,0 +1,53 @@
+{
+  "position": 478,
+  "slug": "systems-budgeted-run-of-equity-drawdowns",
+  "title": "Budgeted Run of Equity Drawdowns",
+  "summary": "Equity Drawdowns. Find the longest contiguous run with sum at most budget. Return zero if every sample exceeds the budget.",
+  "topic": "Risk",
+  "difficulty": "Medium",
+  "description": [
+    "An account starts with equity zero. Add pnl[i] to equity at each close. Record the gap between the highest equity reached so far, including the starting balance, and current equity.",
+    "Find the longest contiguous run with sum at most budget. Return zero if every sample exceeds the budget."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in pnl are −1,000,000 to 1,000,000.",
+    "0 ≤ budget ≤ 10¹⁵.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Compare each cumulative balance with its historical peak. Use nonnegative samples to move a left boundary in one direction.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsBudgetedRunOfEquityDrawdowns(\n    const std::vector<long long>& pnl,\n    long long budget) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsBudgetedRunOfEquityDrawdowns(\n    const std::vector<long long>& pnl,\n    long long budget) {\n    const int n = static_cast<int>(pnl.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long equity = 0, peak = 0;\n    for (int i = 0; i < n; ++i) {\n        equity += pnl[i];\n        peak = std::max(peak, equity);\n        samples.push_back(peak - equity);\n    }\n\n    int left = 0, best = 0;\n    long long sum = 0;\n    for (int right = 0; right < n; ++right) {\n        sum += samples[right];\n        while (sum > budget) {\n            sum -= samples[left++];\n        }\n        best = std::max(best, right - left + 1);\n    }\n    return best;\n}",
+  "explanation": "Compare each cumulative balance with its historical peak. The first example produces the sample sequence [0, 0, 4, 12, 12, 20]. Add each new reading and evict readings from the left until the sum fits. Each reading enters and leaves at most once, so the scan is linear. For the example, the result is 3.",
+  "functionName": "systemsBudgetedRunOfEquityDrawdowns",
+  "cases": [
+    {
+      "input": "[13, 5, -4, -8, 0, -8], 4",
+      "expected": "3"
+    },
+    {
+      "input": "[0], 0",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], 0",
+      "expected": "4"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1], 10",
+      "expected": "8"
+    },
+    {
+      "input": "[2, 5, 5, 2, 5], 0",
+      "expected": "5"
+    },
+    {
+      "input": "[-8, -1, 0, 1, 1, -1, -4, 3], 12",
+      "expected": "1"
+    },
+    {
+      "input": "[1, -4, -4], 13",
+      "expected": "3"
+    }
+  ]
+}

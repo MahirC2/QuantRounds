@@ -1,0 +1,54 @@
+{
+  "position": 599,
+  "slug": "systems-exact-total-runs-in-simd-lane-waste",
+  "title": "Exact-Total Runs in SIMD Lane Waste",
+  "summary": "SIMD Lane Waste. Count the nonempty contiguous segments whose sum equals budget. Include overlapping segments and distinct segments with equal values.",
+  "topic": "Performance",
+  "difficulty": "Hard",
+  "description": [
+    "Each independent kernel invocation processes elements[i] items in groups of lanes[i]. The last group is masked if incomplete. Record the number of inactive lanes in that invocation.",
+    "Count the nonempty contiguous segments whose sum equals budget. Include overlapping segments and distinct segments with equal values."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in elements are 1 to 1,000,000.",
+    "Values in lanes are powers of two from 1 to 64 inclusive.",
+    "0 ≤ budget ≤ 10¹⁵.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "A full final group has zero unused lanes. Subtract budget from the current prefix sum and count earlier occurrences of that difference.",
+  "starter": "#include <map>\n#include <vector>\n\nlong long systemsExactTotalRunsInSimdLaneWaste(\n    const std::vector<long long>& elements,\n    const std::vector<long long>& lanes,\n    long long budget) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <map>\n#include <vector>\n\nlong long systemsExactTotalRunsInSimdLaneWaste(\n    const std::vector<long long>& elements,\n    const std::vector<long long>& lanes,\n    long long budget) {\n    const int n = static_cast<int>(elements.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        const long long groups = (elements[i] + lanes[i] - 1) / lanes[i];\n        samples.push_back(groups * lanes[i] - elements[i]);\n    }\n\n    std::map<long long, int> seen;\n    seen[0] = 1;\n    long long prefix = 0, count = 0;\n    for (long long value : samples) {\n        prefix += value;\n        count += seen[prefix - budget];\n        ++seen[prefix];\n    }\n    return count;\n}",
+  "explanation": "A full final group has zero unused lanes. The first example produces the sample sequence [0, 31, 2, 0, 54, 1]. Seed the prefix frequency table with the empty prefix. Look up the required earlier prefix before recording the new one. This order excludes empty segments even for zero budget. For the example, the result is 4.",
+  "functionName": "systemsExactTotalRunsInSimdLaneWaste",
+  "cases": [
+    {
+      "input": "[12, 1, 6, 2, 10, 7], [1, 32, 4, 2, 64, 4], 33",
+      "expected": "4"
+    },
+    {
+      "input": "[1], [1], 0",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 0",
+      "expected": "10"
+    },
+    {
+      "input": "[1, 8, 16, 32, 64, 1, 4096, 32, 3], [64, 8, 2, 2, 64, 32, 16, 4, 1], 0",
+      "expected": "16"
+    },
+    {
+      "input": "[2, 1, 3, 2, 12], [4, 1, 16, 4, 32], 0",
+      "expected": "1"
+    },
+    {
+      "input": "[9, 2, 24, 52, 98, 24, 3, 43], [16, 4, 16, 16, 4, 32, 4, 1], 12",
+      "expected": "1"
+    },
+    {
+      "input": "[81, 28, 13], [4, 64, 4], 43",
+      "expected": "0"
+    }
+  ]
+}

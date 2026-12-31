@@ -1,0 +1,52 @@
+{
+  "position": 382,
+  "slug": "systems-record-highs-in-decoder-residues",
+  "title": "Record Highs in Decoder Residues",
+  "summary": "Decoder Residues. Count samples strictly larger than all earlier samples. The first sample always counts.",
+  "topic": "Networking",
+  "difficulty": "Easy",
+  "description": [
+    "An initially empty decoder receives received[i] additional bytes and emits as many complete 48-byte records as possible. Sample the number of bytes left in the decoder after each event.",
+    "Count samples strictly larger than all earlier samples. The first sample always counts."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in received are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "A partial record can span any number of consecutive reads. Compare against the peak before updating it.",
+  "starter": "#include <vector>\n\nlong long systemsRecordHighsInDecoderResidues(\n    const std::vector<long long>& received) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <vector>\n\nlong long systemsRecordHighsInDecoderResidues(\n    const std::vector<long long>& received) {\n    const int n = static_cast<int>(received.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long remaining = 0;\n    for (int i = 0; i < n; ++i) {\n        remaining = (remaining + received[i]) % 48;\n        samples.push_back(remaining);\n    }\n\n    long long peak = -1;\n    int records = 0;\n    for (long long value : samples) {\n        if (value > peak) {\n            ++records;\n            peak = value;\n        }\n    }\n    return records;\n}",
+  "explanation": "A partial record can span any number of consecutive reads. The first example produces the sample sequence [0, 4, 6, 11, 14, 22]. Scan while maintaining the largest sample seen. A tie with an earlier peak adds no record. For the example, the result is 6.",
+  "functionName": "systemsRecordHighsInDecoderResidues",
+  "cases": [
+    {
+      "input": "[0, 4, 2, 5, 3, 8]",
+      "expected": "6"
+    },
+    {
+      "input": "[0]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49]",
+      "expected": "4"
+    },
+    {
+      "input": "[12, 0, 5, 9, 12]",
+      "expected": "4"
+    },
+    {
+      "input": "[110, 62, 101, 72, 21, 106, 43, 40]",
+      "expected": "4"
+    },
+    {
+      "input": "[106, 91, 4]",
+      "expected": "1"
+    }
+  ]
+}

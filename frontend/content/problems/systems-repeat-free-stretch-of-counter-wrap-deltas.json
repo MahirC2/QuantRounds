@@ -1,0 +1,52 @@
+{
+  "position": 602,
+  "slug": "systems-repeat-free-stretch-of-counter-wrap-deltas",
+  "title": "Repeat-Free Stretch of Counter Wrap Deltas",
+  "summary": "Counter Wrap Deltas. Return the length of the longest contiguous stretch containing no repeated reading.",
+  "topic": "Performance",
+  "difficulty": "Medium",
+  "description": [
+    "A 16-bit cycle counter starts at zero. Between consecutive snapshots it advances by at most 65,535 cycles. Record each interval’s actual cycle count including the first interval. The counter wraps back to zero after 65,535.",
+    "Return the length of the longest contiguous stretch containing no repeated reading."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in counter are 0 to 65,535.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Compute the nonnegative modular difference from the preceding reading. Remember the last occurrence of every reading and move the left boundary only forward.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long systemsRepeatFreeStretchOfCounterWrapDeltas(\n    const std::vector<long long>& counter) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long systemsRepeatFreeStretchOfCounterWrapDeltas(\n    const std::vector<long long>& counter) {\n    const int n = static_cast<int>(counter.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long previous = 0;\n    for (int i = 0; i < n; ++i) {\n        samples.push_back((counter[i] - previous + 65536) % 65536);\n        previous = counter[i];\n    }\n\n    std::map<long long, int> nextStart;\n    int left = 0, best = 0;\n    for (int i = 0; i < n; ++i) {\n        left = std::max(left, nextStart[samples[i]]);\n        nextStart[samples[i]] = i + 1;\n        best = std::max(best, i - left + 1);\n    }\n    return best;\n}",
+  "explanation": "Compute the nonnegative modular difference from the preceding reading. The first example produces the sample sequence [4, 65535, 252, 65285, 27, 65509]. Maintain the earliest possible start of a duplicate-free suffix. A repeat pushes the start past its previous occurrence if that occurrence is still inside. A map gives O(n log n) time. For the example, the result is 6.",
+  "functionName": "systemsRepeatFreeStretchOfCounterWrapDeltas",
+  "cases": [
+    {
+      "input": "[4, 3, 255, 4, 31, 4]",
+      "expected": "6"
+    },
+    {
+      "input": "[0]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[65534, 65535, 0, 0, 1, 3, 7, 0, 65535]",
+      "expected": "6"
+    },
+    {
+      "input": "[1024, 31, 65535, 3, 4]",
+      "expected": "5"
+    },
+    {
+      "input": "[4, 255, 3, 1, 1, 1, 0, 1]",
+      "expected": "5"
+    },
+    {
+      "input": "[1, 255, 0]",
+      "expected": "3"
+    }
+  ]
+}

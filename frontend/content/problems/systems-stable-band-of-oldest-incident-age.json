@@ -1,0 +1,53 @@
+{
+  "position": 686,
+  "slug": "systems-stable-band-of-oldest-incident-age",
+  "title": "Stable Band of Oldest Incident Age",
+  "summary": "Oldest Incident Age. Return the length of the longest contiguous stretch where the maximum reading minus the minimum reading is at most tolerance.",
+  "topic": "Reliability",
+  "difficulty": "Hard",
+  "description": [
+    "At tick i, a positive event opens an incident with that ID if it is not already open. A negative event closes the corresponding positive ID if open. Zero is a heartbeat. After each event, record the age in ticks of the oldest open incident, using zero when none are open. Initially all incidents are closed.",
+    "Return the length of the longest contiguous stretch where the maximum reading minus the minimum reading is at most tolerance."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in event are −1,000,000 to 1,000,000.",
+    "0 ≤ tolerance ≤ 10¹⁵.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Keep an ID-to-start map and an ordered set of opening ticks. Repeated opens must preserve the original tick. Maintain a multiset of the readings between two moving endpoints.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long systemsStableBandOfOldestIncidentAge(\n    const std::vector<long long>& event,\n    long long tolerance) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long systemsStableBandOfOldestIncidentAge(\n    const std::vector<long long>& event,\n    long long tolerance) {\n    const int n = static_cast<int>(event.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<long long, int> opened;\n    std::set<int> starts;\n    for (int i = 0; i < n; ++i) {\n        if (event[i] > 0) {\n            if (opened.emplace(event[i], i).second) {\n                starts.insert(i);\n            }\n        } else if (event[i] < 0) {\n            auto found = opened.find(-event[i]);\n            if (found != opened.end()) {\n                starts.erase(found->second);\n                opened.erase(found);\n            }\n        }\n        samples.push_back(starts.empty() ? 0 : i - *starts.begin());\n    }\n\n    std::multiset<long long> active;\n    int left = 0, best = 0;\n    for (int i = 0; i < n; ++i) {\n        active.insert(samples[i]);\n        while (*active.rbegin() - *active.begin() > tolerance) {\n            active.erase(active.find(samples[left++]));\n        }\n        best = std::max(best, i - left + 1);\n    }\n    return best;\n}",
+  "explanation": "Keep an ID-to-start map and an ordered set of opening ticks. Repeated opens must preserve the original tick. The first example produces the sample sequence [0, 0, 1, 2, 3, 4]. Insert each new reading and remove the oldest until the two extremes fit. Removing a single occurrence preserves duplicates. The monotone endpoints and ordered multiset give an O(n log n) scan. For the example, the result is 3.",
+  "functionName": "systemsStableBandOfOldestIncidentAge",
+  "cases": [
+    {
+      "input": "[-3, 3, 1, 1, -2, 2], 1",
+      "expected": "3"
+    },
+    {
+      "input": "[0], 0",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], 0",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 2, 0, 1, -1, -1, -2, 3, 0], 1",
+      "expected": "3"
+    },
+    {
+      "input": "[-3, -1, 1, 0, -1], 0",
+      "expected": "3"
+    },
+    {
+      "input": "[3, -3, -1, -2, 1, -2, 3, -1], 0",
+      "expected": "5"
+    },
+    {
+      "input": "[0, 1, 1], 0",
+      "expected": "2"
+    }
+  ]
+}

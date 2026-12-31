@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsLongestPlateauInCounterWrapDeltas",
+  "cases": [
+    {
+      "input": "[65535]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 65535, 65535, 65535, 65535, 1, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "[255, 0, 3, 1, 65535, 255, 3, 4, 3, 65535, 4, 255]",
+      "expected": "2"
+    },
+    {
+      "input": "[1024, 4, 4, 255, 4, 3, 3]",
+      "expected": "1"
+    },
+    {
+      "input": "[31, 255, 255, 255, 1024, 31, 4, 255, 4, 31, 1, 255, 31]",
+      "expected": "2"
+    }
+  ]
+}

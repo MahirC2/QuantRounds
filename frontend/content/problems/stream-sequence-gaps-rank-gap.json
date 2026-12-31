@@ -1,0 +1,53 @@
+{
+  "position": 176,
+  "slug": "stream-sequence-gaps-rank-gap",
+  "title": "Sequence Gaps Rank Gap",
+  "summary": "Sequence Gaps. In sorted order, find the largest gap between adjacent observations. Return zero if fewer than two observations exist.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "A receiver initializes its high-water mark from the first packet. Record zero for that arrival. On each subsequent packet, count the sequence numbers strictly between the prior high-water mark and a new maximum, or zero if the maximum does not advance. Late packets never lower the mark.",
+    "In sorted order, find the largest gap between adjacent observations. Return zero if fewer than two observations exist.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "sequence takes values from 1 to 1,000,000,000.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "Sorting brings neighboring price or quantity ranks next to one another.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamSequenceGapsRankGap(\n    const std::vector<int>& sequence) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamSequenceGapsRankGap(\n    const std::vector<int>& sequence) {\n    const int n = static_cast<int>(sequence.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    int highest = 0;\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(i == 0 ? 0 : std::max(0, sequence[i] - highest - 1));\n        highest = std::max(highest, sequence[i]);\n    }\n\n    std::sort(samples.begin(), samples.end());\n    long long best = 0;\n    for (int i = 1; i < n; ++i) {\n        best = std::max(best, samples[i] - samples[i - 1]);\n    }\n    return best;\n}",
+  "explanation": "The gap is the forward jump minus one, floored at zero. Update the highest sequence only after calculating the gap. After sorting with duplicates retained, the only gaps between adjacent ranks are the differences of successive array elements. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamSequenceGapsRankGap",
+  "cases": [
+    {
+      "input": "[24, 20, 27, 26, 33, 26, 35]",
+      "expected": "3"
+    },
+    {
+      "input": "[]",
+      "expected": "0"
+    },
+    {
+      "input": "[20]",
+      "expected": "0"
+    },
+    {
+      "input": "[22, 24, 26, 28, 30]",
+      "expected": "1"
+    },
+    {
+      "input": "[15, 19, 22, 27, 31, 35]",
+      "expected": "2"
+    },
+    {
+      "input": "[25, 24, 25, 26, 27, 25]",
+      "expected": "0"
+    },
+    {
+      "input": "[19, 25, 23, 29, 26, 33, 31, 37, 33]",
+      "expected": "3"
+    }
+  ]
+}

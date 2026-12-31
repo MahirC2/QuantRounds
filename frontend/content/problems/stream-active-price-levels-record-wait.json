@@ -1,0 +1,54 @@
+{
+  "position": 269,
+  "slug": "stream-active-price-levels-record-wait",
+  "title": "Active Price Levels Record Wait",
+  "summary": "Active Price Levels. For each observation, find the next strictly greater observation. Sum the waiting times in event steps for all such pairs. Ignore observations that never see a higher value.",
+  "topic": "Order Books",
+  "difficulty": "Hard",
+  "description": [
+    "Each event moves an existing order ID to a new price or introduces it if unseen. All other orders retain their prices. Record how many distinct price levels have at least one order after each event.",
+    "For each observation, find the next strictly greater observation. Sum the waiting times in event steps for all such pairs. Ignore observations that never see a higher value.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "order takes values from 1 to 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "Retain the indices whose first larger successor is still unknown.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long streamActivePriceLevelsRecordWait(\n    const std::vector<int>& order,\n    const std::vector<int>& price) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long streamActivePriceLevelsRecordWait(\n    const std::vector<int>& order,\n    const std::vector<int>& price) {\n    const int n = static_cast<int>(order.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<int, int> priceByOrder, ordersAtPrice;\n    for (int i = 0; i < n; ++i) {\n        int& old = priceByOrder[order[i]];\n        if (old != 0 && --ordersAtPrice[old] == 0) ordersAtPrice.erase(old);\n        old = price[i];\n        ++ordersAtPrice[old];\n        samples.push_back(ordersAtPrice.size());\n    }\n\n    std::vector<int> pending;\n    long long delay = 0;\n    for (int i = 0; i < n; ++i) {\n        while (!pending.empty() && samples[pending.back()] < samples[i]) {\n            delay += i - pending.back();\n            pending.pop_back();\n        }\n        pending.push_back(i);\n    }\n    return delay;\n}",
+  "explanation": "Track both the price per order and number of orders per price. Delete empty levels on replacement. Use a stack with nonincreasing values. A new observation resolves each smaller value it pops, and each index is popped at most once. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamActivePriceLevelsRecordWait",
+  "cases": [
+    {
+      "input": "[4, 1, 2, 1, 4, 1, 3], [12, 6, 11, 8, 13, 4, 11]",
+      "expected": "2"
+    },
+    {
+      "input": "[], []",
+      "expected": "0"
+    },
+    {
+      "input": "[1], [8]",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 3, 3, 3, 3], [10, 10, 10, 10, 10]",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 2, 4, 2, 2, 4], [3, 5, 6, 9, 11, 13]",
+      "expected": "2"
+    },
+    {
+      "input": "[2, 1, 2, 2, 2, 3], [13, 10, 9, 8, 7, 3]",
+      "expected": "11"
+    },
+    {
+      "input": "[2, 4, 3, 4, 2, 4, 4, 2, 4], [7, 11, 7, 11, 6, 11, 7, 11, 5]",
+      "expected": "10"
+    }
+  ]
+}

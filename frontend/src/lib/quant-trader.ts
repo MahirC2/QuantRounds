@@ -1,5 +1,6 @@
 import type { ProblemSummary } from './problems'
 import { tradingPractice } from './trading-practice'
+import generatedCatalog from '../../content/trading-catalog.json'
 
 export const quantTraderHref = '/learn/quant-trader'
 export const marketMakingHref = quantTraderHref + '/market-making'
@@ -83,7 +84,10 @@ export const traderModules = [
 export const traderFundamentals = traderModules.flatMap(({ title: topic, drills }) =>
   drills.map(drill => ({ ...drill, topic })),
 )
-export const traderDrills = [...traderFundamentals, ...tradingPractice]
+export type TraderSummary = Omit<TraderDrill, 'hint' | 'explanation'> & { topic: string }
+
+export const originalTraderDrills = [...traderFundamentals, ...tradingPractice]
+export const traderDrills: TraderSummary[] = [...originalTraderDrills, ...generatedCatalog as TraderSummary[]]
 
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/
 
@@ -98,5 +102,6 @@ export function checkTraderAnswer(input: string, answer: number, unit?: string) 
   const scale = unit === '%' && parts.length === 2 && !explicitPercent ? 100 : 1
   const value = (numerator / denominator) * scale
   if (!Number.isFinite(value)) return 'invalid'
-  return Math.abs(value - answer) < 1e-9 ? 'correct' : 'incorrect'
+  const tolerance = answer === 0 ? 1e-9 : Math.min(1e-9, Math.abs(answer) * 1e-6)
+  return Math.abs(value - answer) < tolerance ? 'correct' : 'incorrect'
 }

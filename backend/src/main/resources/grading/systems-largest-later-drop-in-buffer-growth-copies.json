@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsLargestLaterDropInBufferGrowthCopies",
+  "cases": [
+    {
+      "input": "[1000000]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1000000, 1000000, 1000000, 1000000, 1, 1]",
+      "expected": "2000002"
+    },
+    {
+      "input": "[67, 0, 106, 64, 56, 61, 48, 65, 74, 24, 85, 36]",
+      "expected": "467"
+    },
+    {
+      "input": "[12, 12, 6, 7, 9, 5, 11]",
+      "expected": "30"
+    },
+    {
+      "input": "[49, 10, 22, 34, 11, 55, 88, 97, 86, 22, 77, 70, 94]",
+      "expected": "474"
+    }
+  ]
+}

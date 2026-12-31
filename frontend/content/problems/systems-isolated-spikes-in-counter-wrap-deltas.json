@@ -1,0 +1,52 @@
+{
+  "position": 378,
+  "slug": "systems-isolated-spikes-in-counter-wrap-deltas",
+  "title": "Isolated Spikes in Counter Wrap Deltas",
+  "summary": "Counter Wrap Deltas. Count interior samples strictly larger than both immediate neighbors. Ignore both endpoints.",
+  "topic": "Performance",
+  "difficulty": "Easy",
+  "description": [
+    "A 16-bit cycle counter starts at zero. Between consecutive snapshots it advances by at most 65,535 cycles. Record each interval’s actual cycle count including the first interval. The counter wraps back to zero after 65,535.",
+    "Count interior samples strictly larger than both immediate neighbors. Ignore both endpoints."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in counter are 0 to 65,535.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Compute the nonnegative modular difference from the preceding reading. Each decision needs a complete triplet.",
+  "starter": "#include <vector>\n\nlong long systemsIsolatedSpikesInCounterWrapDeltas(\n    const std::vector<long long>& counter) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <vector>\n\nlong long systemsIsolatedSpikesInCounterWrapDeltas(\n    const std::vector<long long>& counter) {\n    const int n = static_cast<int>(counter.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long previous = 0;\n    for (int i = 0; i < n; ++i) {\n        samples.push_back((counter[i] - previous + 65536) % 65536);\n        previous = counter[i];\n    }\n\n    int spikes = 0;\n    for (int i = 1; i + 1 < n; ++i) {\n        if (samples[i] > samples[i - 1] && samples[i] > samples[i + 1]) {\n            ++spikes;\n        }\n    }\n    return spikes;\n}",
+  "explanation": "Compute the nonnegative modular difference from the preceding reading. The first example produces the sample sequence [0, 255, 0, 65282, 254, 65285]. Test a sample only when both neighbors are available. A plateau cannot contribute a strict local peak. For the example, the result is 2.",
+  "functionName": "systemsIsolatedSpikesInCounterWrapDeltas",
+  "cases": [
+    {
+      "input": "[0, 255, 255, 1, 255, 4]",
+      "expected": "2"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[65534, 65535, 0, 0, 1, 3, 7, 0, 65535]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 65535, 1, 3, 0]",
+      "expected": "1"
+    },
+    {
+      "input": "[255, 4, 65535, 65535, 3, 65535, 4, 3]",
+      "expected": "2"
+    },
+    {
+      "input": "[1024, 1024, 65535]",
+      "expected": "0"
+    }
+  ]
+}

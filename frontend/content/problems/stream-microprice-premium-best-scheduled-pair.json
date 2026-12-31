@@ -1,0 +1,57 @@
+{
+  "position": 251,
+  "slug": "stream-microprice-premium-best-scheduled-pair",
+  "title": "Microprice Premium Best Scheduled Pair",
+  "summary": "Microprice Premium. Select two observations separated by at least width event steps. Return the maximum sum of a selected pair, or zero if no pair is eligible. A feasible pair must be selected even if all sums are negative.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "Weight the ask by bid size and the bid by ask size to get the microprice. Record its premium over the bid, rounded down to whole ticks. If both queues are empty, record zero.",
+    "Select two observations separated by at least width event steps. Return the maximum sum of a selected pair, or zero if no pair is eligible. A feasible pair must be selected even if all sums are negative.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "bid takes values from 1 to 999,900 ticks.",
+    "ask takes values from the corresponding bid to 1,000,000 ticks.",
+    "bidSize takes values from 0 to 10,000 shares.",
+    "askSize takes values from 0 to 10,000 shares.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "At each right endpoint one new left endpoint becomes eligible.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamMicropricePremiumBestScheduledPair(\n    const std::vector<int>& bid,\n    const std::vector<int>& ask,\n    const std::vector<int>& bidSize,\n    const std::vector<int>& askSize,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamMicropricePremiumBestScheduledPair(\n    const std::vector<int>& bid,\n    const std::vector<int>& ask,\n    const std::vector<int>& bidSize,\n    const std::vector<int>& askSize,\n    int width) {\n    const int n = static_cast<int>(bid.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(bidSize[i] + askSize[i] == 0 ? 0 :\n                          1LL * (ask[i] - bid[i]) * bidSize[i] / (bidSize[i] + askSize[i]));\n    }\n\n    if (width >= n) return 0;\n    long long leftBest = samples[0], best = samples[0] + samples[width];\n    for (int i = width; i < n; ++i) {\n        leftBest = std::max(leftBest, samples[i - width]);\n        best = std::max(best, leftBest + samples[i]);\n    }\n    return best;\n}",
+  "explanation": "The premium equals the spread times bid size divided by total size. Handle the empty book before dividing. Keep the greatest observation in the eligible prefix. Initialize from an actual pair so negative values are handled correctly. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamMicropricePremiumBestScheduledPair",
+  "cases": [
+    {
+      "input": "[10, 5, 10, 6, 11, 4, 11], [10, 9, 12, 8, 14, 5, 13], [9, 3, 8, 5, 10, 1, 8], [8, 5, 10, 1, 8, 9, 3], 3",
+      "expected": "2"
+    },
+    {
+      "input": "[], [], [], [], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[6], [6], [5], [5], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10], [10, 10, 10, 10, 10], [7, 7, 7, 7, 7], [7, 7, 7, 7, 7], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 4, 4, 8, 10, 11], [5, 5, 5, 10, 11, 12], [0, 2, 3, 6, 8, 10], [3, 6, 8, 10, 0, 2], 4",
+      "expected": "1"
+    },
+    {
+      "input": "[12, 10, 9, 7, 5, 3], [13, 10, 12, 8, 5, 6], [10, 7, 6, 5, 4, 0], [6, 5, 4, 0, 10, 7], 6",
+      "expected": "0"
+    },
+    {
+      "input": "[5, 11, 5, 11, 4, 10, 5, 11, 3], [7, 15, 5, 15, 8, 10, 6, 11, 3], [108, 216, 108, 216, 81, 216, 108, 216, 54], [108, 216, 81, 216, 108, 216, 54, 108, 216], 6",
+      "expected": "2"
+    }
+  ]
+}

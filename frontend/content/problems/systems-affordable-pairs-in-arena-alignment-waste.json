@@ -1,0 +1,54 @@
+{
+  "position": 542,
+  "slug": "systems-affordable-pairs-in-arena-alignment-waste",
+  "title": "Affordable Pairs in Arena Alignment Waste",
+  "summary": "Arena Alignment Waste. Count the index pairs i < j with sum at most budget. Two equal values at distinct indices form a valid pair if their sum fits.",
+  "topic": "Performance",
+  "difficulty": "Medium",
+  "description": [
+    "A bump allocator starts at byte zero. Place each size[i]-byte object at the first free address divisible by alignment[i]. Record the number of padding bytes skipped immediately before each object. Objects are never freed.",
+    "Count the index pairs i < j with sum at most budget. Two equal values at distinct indices form a valid pair if their sum fits."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in size are 1 to 1,000,000.",
+    "Values in alignment are powers of two from 1 to 64 inclusive.",
+    "0 ≤ budget ≤ 10¹⁵.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Round the end of the previous object up to the next valid start address. Sort, then hold the smallest and largest remaining values at the ends of an interval.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsAffordablePairsInArenaAlignmentWaste(\n    const std::vector<long long>& size,\n    const std::vector<long long>& alignment,\n    long long budget) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsAffordablePairsInArenaAlignmentWaste(\n    const std::vector<long long>& size,\n    const std::vector<long long>& alignment,\n    long long budget) {\n    const int n = static_cast<int>(size.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long end = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long padding = (alignment[i] - end % alignment[i]) % alignment[i];\n        end += padding + size[i];\n        samples.push_back(padding);\n    }\n\n    std::sort(samples.begin(), samples.end());\n    int left = 0, right = n - 1;\n    long long count = 0;\n    while (left < right) {\n        if (samples[left] + samples[right] <= budget) {\n            count += right - left;\n            ++left;\n        } else {\n            --right;\n        }\n    }\n    return count;\n}",
+  "explanation": "Round the end of the previous object up to the next valid start address. The first example produces the sample sequence [0, 8, 2, 1, 1, 0]. If the extremes fit, the smallest value pairs with every other value inside the interval. Otherwise the largest cannot pair with any remaining value. Eliminate one endpoint each time. For the example, the result is 15.",
+  "functionName": "systemsAffordablePairsInArenaAlignmentWaste",
+  "cases": [
+    {
+      "input": "[8, 2, 3, 7, 4, 3], [8, 16, 4, 2, 4, 2], 10",
+      "expected": "15"
+    },
+    {
+      "input": "[1], [1], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 0",
+      "expected": "6"
+    },
+    {
+      "input": "[1, 8, 16, 32, 64, 1, 4096, 32, 3], [64, 8, 2, 2, 64, 32, 16, 4, 1], 7",
+      "expected": "28"
+    },
+    {
+      "input": "[1, 12, 11, 3, 1], [2, 1, 64, 16, 1], 0",
+      "expected": "3"
+    },
+    {
+      "input": "[110, 102, 104, 48, 57, 47, 59, 52], [8, 16, 64, 8, 64, 32, 1, 1], 42",
+      "expected": "24"
+    },
+    {
+      "input": "[88, 52, 3], [4, 4, 4], 1",
+      "expected": "3"
+    }
+  ]
+}

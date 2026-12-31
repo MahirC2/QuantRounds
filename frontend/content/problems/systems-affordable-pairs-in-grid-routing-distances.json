@@ -1,0 +1,54 @@
+{
+  "position": 587,
+  "slug": "systems-affordable-pairs-in-grid-routing-distances",
+  "title": "Affordable Pairs in Grid Routing Distances",
+  "summary": "Grid Routing Distances. Count the index pairs i < j with sum at most budget. Two equal values at distinct indices form a valid pair if their sum fits.",
+  "topic": "Algorithms",
+  "difficulty": "Medium",
+  "description": [
+    "A switch fabric has a controller at grid coordinates (0, 0). Each event describes one destination by signed row and column. A hop moves one unit horizontally or vertically along an unrestricted grid. Record the minimum number of hops from the controller to each destination.",
+    "Count the index pairs i < j with sum at most budget. Two equal values at distinct indices form a valid pair if their sum fits."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in row are −1,000,000 to 1,000,000.",
+    "Values in column are −1,000,000 to 1,000,000.",
+    "0 ≤ budget ≤ 10¹⁵.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Horizontal and vertical displacement must both be covered. Sort, then hold the smallest and largest remaining values at the ends of an interval.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsAffordablePairsInGridRoutingDistances(\n    const std::vector<long long>& row,\n    const std::vector<long long>& column,\n    long long budget) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsAffordablePairsInGridRoutingDistances(\n    const std::vector<long long>& row,\n    const std::vector<long long>& column,\n    long long budget) {\n    const int n = static_cast<int>(row.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(std::abs(row[i]) + std::abs(column[i]));\n    }\n\n    std::sort(samples.begin(), samples.end());\n    int left = 0, right = n - 1;\n    long long count = 0;\n    while (left < right) {\n        if (samples[left] + samples[right] <= budget) {\n            count += right - left;\n            ++left;\n        } else {\n            --right;\n        }\n    }\n    return count;\n}",
+  "explanation": "Horizontal and vertical displacement must both be covered. The first example produces the sample sequence [13, 8, 16, 16, 7, 6]. If the extremes fit, the smallest value pairs with every other value inside the interval. Otherwise the largest cannot pair with any remaining value. Eliminate one endpoint each time. For the example, the result is 12.",
+  "functionName": "systemsAffordablePairsInGridRoutingDistances",
+  "cases": [
+    {
+      "input": "[13, 5, 3, 13, 2, 1], [0, 3, 13, 3, 5, 5], 24",
+      "expected": "12"
+    },
+    {
+      "input": "[0], [0], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1], [-1, 1, 1, 0, 8, -4, -3, 4, 3], 13",
+      "expected": "28"
+    },
+    {
+      "input": "[3, 3, -4, 2, -4], [-1, 5, 5, -8, -8], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[1, -1, 1, 0, -8, 1, 3, 5], [-8, 0, 13, 0, 3, 13, 5, 3], 14",
+      "expected": "11"
+    },
+    {
+      "input": "[-8, 2, 1], [0, -4, -8], 24",
+      "expected": "3"
+    }
+  ]
+}

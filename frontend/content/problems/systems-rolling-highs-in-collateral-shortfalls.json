@@ -1,0 +1,54 @@
+{
+  "position": 648,
+  "slug": "systems-rolling-highs-in-collateral-shortfalls",
+  "title": "Rolling Highs in Collateral Shortfalls",
+  "summary": "Collateral Shortfalls. Sum the maximum value of each contiguous window of exactly width samples.",
+  "topic": "Risk",
+  "difficulty": "Hard",
+  "description": [
+    "A clearing account starts empty. At each step, add posted[i], then pay as much of due[i] as possible. Record the unpaid part of this bill. Excess cash carries forward and unpaid charges are settled externally before the next event.",
+    "Sum the maximum value of each contiguous window of exactly width samples."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in posted are 0 to 1,000,000.",
+    "Values in due are 0 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Track the nonnegative cash reserve separately from the unpaid amount. Store candidate indices in a deque. Keep larger readings ahead of smaller ones.",
+  "starter": "#include <algorithm>\n#include <deque>\n#include <vector>\n\nlong long systemsRollingHighsInCollateralShortfalls(\n    const std::vector<long long>& posted,\n    const std::vector<long long>& due,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <deque>\n#include <vector>\n\nlong long systemsRollingHighsInCollateralShortfalls(\n    const std::vector<long long>& posted,\n    const std::vector<long long>& due,\n    int width) {\n    const int n = static_cast<int>(posted.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long reserve = 0;\n    for (int i = 0; i < n; ++i) {\n        reserve += posted[i];\n        const long long paid = std::min(reserve, due[i]);\n        reserve -= paid;\n        samples.push_back(due[i] - paid);\n    }\n\n    std::deque<int> candidates;\n    long long total = 0;\n    for (int i = 0; i < n; ++i) {\n        while (!candidates.empty() && candidates.front() <= i - width) {\n            candidates.pop_front();\n        }\n        while (!candidates.empty() && samples[candidates.back()] <= samples[i]) {\n            candidates.pop_back();\n        }\n        candidates.push_back(i);\n        if (i + 1 >= width) {\n            total += samples[candidates.front()];\n        }\n    }\n    return total;\n}",
+  "explanation": "Track the nonnegative cash reserve separately from the unpaid amount. The first example produces the sample sequence [0, 0, 0, 0, 0, 0]. Discard expired indices from the front. A new reading dominates smaller or equal earlier candidates, which can be removed from the back. Each index enters and leaves at most once. For the example, the result is 0.",
+  "functionName": "systemsRollingHighsInCollateralShortfalls",
+  "cases": [
+    {
+      "input": "[10, 2, 9, 5, 8, 12], [3, 1, 6, 11, 5, 7], 3",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0], 4",
+      "expected": "112"
+    },
+    {
+      "input": "[12, 9, 7, 12, 9], [1, 1, 5, 1, 2], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[2, 44, 72, 53, 47, 2, 101, 16], [67, 42, 34, 2, 48, 48, 83, 3], 4",
+      "expected": "65"
+    },
+    {
+      "input": "[32, 81, 32], [14, 38, 107], 1",
+      "expected": "14"
+    }
+  ]
+}

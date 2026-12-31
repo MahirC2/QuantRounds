@@ -1,0 +1,52 @@
+{
+  "position": 638,
+  "slug": "systems-overtake-delays-in-timing-drift",
+  "title": "Overtake Delays in Timing Drift",
+  "summary": "Timing Drift. For each sample, find the first strictly larger sample to its right. Its delay is the difference in indices, or zero if none exists. Return the sum of delays.",
+  "topic": "Algorithms",
+  "difficulty": "Hard",
+  "description": [
+    "A clock starts synchronized with zero rate error. At each tick, add change[i] to its signed rate error, then add the updated rate error to its cumulative time offset. Sample the absolute offset. Keep both internal values signed throughout.",
+    "For each sample, find the first strictly larger sample to its right. Its delay is the difference in indices, or zero if none exists. Return the sum of delays."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in change are −100 to 100.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "The signed offset is a prefix sum of prefix sums. Keep unresolved indices in a stack ordered by nonincreasing reading.",
+  "starter": "#include <cstdlib>\n#include <vector>\n\nlong long systemsOvertakeDelaysInTimingDrift(\n    const std::vector<long long>& change) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <cstdlib>\n#include <vector>\n\nlong long systemsOvertakeDelaysInTimingDrift(\n    const std::vector<long long>& change) {\n    const int n = static_cast<int>(change.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long rate = 0, offset = 0;\n    for (int i = 0; i < n; ++i) {\n        rate += change[i];\n        offset += rate;\n        samples.push_back(std::abs(offset));\n    }\n\n    std::vector<int> pending;\n    long long total = 0;\n    for (int i = 0; i < n; ++i) {\n        while (!pending.empty() && samples[pending.back()] < samples[i]) {\n            total += i - pending.back();\n            pending.pop_back();\n        }\n        pending.push_back(i);\n    }\n    return total;\n}",
+  "explanation": "The signed offset is a prefix sum of prefix sums. The first example produces the sample sequence [2, 5, 21, 40, 72, 107]. A new reading resolves every smaller reading on top of the stack. These are their first possible larger successors. Each index is pushed once and popped at most once. For the example, the result is 5.",
+  "functionName": "systemsOvertakeDelaysInTimingDrift",
+  "cases": [
+    {
+      "input": "[2, 1, 13, 3, 13, 3]",
+      "expected": "5"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "[1, -1, 3, -1, 1, -3, -1, -1, 1]",
+      "expected": "5"
+    },
+    {
+      "input": "[-4, 0, 3, 2, -1]",
+      "expected": "2"
+    },
+    {
+      "input": "[2, 3, 0, 3, -1, -8, 1, 1]",
+      "expected": "7"
+    },
+    {
+      "input": "[2, 1, 2]",
+      "expected": "2"
+    }
+  ]
+}

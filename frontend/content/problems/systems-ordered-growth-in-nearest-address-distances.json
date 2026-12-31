@@ -1,0 +1,52 @@
+{
+  "position": 626,
+  "slug": "systems-ordered-growth-in-nearest-address-distances",
+  "title": "Ordered Growth in Nearest Address Distances",
+  "summary": "Nearest Address Distances. Return the length of a longest strictly increasing subsequence. You may skip samples, but must preserve their original order.",
+  "topic": "Data Structures",
+  "difficulty": "Hard",
+  "description": [
+    "A memory profiler receives byte addresses. Record the minimum absolute difference between the current address and any earlier address. The first observation scores zero. A repeated address also scores zero.",
+    "Return the length of a longest strictly increasing subsequence. You may skip samples, but must preserve their original order."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in address are 0 to 1,000,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "The two neighbors of a lower_bound search in an ordered set are the only candidates needed. For each subsequence length, retain the smallest possible final value.",
+  "starter": "#include <algorithm>\n#include <iterator>\n#include <set>\n#include <vector>\n\nlong long systemsOrderedGrowthInNearestAddressDistances(\n    const std::vector<long long>& address) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <iterator>\n#include <set>\n#include <vector>\n\nlong long systemsOrderedGrowthInNearestAddressDistances(\n    const std::vector<long long>& address) {\n    const int n = static_cast<int>(address.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::set<long long> seen;\n    for (int i = 0; i < n; ++i) {\n        auto next = seen.lower_bound(address[i]);\n        long long distance = seen.empty() ? 0LL : 1000000001LL;\n        if (next != seen.end()) {\n            distance = std::min(distance, *next - address[i]);\n        }\n        if (next != seen.begin()) {\n            distance = std::min(distance, address[i] - *std::prev(next));\n        }\n        samples.push_back(distance);\n        seen.insert(address[i]);\n    }\n\n    std::vector<long long> tails;\n    for (long long value : samples) {\n        auto it = std::lower_bound(tails.begin(), tails.end(), value);\n        if (it == tails.end()) {\n            tails.push_back(value);\n        } else {\n            *it = value;\n        }\n    }\n    return tails.size();\n}",
+  "explanation": "The two neighbors of a lower_bound search in an ordered set are the only candidates needed. The first example produces the sample sequence [0, 4096, 12289, 9, 3, 0]. Use lower_bound to locate the first tail greater than or equal to the new value. Replace that tail or extend the list. Equal readings cannot increase the length. This takes O(n log n) time. For the example, the result is 3.",
+  "functionName": "systemsOrderedGrowthInNearestAddressDistances",
+  "cases": [
+    {
+      "input": "[8192, 4096, 20481, 20490, 20478, 4096]",
+      "expected": "3"
+    },
+    {
+      "input": "[0]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 4095, 4096, 8191, 8192, 4095, 0, 32768, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[24574, 8191, 12286, 0, 24575]",
+      "expected": "3"
+    },
+    {
+      "input": "[20480, 20480, 4094, 12298, 12286, 8193, 8191, 4095]",
+      "expected": "3"
+    },
+    {
+      "input": "[10, 16383, 12298]",
+      "expected": "2"
+    }
+  ]
+}

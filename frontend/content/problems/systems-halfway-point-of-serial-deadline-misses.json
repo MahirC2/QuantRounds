@@ -1,0 +1,53 @@
+{
+  "position": 450,
+  "slug": "systems-halfway-point-of-serial-deadline-misses",
+  "title": "Halfway Point of Serial Deadline Misses",
+  "summary": "Serial Deadline Misses. Return the first zero-based index at which the inclusive prefix sum reaches at least half of the total. If the total is zero, return zero.",
+  "topic": "Concurrency",
+  "difficulty": "Easy",
+  "description": [
+    "A single worker starts at tick zero and processes jobs in index order without idle time. Job i takes work[i] ticks and has absolute deadline deadline[i]. Record the number of late ticks at completion, or zero for an on-time finish.",
+    "Return the first zero-based index at which the inclusive prefix sum reaches at least half of the total. If the total is zero, return zero."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in work are 1 to 1,000,000.",
+    "Values in deadline are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Compare the inclusive sum of durations with the absolute deadline. Compare twice the running sum against the final sum.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsHalfwayPointOfSerialDeadlineMisses(\n    const std::vector<long long>& work,\n    const std::vector<long long>& deadline) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsHalfwayPointOfSerialDeadlineMisses(\n    const std::vector<long long>& work,\n    const std::vector<long long>& deadline) {\n    const int n = static_cast<int>(work.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long end = 0;\n    for (int i = 0; i < n; ++i) {\n        end += work[i];\n        samples.push_back(std::max(0LL, end - deadline[i]));\n    }\n\n    const long long total = std::accumulate(samples.begin(), samples.end(), 0LL);\n    long long prefix = 0;\n    for (int i = 0; i < n; ++i) {\n        prefix += samples[i];\n        if (prefix * 2 >= total) {\n            return i;\n        }\n    }\n    return n - 1;\n}",
+  "explanation": "Compare the inclusive sum of durations with the absolute deadline. The first example produces the sample sequence [1, 1, 14, 24, 20, 32]. The prefix is nondecreasing because all samples are nonnegative. Stop at the first crossing, including a crossing at index zero. For the example, the result is 4.",
+  "functionName": "systemsHalfwayPointOfSerialDeadlineMisses",
+  "cases": [
+    {
+      "input": "[2, 8, 11, 3, 7, 1], [1, 9, 7, 0, 11, 0]",
+      "expected": "4"
+    },
+    {
+      "input": "[1], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[1, 8, 16, 32, 64, 1, 4096, 32, 3], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "7"
+    },
+    {
+      "input": "[4, 8, 12, 10, 10], [0, 1, 10, 5, 2]",
+      "expected": "3"
+    },
+    {
+      "input": "[93, 35, 13, 97, 106, 2, 38, 34], [19, 15, 74, 27, 77, 87, 62, 79]",
+      "expected": "5"
+    },
+    {
+      "input": "[16, 82, 51], [23, 100, 110]",
+      "expected": "2"
+    }
+  ]
+}

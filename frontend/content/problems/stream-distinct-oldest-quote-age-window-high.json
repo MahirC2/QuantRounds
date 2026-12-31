@@ -1,0 +1,55 @@
+{
+  "position": 235,
+  "slug": "stream-distinct-oldest-quote-age-window-high",
+  "title": "Distinct Oldest Quote Age Window High",
+  "summary": "Oldest Quote Age. Find the maximum number of distinct values in any block of exactly width consecutive observations. Return zero when no complete block exists.",
+  "topic": "Market Data",
+  "difficulty": "Hard",
+  "description": [
+    "Each event refreshes one venue’s quote. After the refresh, record the age in microseconds of the oldest current quote among venues that have reported at least once.",
+    "Find the maximum number of distinct values in any block of exactly width consecutive observations. Return zero when no complete block exists.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "venue takes values from 0 to 999.",
+    "time contains nondecreasing timestamps from 0 to 1,000,000,000 microseconds.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "Use counts so that expiring one occurrence of a repeated value keeps the other occurrences active.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long streamDistinctOldestQuoteAgeWindowHigh(\n    const std::vector<int>& venue,\n    const std::vector<int>& time,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long streamDistinctOldestQuoteAgeWindowHigh(\n    const std::vector<int>& venue,\n    const std::vector<int>& time,\n    int width) {\n    const int n = static_cast<int>(venue.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::vector<int> last(1000, -1);\n    std::multiset<int> active;\n    for (int i = 0; i < n; ++i) {\n        int& previous = last[venue[i]];\n        if (previous >= 0) active.erase(active.find(previous));\n        previous = time[i];\n        active.insert(previous);\n        samples.push_back(time[i] - *active.begin());\n    }\n\n    std::map<long long, int> frequency;\n    int best = 0;\n    for (int i = 0; i < n; ++i) {\n        ++frequency[samples[i]];\n        if (i >= width) {\n            const long long old = samples[i - width];\n            if (--frequency[old] == 0) frequency.erase(old);\n        }\n        if (i + 1 >= width) best = std::max(best, static_cast<int>(frequency.size()));\n    }\n    return best;\n}",
+  "explanation": "Maintain one refresh time per known venue and a multiset of all current refresh times. The minimum is the oldest. Update the frequency map for both ends of the window, deleting a key only when its last occurrence leaves. The map size counts distinct observations. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamDistinctOldestQuoteAgeWindowHigh",
+  "cases": [
+    {
+      "input": "[0, 1, 2, 0, 0, 2, 1], [7, 9, 10, 13, 18, 19, 20], 3",
+      "expected": "3"
+    },
+    {
+      "input": "[], [], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [0], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[2, 2, 2, 2, 2], [4, 8, 12, 16, 20], 1",
+      "expected": "1"
+    },
+    {
+      "input": "[2, 2, 0, 2, 1, 0], [0, 8, 13, 14, 18, 26], 4",
+      "expected": "3"
+    },
+    {
+      "input": "[2, 2, 2, 1, 0, 1], [0, 7, 10, 11, 12, 18], 6",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 1, 0, 1, 0, 2, 0, 1, 0], [4, 6, 8, 10, 11, 12, 14, 16, 16], 6",
+      "expected": "3"
+    }
+  ]
+}

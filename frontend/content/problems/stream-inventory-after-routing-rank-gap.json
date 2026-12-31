@@ -1,0 +1,55 @@
+{
+  "position": 332,
+  "slug": "stream-inventory-after-routing-rank-gap",
+  "title": "Inventory After Routing Rank Gap",
+  "summary": "Inventory After Routing. In sorted order, find the largest gap between adjacent observations. Return zero if fewer than two observations exist.",
+  "topic": "Trading Systems",
+  "difficulty": "Medium",
+  "description": [
+    "Each independent trial begins with size[i] shares to sell. The router may sell at most capacity[i] shares and can access only volume[i] shares. Record the unfilled balance after selling as much as possible.",
+    "In sorted order, find the largest gap between adjacent observations. Return zero if fewer than two observations exist.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "size takes values from 1 to 10,000 shares.",
+    "volume takes values from 0 to 10,000 shares.",
+    "capacity takes values from 0 to 10,000 shares.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "Sorting brings neighboring price or quantity ranks next to one another.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamInventoryAfterRoutingRankGap(\n    const std::vector<int>& size,\n    const std::vector<int>& volume,\n    const std::vector<int>& capacity) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamInventoryAfterRoutingRankGap(\n    const std::vector<int>& size,\n    const std::vector<int>& volume,\n    const std::vector<int>& capacity) {\n    const int n = static_cast<int>(size.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(size[i] - std::min(size[i], std::min(volume[i], capacity[i])));\n    }\n\n    std::sort(samples.begin(), samples.end());\n    long long best = 0;\n    for (int i = 1; i < n; ++i) {\n        best = std::max(best, samples[i] - samples[i - 1]);\n    }\n    return best;\n}",
+  "explanation": "Limit execution by all three quantities before computing the remainder. After sorting with duplicates retained, the only gaps between adjacent ranks are the differences of successive array elements. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamInventoryAfterRoutingRankGap",
+  "cases": [
+    {
+      "input": "[10, 4, 9, 6, 11, 2, 9], [8, 5, 10, 1, 8, 9, 3], [8, 5, 10, 1, 8, 9, 3]",
+      "expected": "2"
+    },
+    {
+      "input": "[], [], []",
+      "expected": "0"
+    },
+    {
+      "input": "[6], [5], [5]",
+      "expected": "0"
+    },
+    {
+      "input": "[8, 8, 8, 8, 8], [7, 7, 7, 7, 7], [7, 7, 7, 7, 7]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 3, 4, 7, 9, 11], [3, 6, 8, 10, 0, 2], [3, 6, 8, 10, 0, 2]",
+      "expected": "9"
+    },
+    {
+      "input": "[11, 8, 7, 6, 5, 1], [6, 5, 4, 0, 10, 7], [6, 5, 4, 0, 10, 7]",
+      "expected": "3"
+    },
+    {
+      "input": "[135, 243, 135, 243, 108, 243, 135, 243, 81], [108, 216, 81, 216, 108, 216, 54, 108, 216], [108, 216, 81, 216, 108, 216, 54, 108, 216]",
+      "expected": "54"
+    }
+  ]
+}

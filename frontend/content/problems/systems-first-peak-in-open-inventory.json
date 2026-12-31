@@ -1,0 +1,52 @@
+{
+  "position": 365,
+  "slug": "systems-first-peak-in-open-inventory",
+  "title": "First Peak in Open Inventory",
+  "summary": "Open Inventory. Return the zero-based index of the first maximum sample.",
+  "topic": "Risk",
+  "difficulty": "Easy",
+  "description": [
+    "A hedging desk starts flat. Each signed fill adds to the position. Sample the absolute position after processing each fill, including any fill that crosses zero.",
+    "Return the zero-based index of the first maximum sample."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in fills are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Keep the position signed between events and take its magnitude only when recording a sample. Only replace a candidate when the next value is strictly larger.",
+  "starter": "#include <cstdlib>\n#include <vector>\n\nlong long systemsFirstPeakInOpenInventory(\n    const std::vector<long long>& fills) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <cstdlib>\n#include <vector>\n\nlong long systemsFirstPeakInOpenInventory(\n    const std::vector<long long>& fills) {\n    const int n = static_cast<int>(fills.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long position = 0;\n    for (int i = 0; i < n; ++i) {\n        position += fills[i];\n        samples.push_back(std::abs(position));\n    }\n\n    int peak = 0;\n    for (int i = 1; i < n; ++i) {\n        if (samples[i] > samples[peak]) {\n            peak = i;\n        }\n    }\n    return peak;\n}",
+  "explanation": "Keep the position signed between events and take its magnitude only when recording a sample. The first example produces the sample sequence [3, 16, 19, 18, 14, 14]. A strict comparison keeps the first occurrence on a tie. One pass suffices. For the example, the result is 2.",
+  "functionName": "systemsFirstPeakInOpenInventory",
+  "cases": [
+    {
+      "input": "[3, 13, 3, -1, -4, 0]",
+      "expected": "2"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1]",
+      "expected": "7"
+    },
+    {
+      "input": "[0, 1, -8, 3, -8]",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 2, -1, 0, 3, 2, -4, 2]",
+      "expected": "5"
+    },
+    {
+      "input": "[5, 5, -1]",
+      "expected": "1"
+    }
+  ]
+}

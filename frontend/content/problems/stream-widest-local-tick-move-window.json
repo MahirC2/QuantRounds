@@ -1,0 +1,55 @@
+{
+  "position": 309,
+  "slug": "stream-widest-local-tick-move-window",
+  "title": "Widest Local Tick Move Window",
+  "summary": "Local Tick Move. For every contiguous block of exactly width observations compute its range, the maximum minus the minimum. Return the largest such range, or zero when there is no complete block.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "Each venue has an independent price feed. Record the new price minus the previous price from that venue, or zero on the venue’s first observation.",
+    "For every contiguous block of exactly width observations compute its range, the maximum minus the minimum. Return the largest such range, or zero when there is no complete block.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "venue takes values from 0 to 999.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "A multiset can hold equal observations and expose both extremes of the current window.",
+  "starter": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamWidestLocalTickMoveWindow(\n    const std::vector<int>& venue,\n    const std::vector<int>& price,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamWidestLocalTickMoveWindow(\n    const std::vector<int>& venue,\n    const std::vector<int>& price,\n    int width) {\n    const int n = static_cast<int>(venue.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::vector<int> last(1000);\n    for (int i = 0; i < n; ++i) {\n        int& previous = last[venue[i]];\n        samples.push_back(previous == 0 ? 0 : price[i] - previous);\n        previous = price[i];\n    }\n\n    std::multiset<long long> window;\n    long long widest = 0;\n    for (int i = 0; i < n; ++i) {\n        window.insert(samples[i]);\n        if (i >= width) window.erase(window.find(samples[i - width]));\n        if (i + 1 >= width) widest = std::max(widest, *window.rbegin() - *window.begin());\n    }\n    return widest;\n}",
+  "explanation": "A positive price distinguishes an initialized venue from one with no history. Insert the arriving observation and erase one copy of the departing observation. The distance between the first and last elements is the current range. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamWidestLocalTickMoveWindow",
+  "cases": [
+    {
+      "input": "[0, 1, 2, 0, 0, 2, 1], [12, 6, 11, 8, 13, 4, 11], 3",
+      "expected": "12"
+    },
+    {
+      "input": "[], [], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [8], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[2, 2, 2, 2, 2], [10, 10, 10, 10, 10], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[2, 2, 0, 2, 1, 0], [3, 5, 6, 9, 11, 13], 4",
+      "expected": "7"
+    },
+    {
+      "input": "[2, 2, 2, 1, 0, 1], [13, 10, 9, 8, 7, 3], 6",
+      "expected": "5"
+    },
+    {
+      "input": "[0, 1, 0, 1, 0, 2, 0, 1, 0], [7, 11, 7, 11, 6, 11, 7, 11, 5], 6",
+      "expected": "3"
+    }
+  ]
+}

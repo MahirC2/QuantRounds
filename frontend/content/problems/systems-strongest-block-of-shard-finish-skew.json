@@ -1,0 +1,54 @@
+{
+  "position": 505,
+  "slug": "systems-strongest-block-of-shard-finish-skew",
+  "title": "Strongest Block of Shard Finish Skew",
+  "summary": "Shard Finish Skew. Return the maximum sum of exactly width consecutive samples.",
+  "topic": "Concurrency",
+  "difficulty": "Hard",
+  "description": [
+    "Each shard has one dedicated worker. Jobs submitted at time zero are appended in input order to their assigned worker’s queue. After each append, compare the latest finish time across all shards with the finish time on the shard just updated. Record the nonnegative difference.",
+    "Return the maximum sum of exactly width consecutive samples."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in shard are 1 to 1,000,000.",
+    "Values in duration are 1 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Since durations are positive, the latest finish time never decreases. Update a block sum by adding one reading and removing one.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <numeric>\n#include <vector>\n\nlong long systemsStrongestBlockOfShardFinishSkew(\n    const std::vector<long long>& shard,\n    const std::vector<long long>& duration,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <numeric>\n#include <vector>\n\nlong long systemsStrongestBlockOfShardFinishSkew(\n    const std::vector<long long>& shard,\n    const std::vector<long long>& duration,\n    int width) {\n    const int n = static_cast<int>(shard.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<long long, long long> finish;\n    long long latest = 0;\n    for (int i = 0; i < n; ++i) {\n        long long& end = finish[shard[i]];\n        end += duration[i];\n        latest = std::max(latest, end);\n        samples.push_back(latest - end);\n    }\n\n    long long sum = std::accumulate(samples.begin(), samples.begin() + width, 0LL);\n    long long best = sum;\n    for (int i = width; i < n; ++i) {\n        sum += samples[i] - samples[i - width];\n        best = std::max(best, sum);\n    }\n    return best;\n}",
+  "explanation": "Since durations are positive, the latest finish time never decreases. The first example produces the sample sequence [0, 0, 0, 0, 4, 0]. The first width readings form a full block. Slide it one event at a time, preserving the sum in O(1) work per event. For the example, the result is 4.",
+  "functionName": "systemsStrongestBlockOfShardFinishSkew",
+  "cases": [
+    {
+      "input": "[2, 3, 6, 3, 9, 6], [1, 7, 10, 7, 10, 9], 3",
+      "expected": "4"
+    },
+    {
+      "input": "[1], [1], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 3, 3, 5, 2, 4, 5, 1, 6], [3, 32, 4096, 1, 64, 32, 16, 8, 1], 4",
+      "expected": "16451"
+    },
+    {
+      "input": "[2, 6, 8, 1, 2], [5, 3, 4, 2, 7], 2",
+      "expected": "4"
+    },
+    {
+      "input": "[5, 1, 3, 3, 2, 3, 2, 7], [52, 48, 36, 2, 21, 22, 79, 87], 4",
+      "expected": "65"
+    },
+    {
+      "input": "[4, 1, 6], [80, 37, 82], 1",
+      "expected": "43"
+    }
+  ]
+}

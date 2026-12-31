@@ -1,0 +1,53 @@
+{
+  "position": 451,
+  "slug": "systems-largest-later-drop-in-reader-writer-delays",
+  "title": "Largest Later Drop in Reader-Writer Delays",
+  "summary": "Reader-Writer Delays. Return the largest decline from an earlier sample to a later one. Return zero if the trace never declines.",
+  "topic": "Concurrency",
+  "difficulty": "Medium",
+  "description": [
+    "Request i arrives at tick i and holds a shared read lock (0) or exclusive write lock (1) for duration[i] ticks. A read waits for all earlier writes. A write waits for all earlier operations. Requests start as soon as allowed, including at another request’s finish tick. Sample each request’s wait.",
+    "Return the largest decline from an earlier sample to a later one. Return zero if the trace never declines."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in write are either 0 or 1.",
+    "Values in duration are 1 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Separate the latest finish of any request from the latest finish of a writer. For a fixed ending point, which earlier sample would maximize the drop?",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsLargestLaterDropInReaderWriterDelays(\n    const std::vector<long long>& write,\n    const std::vector<long long>& duration) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsLargestLaterDropInReaderWriterDelays(\n    const std::vector<long long>& write,\n    const std::vector<long long>& duration) {\n    const int n = static_cast<int>(write.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long lastWrite = 0, lastFinish = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long barrier = write[i] ? lastFinish : lastWrite;\n        const long long start = std::max<long long>(i, barrier);\n        samples.push_back(start - i);\n        lastFinish = std::max(lastFinish, start + duration[i]);\n        if (write[i]) {\n            lastWrite = start + duration[i];\n        }\n    }\n\n    long long peak = samples.front(), best = 0;\n    for (long long value : samples) {\n        best = std::max(best, peak - value);\n        peak = std::max(peak, value);\n    }\n    return best;\n}",
+  "explanation": "Separate the latest finish of any request from the latest finish of a writer. The first example produces the sample sequence [0, 0, 10, 14, 13, 18]. Maintain the largest prior value. Each new value can end a decline from that peak, giving a linear scan. For the example, the result is 1.",
+  "functionName": "systemsLargestLaterDropInReaderWriterDelays",
+  "cases": [
+    {
+      "input": "[0, 0, 1, 0, 0, 1], [12, 6, 5, 3, 6, 8]",
+      "expected": "1"
+    },
+    {
+      "input": "[0], [1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 0, 0, 0, 1, 0, 1, 0], [3, 32, 4096, 1, 64, 32, 16, 8, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[0, 0, 0, 1, 1], [9, 11, 3, 7, 4]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 0, 1, 1, 0, 0, 0, 1], [28, 70, 50, 83, 24, 43, 85, 71]",
+      "expected": "2"
+    },
+    {
+      "input": "[0, 0, 1], [43, 92, 52]",
+      "expected": "0"
+    }
+  ]
+}

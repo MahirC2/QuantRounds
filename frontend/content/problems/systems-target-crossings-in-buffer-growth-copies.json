@@ -1,0 +1,53 @@
+{
+  "position": 492,
+  "slug": "systems-target-crossings-in-buffer-growth-copies",
+  "title": "Target Crossings in Buffer Growth Copies",
+  "summary": "Buffer Growth Copies. Return the minimum length of a contiguous run whose sum is at least target. Return zero if there is no such run.",
+  "topic": "Performance",
+  "difficulty": "Hard",
+  "description": [
+    "A growable byte buffer starts empty with capacity one byte. For each append, double capacity until the new bytes fit. If any growth was needed, copy the previously stored data exactly once into the new allocation. Sample bytes copied during each event, excluding newly appended bytes.",
+    "Return the minimum length of a contiguous run whose sum is at least target. Return zero if there is no such run."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in appended are 0 to 1,000,000.",
+    "1 ≤ target ≤ 10¹⁵.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Check the required size before making any capacity changes. Shrink a valid interval until the next removal would break it.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsTargetCrossingsInBufferGrowthCopies(\n    const std::vector<long long>& appended,\n    long long target) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsTargetCrossingsInBufferGrowthCopies(\n    const std::vector<long long>& appended,\n    long long target) {\n    const int n = static_cast<int>(appended.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long size = 0, capacity = 1;\n    for (int i = 0; i < n; ++i) {\n        const long long needed = size + appended[i];\n        samples.push_back(needed > capacity ? size : 0LL);\n        while (capacity < needed) {\n            capacity *= 2;\n        }\n        size = needed;\n    }\n\n    int left = 0, best = n + 1;\n    long long sum = 0;\n    for (int right = 0; right < n; ++right) {\n        sum += samples[right];\n        while (sum >= target) {\n            best = std::min(best, right - left + 1);\n            sum -= samples[left++];\n        }\n    }\n    return best == n + 1 ? 0 : best;\n}",
+  "explanation": "Check the required size before making any capacity changes. The first example produces the sample sequence [0, 12, 21, 0, 0, 0]. All samples are nonnegative. For each right endpoint, remove readings while the sum still reaches the target and record the shortest successful length. For the example, the result is 2.",
+  "functionName": "systemsTargetCrossingsInBufferGrowthCopies",
+  "cases": [
+    {
+      "input": "[12, 9, 12, 1, 5, 4], 24",
+      "expected": "2"
+    },
+    {
+      "input": "[0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], 1",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], 33",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 0, 10, 0, 2], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[27, 21, 36, 14, 60, 80, 85, 10], 308",
+      "expected": "3"
+    },
+    {
+      "input": "[35, 28, 63], 64",
+      "expected": "0"
+    }
+  ]
+}

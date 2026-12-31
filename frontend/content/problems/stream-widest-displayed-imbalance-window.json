@@ -1,0 +1,55 @@
+{
+  "position": 281,
+  "slug": "stream-widest-displayed-imbalance-window",
+  "title": "Widest Displayed Imbalance Window",
+  "summary": "Displayed Imbalance. For every contiguous block of exactly width observations compute its range, the maximum minus the minimum. Return the largest such range, or zero when there is no complete block.",
+  "topic": "Order Books",
+  "difficulty": "Medium",
+  "description": [
+    "At each snapshot, subtract displayed ask size from displayed bid size. Positive values mean the bid is deeper.",
+    "For every contiguous block of exactly width observations compute its range, the maximum minus the minimum. Return the largest such range, or zero when there is no complete block.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "bidSize takes values from 0 to 10,000 shares.",
+    "askSize takes values from 0 to 10,000 shares.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "A multiset can hold equal observations and expose both extremes of the current window.",
+  "starter": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamWidestDisplayedImbalanceWindow(\n    const std::vector<int>& bidSize,\n    const std::vector<int>& askSize,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamWidestDisplayedImbalanceWindow(\n    const std::vector<int>& bidSize,\n    const std::vector<int>& askSize,\n    int width) {\n    const int n = static_cast<int>(bidSize.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(bidSize[i] - askSize[i]);\n    }\n\n    std::multiset<long long> window;\n    long long widest = 0;\n    for (int i = 0; i < n; ++i) {\n        window.insert(samples[i]);\n        if (i >= width) window.erase(window.find(samples[i - width]));\n        if (i + 1 >= width) widest = std::max(widest, *window.rbegin() - *window.begin());\n    }\n    return widest;\n}",
+  "explanation": "Subtract quantities in the stated order to retain the direction of the imbalance. Insert the arriving observation and erase one copy of the departing observation. The distance between the first and last elements is the current range. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamWidestDisplayedImbalanceWindow",
+  "cases": [
+    {
+      "input": "[9, 3, 8, 5, 10, 1, 8], [8, 5, 10, 1, 8, 9, 3], 3",
+      "expected": "13"
+    },
+    {
+      "input": "[], [], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[5], [5], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[7, 7, 7, 7, 7], [7, 7, 7, 7, 7], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 2, 3, 6, 8, 10], [3, 6, 8, 10, 0, 2], 4",
+      "expected": "13"
+    },
+    {
+      "input": "[10, 7, 6, 5, 4, 0], [6, 5, 4, 0, 10, 7], 6",
+      "expected": "12"
+    },
+    {
+      "input": "[108, 216, 108, 216, 81, 216, 108, 216, 54], [108, 216, 81, 216, 108, 216, 54, 108, 216], 6",
+      "expected": "270"
+    }
+  ]
+}

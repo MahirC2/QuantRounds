@@ -1,0 +1,53 @@
+{
+  "position": 536,
+  "slug": "systems-equal-pairs-in-collateral-shortfalls",
+  "title": "Equal Pairs in Collateral Shortfalls",
+  "summary": "Collateral Shortfalls. Count the index pairs i < j whose sample values are equal.",
+  "topic": "Risk",
+  "difficulty": "Medium",
+  "description": [
+    "A clearing account starts empty. At each step, add posted[i], then pay as much of due[i] as possible. Record the unpaid part of this bill. Excess cash carries forward and unpaid charges are settled externally before the next event.",
+    "Count the index pairs i < j whose sample values are equal."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in posted are 0 to 1,000,000.",
+    "Values in due are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Track the nonnegative cash reserve separately from the unpaid amount. At a new occurrence, each previous occurrence contributes one additional pair.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long systemsEqualPairsInCollateralShortfalls(\n    const std::vector<long long>& posted,\n    const std::vector<long long>& due) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long systemsEqualPairsInCollateralShortfalls(\n    const std::vector<long long>& posted,\n    const std::vector<long long>& due) {\n    const int n = static_cast<int>(posted.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long reserve = 0;\n    for (int i = 0; i < n; ++i) {\n        reserve += posted[i];\n        const long long paid = std::min(reserve, due[i]);\n        reserve -= paid;\n        samples.push_back(due[i] - paid);\n    }\n\n    std::map<long long, int> seen;\n    long long pairs = 0;\n    for (long long value : samples) {\n        pairs += seen[value];\n        ++seen[value];\n    }\n    return pairs;\n}",
+  "explanation": "Track the nonnegative cash reserve separately from the unpaid amount. The first example produces the sample sequence [0, 0, 0, 0, 0, 0]. A frequency table counts previous matches before inserting the current value. Each pair is charged to its later endpoint exactly once. For the example, the result is 15.",
+  "functionName": "systemsEqualPairsInCollateralShortfalls",
+  "cases": [
+    {
+      "input": "[11, 3, 10, 8, 8, 12], [0, 8, 12, 6, 6, 10]",
+      "expected": "15"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "6"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "15"
+    },
+    {
+      "input": "[6, 11, 7, 2, 7], [5, 6, 0, 1, 4]",
+      "expected": "10"
+    },
+    {
+      "input": "[48, 11, 20, 29, 99, 84, 43, 47], [70, 61, 62, 7, 5, 10, 44, 99]",
+      "expected": "10"
+    },
+    {
+      "input": "[97, 109, 13], [43, 79, 13]",
+      "expected": "3"
+    }
+  ]
+}

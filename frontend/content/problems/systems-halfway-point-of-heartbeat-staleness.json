@@ -1,0 +1,53 @@
+{
+  "position": 465,
+  "slug": "systems-halfway-point-of-heartbeat-staleness",
+  "title": "Halfway Point of Heartbeat Staleness",
+  "summary": "Heartbeat Staleness. Return the first zero-based index at which the inclusive prefix sum reaches at least half of the total. If the total is zero, return zero.",
+  "topic": "Reliability",
+  "difficulty": "Easy",
+  "description": [
+    "A health monitor starts with a successful heartbeat at tick zero. At timestamp[i] it receives a success (1) or a failure (0). Sample the elapsed time since the latest success, including the current event if successful.",
+    "Return the first zero-based index at which the inclusive prefix sum reaches at least half of the total. If the total is zero, return zero."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in timestamp are 0 to 1,000,000,000 in nondecreasing order.",
+    "Values in healthy are either 0 or 1.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "A success resets age immediately. Consecutive failures retain the previous success timestamp. Compare twice the running sum against the final sum.",
+  "starter": "#include <numeric>\n#include <vector>\n\nlong long systemsHalfwayPointOfHeartbeatStaleness(\n    const std::vector<long long>& timestamp,\n    const std::vector<long long>& healthy) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <numeric>\n#include <vector>\n\nlong long systemsHalfwayPointOfHeartbeatStaleness(\n    const std::vector<long long>& timestamp,\n    const std::vector<long long>& healthy) {\n    const int n = static_cast<int>(timestamp.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long lastSuccess = 0;\n    for (int i = 0; i < n; ++i) {\n        if (healthy[i]) {\n            lastSuccess = timestamp[i];\n        }\n        samples.push_back(timestamp[i] - lastSuccess);\n    }\n\n    const long long total = std::accumulate(samples.begin(), samples.end(), 0LL);\n    long long prefix = 0;\n    for (int i = 0; i < n; ++i) {\n        prefix += samples[i];\n        if (prefix * 2 >= total) {\n            return i;\n        }\n    }\n    return n - 1;\n}",
+  "explanation": "A success resets age immediately. Consecutive failures retain the previous success timestamp. The first example produces the sample sequence [0, 0, 10, 10, 0, 0]. The prefix is nondecreasing because all samples are nonnegative. Stop at the first crossing, including a crossing at index zero. For the example, the result is 2.",
+  "functionName": "systemsHalfwayPointOfHeartbeatStaleness",
+  "cases": [
+    {
+      "input": "[0, 0, 10, 10, 10, 12], [1, 1, 0, 0, 1, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 1, 2, 5, 8, 8, 10, 11], [0, 1, 0, 1, 0, 0, 0, 1, 1]",
+      "expected": "5"
+    },
+    {
+      "input": "[0, 2, 4, 7, 27], [0, 1, 0, 0, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "[0, 3, 5, 5, 7, 27, 29, 29], [0, 0, 0, 1, 1, 0, 0, 0]",
+      "expected": "6"
+    },
+    {
+      "input": "[1, 1, 2], [1, 0, 1]",
+      "expected": "0"
+    }
+  ]
+}

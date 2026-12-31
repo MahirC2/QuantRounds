@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsIsolatedSpikesInCounterWrapDeltas",
+  "cases": [
+    {
+      "input": "[65535]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 65535, 65535, 65535, 65535, 1, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[31, 255, 1, 1, 31, 31, 31, 255, 4, 65535, 3, 31]",
+      "expected": "3"
+    },
+    {
+      "input": "[65535, 1024, 65535, 65535, 3, 0, 0]",
+      "expected": "2"
+    },
+    {
+      "input": "[255, 3, 255, 255, 4, 255, 1024, 255, 31, 255, 1024, 255, 1]",
+      "expected": "3"
+    }
+  ]
+}

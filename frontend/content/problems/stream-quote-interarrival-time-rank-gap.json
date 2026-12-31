@@ -1,0 +1,53 @@
+{
+  "position": 301,
+  "slug": "stream-quote-interarrival-time-rank-gap",
+  "title": "Quote Interarrival Time Rank Gap",
+  "summary": "Quote Interarrival Time. In sorted order, find the largest gap between adjacent observations. Return zero if fewer than two observations exist.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "Record the elapsed microseconds from the previous quote update. Use zero for the first update. Distinct events can share a timestamp.",
+    "In sorted order, find the largest gap between adjacent observations. Return zero if fewer than two observations exist.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "time contains nondecreasing timestamps from 0 to 1,000,000,000 microseconds.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "Sorting brings neighboring price or quantity ranks next to one another.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamQuoteInterarrivalTimeRankGap(\n    const std::vector<int>& time) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamQuoteInterarrivalTimeRankGap(\n    const std::vector<int>& time) {\n    const int n = static_cast<int>(time.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(i == 0 ? 0 : time[i] - time[i - 1]);\n    }\n\n    std::sort(samples.begin(), samples.end());\n    long long best = 0;\n    for (int i = 1; i < n; ++i) {\n        best = std::max(best, samples[i] - samples[i - 1]);\n    }\n    return best;\n}",
+  "explanation": "Subtract neighboring timestamps in arrival order, retaining simultaneous observations. After sorting with duplicates retained, the only gaps between adjacent ranks are the differences of successive array elements. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamQuoteInterarrivalTimeRankGap",
+  "cases": [
+    {
+      "input": "[7, 9, 10, 13, 18, 19, 20]",
+      "expected": "2"
+    },
+    {
+      "input": "[]",
+      "expected": "0"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[4, 8, 12, 16, 20]",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 8, 13, 14, 18, 26]",
+      "expected": "3"
+    },
+    {
+      "input": "[0, 7, 10, 11, 12, 18]",
+      "expected": "3"
+    },
+    {
+      "input": "[4, 6, 8, 10, 11, 12, 14, 16, 16]",
+      "expected": "1"
+    }
+  ]
+}

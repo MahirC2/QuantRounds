@@ -1,0 +1,54 @@
+{
+  "position": 502,
+  "slug": "systems-target-crossings-in-keyed-lock-waits",
+  "title": "Target Crossings in Keyed Lock Waits",
+  "summary": "Keyed Lock Waits. Return the minimum length of a contiguous run whose sum is at least target. Return zero if there is no such run.",
+  "topic": "Concurrency",
+  "difficulty": "Hard",
+  "description": [
+    "At tick i, a task requests exclusive ownership of lock[i] for duration[i] ticks. Each lock starts free and serves requests in FIFO order. Distinct locks can run simultaneously. Record how many ticks each request waits before acquiring the lock.",
+    "Return the minimum length of a contiguous run whose sum is at least target. Return zero if there is no such run."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in lock are 1 to 1,000,000.",
+    "Values in duration are 1 to 1,000,000.",
+    "1 ≤ target ≤ 10¹⁵.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "The next free time is independent for each lock ID. Shrink a valid interval until the next removal would break it.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long systemsTargetCrossingsInKeyedLockWaits(\n    const std::vector<long long>& lock,\n    const std::vector<long long>& duration,\n    long long target) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long systemsTargetCrossingsInKeyedLockWaits(\n    const std::vector<long long>& lock,\n    const std::vector<long long>& duration,\n    long long target) {\n    const int n = static_cast<int>(lock.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<long long, long long> freeAt;\n    for (int i = 0; i < n; ++i) {\n        long long& available = freeAt[lock[i]];\n        const long long start = std::max<long long>(available, i);\n        samples.push_back(start - i);\n        available = start + duration[i];\n    }\n\n    int left = 0, best = n + 1;\n    long long sum = 0;\n    for (int right = 0; right < n; ++right) {\n        sum += samples[right];\n        while (sum >= target) {\n            best = std::min(best, right - left + 1);\n            sum -= samples[left++];\n        }\n    }\n    return best == n + 1 ? 0 : best;\n}",
+  "explanation": "The next free time is independent for each lock ID. The first example produces the sample sequence [0, 6, 7, 0, 0, 8]. All samples are nonnegative. For each right endpoint, remove readings while the sum still reaches the target and record the shortest successful length. For the example, the result is 4.",
+  "functionName": "systemsTargetCrossingsInKeyedLockWaits",
+  "cases": [
+    {
+      "input": "[2, 2, 2, 1, 1, 2], [7, 2, 4, 1, 5, 1], 15",
+      "expected": "4"
+    },
+    {
+      "input": "[1], [1], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 3, 3, 5, 2, 4, 5, 1, 6], [3, 32, 4096, 1, 64, 32, 16, 8, 1], 31",
+      "expected": "1"
+    },
+    {
+      "input": "[6, 3, 6, 3, 6], [1, 11, 7, 9, 2], 1",
+      "expected": "1"
+    },
+    {
+      "input": "[2, 3, 3, 6, 4, 4, 2, 1], [9, 12, 79, 90, 23, 26, 68, 5], 27",
+      "expected": "4"
+    },
+    {
+      "input": "[1, 1, 1], [65, 32, 3], 160",
+      "expected": "0"
+    }
+  ]
+}

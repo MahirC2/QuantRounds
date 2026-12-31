@@ -1,0 +1,53 @@
+{
+  "position": 461,
+  "slug": "systems-largest-later-drop-in-power-reserve-gaps",
+  "title": "Largest Later Drop in Power Reserve Gaps",
+  "summary": "Power Reserve Gaps. Return the largest decline from an earlier sample to a later one. Return zero if the trace never declines.",
+  "topic": "Reliability",
+  "difficulty": "Easy",
+  "description": [
+    "An uninterruptible power supply starts with ten units of energy. At each event add supply[i], then consider a job requiring three energy units per requested unit of work. If the job fits, run it and deduct the full cost. Otherwise reject the entire job. Record the additional energy needed for a rejected job, or zero if accepted.",
+    "Return the largest decline from an earlier sample to a later one. Return zero if the trace never declines."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in supply are 0 to 1,000,000.",
+    "Values in units are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Only accepted jobs draw power. Compute the shortfall before deducting anything. For a fixed ending point, which earlier sample would maximize the drop?",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsLargestLaterDropInPowerReserveGaps(\n    const std::vector<long long>& supply,\n    const std::vector<long long>& units) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsLargestLaterDropInPowerReserveGaps(\n    const std::vector<long long>& supply,\n    const std::vector<long long>& units) {\n    const int n = static_cast<int>(supply.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long reserve = 10;\n    for (int i = 0; i < n; ++i) {\n        reserve += supply[i];\n        const long long required = 3 * units[i];\n        samples.push_back(std::max(0LL, required - reserve));\n        if (required <= reserve) {\n            reserve -= required;\n        }\n    }\n\n    long long peak = samples.front(), best = 0;\n    for (long long value : samples) {\n        best = std::max(best, peak - value);\n        peak = std::max(peak, value);\n    }\n    return best;\n}",
+  "explanation": "Only accepted jobs draw power. Compute the shortfall before deducting anything. The first example produces the sample sequence [3, 1, 0, 9, 0, 0]. Maintain the largest prior value. Each new value can end a decline from that peak, giving a linear scan. For the example, the result is 9.",
+  "functionName": "systemsLargestLaterDropInPowerReserveGaps",
+  "cases": [
+    {
+      "input": "[11, 5, 12, 1, 9, 9], [8, 9, 6, 10, 9, 2]",
+      "expected": "9"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "137"
+    },
+    {
+      "input": "[1, 6, 4, 7, 3], [3, 4, 7, 5, 12]",
+      "expected": "9"
+    },
+    {
+      "input": "[110, 19, 13, 46, 41, 5, 7, 95], [52, 23, 8, 38, 34, 0, 66, 105]",
+      "expected": "36"
+    },
+    {
+      "input": "[32, 28, 1], [88, 99, 44]",
+      "expected": "166"
+    }
+  ]
+}

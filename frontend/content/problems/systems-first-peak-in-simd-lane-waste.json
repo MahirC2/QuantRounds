@@ -1,0 +1,53 @@
+{
+  "position": 375,
+  "slug": "systems-first-peak-in-simd-lane-waste",
+  "title": "First Peak in SIMD Lane Waste",
+  "summary": "SIMD Lane Waste. Return the zero-based index of the first maximum sample.",
+  "topic": "Performance",
+  "difficulty": "Easy",
+  "description": [
+    "Each independent kernel invocation processes elements[i] items in groups of lanes[i]. The last group is masked if incomplete. Record the number of inactive lanes in that invocation.",
+    "Return the zero-based index of the first maximum sample."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in elements are 1 to 1,000,000.",
+    "Values in lanes are powers of two from 1 to 64 inclusive.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "A full final group has zero unused lanes. Only replace a candidate when the next value is strictly larger.",
+  "starter": "#include <vector>\n\nlong long systemsFirstPeakInSimdLaneWaste(\n    const std::vector<long long>& elements,\n    const std::vector<long long>& lanes) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <vector>\n\nlong long systemsFirstPeakInSimdLaneWaste(\n    const std::vector<long long>& elements,\n    const std::vector<long long>& lanes) {\n    const int n = static_cast<int>(elements.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        const long long groups = (elements[i] + lanes[i] - 1) / lanes[i];\n        samples.push_back(groups * lanes[i] - elements[i]);\n    }\n\n    int peak = 0;\n    for (int i = 1; i < n; ++i) {\n        if (samples[i] > samples[peak]) {\n            peak = i;\n        }\n    }\n    return peak;\n}",
+  "explanation": "A full final group has zero unused lanes. The first example produces the sample sequence [60, 2, 0, 4, 1, 1]. A strict comparison keeps the first occurrence on a tie. One pass suffices. For the example, the result is 0.",
+  "functionName": "systemsFirstPeakInSimdLaneWaste",
+  "cases": [
+    {
+      "input": "[4, 6, 4, 12, 7, 3], [64, 4, 2, 16, 4, 2]",
+      "expected": "0"
+    },
+    {
+      "input": "[1], [1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 8, 16, 32, 64, 1, 4096, 32, 3], [64, 8, 2, 2, 64, 32, 16, 4, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 7, 7, 9, 11], [32, 32, 2, 64, 2]",
+      "expected": "3"
+    },
+    {
+      "input": "[52, 5, 11, 1, 59, 63, 39, 40], [1, 1, 8, 32, 2, 1, 32, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "[43, 4, 69], [2, 64, 2]",
+      "expected": "1"
+    }
+  ]
+}

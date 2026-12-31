@@ -1,0 +1,54 @@
+{
+  "position": 614,
+  "slug": "systems-exact-total-runs-in-keyed-lock-waits",
+  "title": "Exact-Total Runs in Keyed Lock Waits",
+  "summary": "Keyed Lock Waits. Count the nonempty contiguous segments whose sum equals budget. Include overlapping segments and distinct segments with equal values.",
+  "topic": "Concurrency",
+  "difficulty": "Hard",
+  "description": [
+    "At tick i, a task requests exclusive ownership of lock[i] for duration[i] ticks. Each lock starts free and serves requests in FIFO order. Distinct locks can run simultaneously. Record how many ticks each request waits before acquiring the lock.",
+    "Count the nonempty contiguous segments whose sum equals budget. Include overlapping segments and distinct segments with equal values."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in lock are 1 to 1,000,000.",
+    "Values in duration are 1 to 1,000,000.",
+    "0 ≤ budget ≤ 10¹⁵.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "The next free time is independent for each lock ID. Subtract budget from the current prefix sum and count earlier occurrences of that difference.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long systemsExactTotalRunsInKeyedLockWaits(\n    const std::vector<long long>& lock,\n    const std::vector<long long>& duration,\n    long long budget) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long systemsExactTotalRunsInKeyedLockWaits(\n    const std::vector<long long>& lock,\n    const std::vector<long long>& duration,\n    long long budget) {\n    const int n = static_cast<int>(lock.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<long long, long long> freeAt;\n    for (int i = 0; i < n; ++i) {\n        long long& available = freeAt[lock[i]];\n        const long long start = std::max<long long>(available, i);\n        samples.push_back(start - i);\n        available = start + duration[i];\n    }\n\n    std::map<long long, int> seen;\n    seen[0] = 1;\n    long long prefix = 0, count = 0;\n    for (long long value : samples) {\n        prefix += value;\n        count += seen[prefix - budget];\n        ++seen[prefix];\n    }\n    return count;\n}",
+  "explanation": "The next free time is independent for each lock ID. The first example produces the sample sequence [0, 6, 7, 0, 0, 8]. Seed the prefix frequency table with the empty prefix. Look up the required earlier prefix before recording the new one. This order excludes empty segments even for zero budget. For the example, the result is 6.",
+  "functionName": "systemsExactTotalRunsInKeyedLockWaits",
+  "cases": [
+    {
+      "input": "[2, 2, 2, 1, 1, 2], [7, 2, 4, 1, 5, 1], 13",
+      "expected": "6"
+    },
+    {
+      "input": "[1], [1], 0",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 0",
+      "expected": "10"
+    },
+    {
+      "input": "[1, 3, 3, 5, 2, 4, 5, 1, 6], [3, 32, 4096, 1, 64, 32, 16, 8, 1], 31",
+      "expected": "21"
+    },
+    {
+      "input": "[2, 4, 3, 3, 1], [11, 3, 4, 10, 3], 0",
+      "expected": "7"
+    },
+    {
+      "input": "[4, 2, 6, 5, 7, 4, 6, 1], [10, 68, 23, 48, 66, 70, 59, 34], 19",
+      "expected": "2"
+    },
+    {
+      "input": "[3, 1, 4], [50, 65, 49], 1",
+      "expected": "0"
+    }
+  ]
+}

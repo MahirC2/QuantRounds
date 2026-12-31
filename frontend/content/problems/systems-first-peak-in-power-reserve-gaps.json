@@ -1,0 +1,53 @@
+{
+  "position": 405,
+  "slug": "systems-first-peak-in-power-reserve-gaps",
+  "title": "First Peak in Power Reserve Gaps",
+  "summary": "Power Reserve Gaps. Return the zero-based index of the first maximum sample.",
+  "topic": "Reliability",
+  "difficulty": "Easy",
+  "description": [
+    "An uninterruptible power supply starts with ten units of energy. At each event add supply[i], then consider a job requiring three energy units per requested unit of work. If the job fits, run it and deduct the full cost. Otherwise reject the entire job. Record the additional energy needed for a rejected job, or zero if accepted.",
+    "Return the zero-based index of the first maximum sample."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in supply are 0 to 1,000,000.",
+    "Values in units are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Only accepted jobs draw power. Compute the shortfall before deducting anything. Only replace a candidate when the next value is strictly larger.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsFirstPeakInPowerReserveGaps(\n    const std::vector<long long>& supply,\n    const std::vector<long long>& units) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsFirstPeakInPowerReserveGaps(\n    const std::vector<long long>& supply,\n    const std::vector<long long>& units) {\n    const int n = static_cast<int>(supply.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long reserve = 10;\n    for (int i = 0; i < n; ++i) {\n        reserve += supply[i];\n        const long long required = 3 * units[i];\n        samples.push_back(std::max(0LL, required - reserve));\n        if (required <= reserve) {\n            reserve -= required;\n        }\n    }\n\n    int peak = 0;\n    for (int i = 1; i < n; ++i) {\n        if (samples[i] > samples[peak]) {\n            peak = i;\n        }\n    }\n    return peak;\n}",
+  "explanation": "Only accepted jobs draw power. Compute the shortfall before deducting anything. The first example produces the sample sequence [23, 15, 4, 0, 13, 0]. A strict comparison keeps the first occurrence on a tie. One pass suffices. For the example, the result is 0.",
+  "functionName": "systemsFirstPeakInPowerReserveGaps",
+  "cases": [
+    {
+      "input": "[0, 2, 11, 11, 7, 1], [11, 9, 9, 10, 8, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 6, 9, 4, 3], [8, 3, 8, 5, 12]",
+      "expected": "4"
+    },
+    {
+      "input": "[1, 50, 67, 57, 69, 45, 36, 37], [20, 61, 100, 97, 90, 78, 41, 49]",
+      "expected": "2"
+    },
+    {
+      "input": "[65, 2, 69], [61, 7, 28]",
+      "expected": "0"
+    }
+  ]
+}

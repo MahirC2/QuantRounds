@@ -1,0 +1,53 @@
+{
+  "position": 374,
+  "slug": "systems-above-average-readings-in-arena-alignment-waste",
+  "title": "Above-Average Readings in Arena Alignment Waste",
+  "summary": "Arena Alignment Waste. Return the number of samples strictly above the arithmetic mean of the full trace.",
+  "topic": "Performance",
+  "difficulty": "Easy",
+  "description": [
+    "A bump allocator starts at byte zero. Place each size[i]-byte object at the first free address divisible by alignment[i]. Record the number of padding bytes skipped immediately before each object. Objects are never freed.",
+    "Return the number of samples strictly above the arithmetic mean of the full trace."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in size are 1 to 1,000,000.",
+    "Values in alignment are powers of two from 1 to 64 inclusive.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Round the end of the previous object up to the next valid start address. Cross-multiply to handle fractional means exactly.",
+  "starter": "#include <numeric>\n#include <vector>\n\nlong long systemsAboveAverageReadingsInArenaAlignmentWaste(\n    const std::vector<long long>& size,\n    const std::vector<long long>& alignment) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <numeric>\n#include <vector>\n\nlong long systemsAboveAverageReadingsInArenaAlignmentWaste(\n    const std::vector<long long>& size,\n    const std::vector<long long>& alignment) {\n    const int n = static_cast<int>(size.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long end = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long padding = (alignment[i] - end % alignment[i]) % alignment[i];\n        end += padding + size[i];\n        samples.push_back(padding);\n    }\n\n    const long long total = std::accumulate(samples.begin(), samples.end(), 0LL);\n    int count = 0;\n    for (long long value : samples) {\n        if (value * n > total) {\n            ++count;\n        }\n    }\n    return count;\n}",
+  "explanation": "Round the end of the previous object up to the next valid start address. The first example produces the sample sequence [0, 26, 29, 4, 7, 1]. Sum once, then compare n times each measurement with the total. This avoids rounding and takes linear time. For the example, the result is 2.",
+  "functionName": "systemsAboveAverageReadingsInArenaAlignmentWaste",
+  "cases": [
+    {
+      "input": "[6, 3, 12, 9, 3, 3], [64, 32, 32, 16, 16, 2]",
+      "expected": "2"
+    },
+    {
+      "input": "[1], [1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 8, 16, 32, 64, 1, 4096, 32, 3], [64, 8, 2, 2, 64, 32, 16, 4, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[8, 12, 5, 7, 9], [32, 32, 4, 64, 4]",
+      "expected": "2"
+    },
+    {
+      "input": "[69, 37, 100, 63, 67, 23, 47, 105], [8, 32, 8, 16, 16, 64, 64, 32]",
+      "expected": "3"
+    },
+    {
+      "input": "[101, 36, 30], [1, 1, 4]",
+      "expected": "1"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsMedianAdjustmentForLatencyForecastError",
+  "cases": [
+    {
+      "input": "[1000000]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1000000, 1000000, 1000000, 1000000, 1, 1]",
+      "expected": "2061522"
+    },
+    {
+      "input": "[69, 11, 81, 2, 23, 37, 49, 9, 48, 65, 3, 63]",
+      "expected": "168"
+    },
+    {
+      "input": "[6, 1, 8, 2, 5, 5, 6]",
+      "expected": "10"
+    },
+    {
+      "input": "[108, 10, 79, 102, 84, 95, 42, 73, 43, 108, 85, 40, 43]",
+      "expected": "255"
+    }
+  ]
+}

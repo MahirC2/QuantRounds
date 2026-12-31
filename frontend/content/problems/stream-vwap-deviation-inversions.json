@@ -1,0 +1,54 @@
+{
+  "position": 215,
+  "slug": "stream-vwap-deviation-inversions",
+  "title": "VWAP Deviation Inversions",
+  "summary": "VWAP Deviation. Count pairs of events i < j where the earlier observation is strictly larger than the later one.",
+  "topic": "Execution",
+  "difficulty": "Hard",
+  "description": [
+    "For each fill, compute the cumulative volume-weighted average price including that fill and round it down to a whole tick. Record the current fill price minus this rounded average.",
+    "Count pairs of events i < j where the earlier observation is strictly larger than the later one.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "size takes values from 1 to 10,000 shares.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "Sort a copy of the values for coordinate compression and count observations up to the current rank.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamVwapDeviationInversions(\n    const std::vector<int>& price,\n    const std::vector<int>& size) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamVwapDeviationInversions(\n    const std::vector<int>& price,\n    const std::vector<int>& size) {\n    const int n = static_cast<int>(price.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long shares = 0;\n    long long notional = 0;\n    for (int i = 0; i < n; ++i) {\n        shares += size[i];\n        notional += 1LL * price[i] * size[i];\n        samples.push_back(price[i] - notional / shares);\n    }\n\n    auto sorted = samples;\n    std::sort(sorted.begin(), sorted.end());\n    std::vector<int> tree(n + 1);\n    long long inversions = 0;\n    for (int i = 0; i < n; ++i) {\n        const int rank = 1 + (std::lower_bound(sorted.begin(), sorted.end(), samples[i]) - sorted.begin());\n        int noLarger = 0;\n        for (int j = rank; j > 0; j -= j & -j) noLarger += tree[j];\n        inversions += i - noLarger;\n        for (int j = rank; j <= n; j += j & -j) ++tree[j];\n    }\n    return inversions;\n}",
+  "explanation": "Track running share count and share-ticks in 64-bit integers. Apply integer division to the cumulative totals before subtracting. Store frequencies by rank in a Fenwick tree. The number of prior observations minus the count at or below this rank gives strict inversions ending here. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamVwapDeviationInversions",
+  "cases": [
+    {
+      "input": "[12, 6, 11, 8, 13, 4, 11], [10, 4, 9, 6, 11, 2, 9]",
+      "expected": "9"
+    },
+    {
+      "input": "[], []",
+      "expected": "0"
+    },
+    {
+      "input": "[8], [6]",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10], [8, 8, 8, 8, 8]",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 5, 6, 9, 11, 13], [1, 3, 4, 7, 9, 11]",
+      "expected": "0"
+    },
+    {
+      "input": "[13, 10, 9, 8, 7, 3], [11, 8, 7, 6, 5, 1]",
+      "expected": "12"
+    },
+    {
+      "input": "[7, 11, 7, 11, 6, 11, 7, 11, 5], [135, 243, 135, 243, 108, 243, 135, 243, 81]",
+      "expected": "19"
+    }
+  ]
+}

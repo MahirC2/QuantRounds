@@ -1,0 +1,54 @@
+{
+  "position": 499,
+  "slug": "systems-gaps-between-peaks-in-token-bucket-deficits",
+  "title": "Gaps Between Peaks in Token Bucket Deficits",
+  "summary": "Token Bucket Deficits. Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums.",
+  "topic": "Networking",
+  "difficulty": "Medium",
+  "description": [
+    "A packet shaper starts with 64 tokens, its maximum capacity. Before each request it earns one token per elapsed tick, discarding overflow. It grants up to requested[i] tokens and consumes each granted token. Sample the number of requested tokens it cannot grant.",
+    "Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in elapsed are 0 to 1,000,000.",
+    "Values in requested are 0 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Refill before spending and apply the capacity ceiling before computing the deficit. Update both extrema on every complete block.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInTokenBucketDeficits(\n    const std::vector<long long>& elapsed,\n    const std::vector<long long>& requested,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInTokenBucketDeficits(\n    const std::vector<long long>& elapsed,\n    const std::vector<long long>& requested,\n    int width) {\n    const int n = static_cast<int>(elapsed.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long tokens = 64;\n    for (int i = 0; i < n; ++i) {\n        tokens = std::min(64LL, tokens + elapsed[i]);\n        const long long granted = std::min(tokens, requested[i]);\n        tokens -= granted;\n        samples.push_back(requested[i] - granted);\n    }\n\n    long long total = std::accumulate(samples.begin(), samples.begin() + width, 0LL);\n    long long low = total, high = total;\n    for (int i = width; i < n; ++i) {\n        total += samples[i] - samples[i - width];\n        low = std::min(low, total);\n        high = std::max(high, total);\n    }\n    return high - low;\n}",
+  "explanation": "Refill before spending and apply the capacity ceiling before computing the deficit. The first example produces the sample sequence [0, 0, 0, 0, 0, 0]. Slide the window by subtracting its oldest sample and adding the incoming one. The largest and smallest rolling totals determine the range. For the example, the result is 0.",
+  "functionName": "systemsGapsBetweenPeaksInTokenBucketDeficits",
+  "cases": [
+    {
+      "input": "[1, 2, 12, 7, 4, 9], [7, 4, 8, 1, 10, 11], 3",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0], 4",
+      "expected": "17"
+    },
+    {
+      "input": "[4, 1, 4, 6, 10], [4, 12, 12, 6, 11], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[22, 32, 57, 103, 39, 95, 49, 82], [72, 107, 19, 11, 23, 99, 69, 23], 4",
+      "expected": "48"
+    },
+    {
+      "input": "[51, 48, 87], [74, 24, 24], 1",
+      "expected": "10"
+    }
+  ]
+}

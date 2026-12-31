@@ -1,0 +1,53 @@
+{
+  "position": 70,
+  "slug": "stream-running-median-price-range",
+  "title": "Running Median Price Range",
+  "summary": "Running Median Price. Return the difference between the greatest and least observations, regardless of their order.",
+  "topic": "Time Series",
+  "difficulty": "Hard",
+  "description": [
+    "After every trade, record the lower median price across all trades so far. With an even number of observations, use the smaller of the two middle prices.",
+    "Return the difference between the greatest and least observations, regardless of their order.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "Track both ends of the range, including negative observations.",
+  "starter": "#include <algorithm>\n#include <functional>\n#include <queue>\n#include <vector>\n\nlong long streamRunningMedianPriceRange(\n    const std::vector<int>& price) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <functional>\n#include <queue>\n#include <vector>\n\nlong long streamRunningMedianPriceRange(\n    const std::vector<int>& price) {\n    const int n = static_cast<int>(price.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::priority_queue<int> low;\n    std::priority_queue<int, std::vector<int>, std::greater<int>> high;\n    for (int i = 0; i < n; ++i) {\n        low.push(price[i]);\n        high.push(low.top());\n        low.pop();\n        if (low.size() < high.size()) {\n            low.push(high.top());\n            high.pop();\n        }\n        samples.push_back(low.top());\n    }\n\n    const auto bounds = std::minmax_element(samples.begin(), samples.end());\n    return *bounds.second - *bounds.first;\n}",
+  "explanation": "Keep the smaller half in a max-heap and the larger half in a min-heap. The smaller half should hold one extra item for odd lengths. If all observations are equal, both extrema are identical. Otherwise their distance gives the full range. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamRunningMedianPriceRange",
+  "cases": [
+    {
+      "input": "[12, 6, 11, 8, 13, 4, 11]",
+      "expected": "6"
+    },
+    {
+      "input": "[]",
+      "expected": "0"
+    },
+    {
+      "input": "[8]",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10]",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 5, 6, 9, 11, 13]",
+      "expected": "3"
+    },
+    {
+      "input": "[13, 10, 9, 8, 7, 3]",
+      "expected": "5"
+    },
+    {
+      "input": "[7, 11, 7, 11, 6, 11, 7, 11, 5]",
+      "expected": "0"
+    }
+  ]
+}

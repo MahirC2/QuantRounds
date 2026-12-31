@@ -1,0 +1,54 @@
+{
+  "position": 52,
+  "slug": "stream-queue-workload-range",
+  "title": "Queue Workload Range",
+  "summary": "Queue Workload. Return the difference between the greatest and least observations, regardless of their order.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "An initially idle gateway processes one message at a time in arrival order. Message i arrives at time[i] and takes delay[i] microseconds to process. It may start as soon as both the gateway and the message are available. Record each message’s completion time minus arrival time.",
+    "Return the difference between the greatest and least observations, regardless of their order.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "time contains nondecreasing timestamps from 0 to 1,000,000,000 microseconds.",
+    "delay takes values from 0 to 1,000,000 microseconds.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "Track both ends of the range, including negative observations.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamQueueWorkloadRange(\n    const std::vector<int>& time,\n    const std::vector<int>& delay) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamQueueWorkloadRange(\n    const std::vector<int>& time,\n    const std::vector<int>& delay) {\n    const int n = static_cast<int>(time.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long available = 0;\n    for (int i = 0; i < n; ++i) {\n        available = std::max(available, 1LL * time[i]) + delay[i];\n        samples.push_back(available - time[i]);\n    }\n\n    const auto bounds = std::minmax_element(samples.begin(), samples.end());\n    return *bounds.second - *bounds.first;\n}",
+  "explanation": "Start each job at the later of its own timestamp and the preceding completion time, then add service time. If all observations are equal, both extrema are identical. Otherwise their distance gives the full range. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamQueueWorkloadRange",
+  "cases": [
+    {
+      "input": "[7, 9, 10, 13, 18, 19, 20], [8, 5, 10, 1, 8, 9, 3]",
+      "expected": "23"
+    },
+    {
+      "input": "[], []",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [5]",
+      "expected": "0"
+    },
+    {
+      "input": "[4, 8, 12, 16, 20], [7, 7, 7, 7, 7]",
+      "expected": "12"
+    },
+    {
+      "input": "[0, 8, 13, 14, 18, 26], [3, 6, 8, 10, 0, 2]",
+      "expected": "15"
+    },
+    {
+      "input": "[0, 7, 10, 11, 12, 18], [6, 5, 4, 0, 10, 7]",
+      "expected": "10"
+    },
+    {
+      "input": "[4, 6, 8, 10, 11, 12, 14, 16, 16], [4, 8, 3, 8, 4, 8, 2, 4, 8]",
+      "expected": "33"
+    }
+  ]
+}

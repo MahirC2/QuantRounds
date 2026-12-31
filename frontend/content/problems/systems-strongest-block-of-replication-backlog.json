@@ -1,0 +1,54 @@
+{
+  "position": 520,
+  "slug": "systems-strongest-block-of-replication-backlog",
+  "title": "Strongest Block of Replication Backlog",
+  "summary": "Replication Backlog. Return the maximum sum of exactly width consecutive samples.",
+  "topic": "Reliability",
+  "difficulty": "Medium",
+  "description": [
+    "An initially synchronized replica receives writes[i] new log records, then copies up to capacity[i] pending records. Unused capacity expires after that step. Record the number of outstanding log records after copying.",
+    "Return the maximum sum of exactly width consecutive samples."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in writes are 0 to 1,000,000.",
+    "Values in capacity are 0 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "The remaining backlog is always nonnegative, even if copying capacity exceeds outstanding work. Update a block sum by adding one reading and removing one.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsStrongestBlockOfReplicationBacklog(\n    const std::vector<long long>& writes,\n    const std::vector<long long>& capacity,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsStrongestBlockOfReplicationBacklog(\n    const std::vector<long long>& writes,\n    const std::vector<long long>& capacity,\n    int width) {\n    const int n = static_cast<int>(writes.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long backlog = 0;\n    for (int i = 0; i < n; ++i) {\n        backlog = std::max(0LL, backlog + writes[i] - capacity[i]);\n        samples.push_back(backlog);\n    }\n\n    long long sum = std::accumulate(samples.begin(), samples.begin() + width, 0LL);\n    long long best = sum;\n    for (int i = width; i < n; ++i) {\n        sum += samples[i] - samples[i - width];\n        best = std::max(best, sum);\n    }\n    return best;\n}",
+  "explanation": "The remaining backlog is always nonnegative, even if copying capacity exceeds outstanding work. The first example produces the sample sequence [0, 0, 0, 3, 2, 3]. The first width readings form a full block. Slide it one event at a time, preserving the sum in O(1) work per event. For the example, the result is 8.",
+  "functionName": "systemsStrongestBlockOfReplicationBacklog",
+  "cases": [
+    {
+      "input": "[0, 0, 6, 6, 2, 7], [6, 12, 6, 3, 3, 6], 3",
+      "expected": "8"
+    },
+    {
+      "input": "[0], [0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0], 4",
+      "expected": "191"
+    },
+    {
+      "input": "[6, 2, 9, 6, 1], [5, 5, 8, 3, 0], 2",
+      "expected": "9"
+    },
+    {
+      "input": "[48, 30, 23, 61, 63, 21, 107, 86], [14, 85, 89, 96, 99, 33, 70, 109], 4",
+      "expected": "51"
+    },
+    {
+      "input": "[19, 60, 17], [82, 53, 104], 1",
+      "expected": "7"
+    }
+  ]
+}

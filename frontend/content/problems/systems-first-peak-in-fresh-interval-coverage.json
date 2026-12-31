@@ -1,0 +1,53 @@
+{
+  "position": 415,
+  "slug": "systems-first-peak-in-fresh-interval-coverage",
+  "title": "First Peak in Fresh Interval Coverage",
+  "summary": "Fresh Interval Coverage. Return the zero-based index of the first maximum sample.",
+  "topic": "Algorithms",
+  "difficulty": "Easy",
+  "description": [
+    "A monitor receives half-open intervals [start[i], start[i] + length[i]) in nondecreasing start order. For each new interval, record the number of ticks it covers that were never covered by any earlier interval.",
+    "Return the zero-based index of the first maximum sample."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in start are 0 to 1,000,000,000 in nondecreasing order.",
+    "Values in length are 1 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Only the rightmost endpoint seen so far can clip a new interval arriving in start order. Only replace a candidate when the next value is strictly larger.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsFirstPeakInFreshIntervalCoverage(\n    const std::vector<long long>& start,\n    const std::vector<long long>& length) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsFirstPeakInFreshIntervalCoverage(\n    const std::vector<long long>& start,\n    const std::vector<long long>& length) {\n    const int n = static_cast<int>(start.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long right = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long end = start[i] + length[i];\n        const long long fresh = end - std::max(right, start[i]);\n        samples.push_back(std::max(0LL, fresh));\n        right = std::max(right, end);\n    }\n\n    int peak = 0;\n    for (int i = 1; i < n; ++i) {\n        if (samples[i] > samples[peak]) {\n            peak = i;\n        }\n    }\n    return peak;\n}",
+  "explanation": "Only the rightmost endpoint seen so far can clip a new interval arriving in start order. The first example produces the sample sequence [2, 7, 0, 0, 0, 4]. A strict comparison keeps the first occurrence on a tie. One pass suffices. For the example, the result is 1.",
+  "functionName": "systemsFirstPeakInFreshIntervalCoverage",
+  "cases": [
+    {
+      "input": "[10, 10, 10, 10, 12, 22], [2, 9, 1, 8, 3, 4]",
+      "expected": "1"
+    },
+    {
+      "input": "[0], [1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 1, 2, 5, 8, 8, 10, 11], [3, 32, 4096, 1, 64, 32, 16, 8, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[20, 30, 30, 30, 30], [2, 12, 7, 8, 7]",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 1, 4, 14, 24, 44, 45, 55], [60, 60, 27, 9, 39, 71, 87, 85]",
+      "expected": "0"
+    },
+    {
+      "input": "[20, 20, 22], [94, 103, 106]",
+      "expected": "0"
+    }
+  ]
+}

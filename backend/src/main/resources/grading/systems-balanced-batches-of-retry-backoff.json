@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsBalancedBatchesOfRetryBackoff",
+  "cases": [
+    {
+      "input": "[1], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 0, 0, 0, 0, 0, 0, 0], 1",
+      "expected": "191"
+    },
+    {
+      "input": "[0, 1, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0], 6",
+      "expected": "8"
+    },
+    {
+      "input": "[0, 0, 0, 1, 0, 1, 0], 7",
+      "expected": "4"
+    },
+    {
+      "input": "[1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 1, 0], 12",
+      "expected": "8"
+    }
+  ]
+}

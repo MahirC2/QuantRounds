@@ -1,0 +1,54 @@
+{
+  "position": 295,
+  "slug": "stream-peak-last-trade-move-window-sum",
+  "title": "Peak Last Trade Move Window Sum",
+  "summary": "Last Trade Move. Return the largest sum over exactly width consecutive observations. Include negative sums. Return zero if no complete window exists.",
+  "topic": "Time Series",
+  "difficulty": "Medium",
+  "description": [
+    "Measure each fill price minus the preceding fill price, in ticks. Record zero for the first fill.",
+    "Return the largest sum over exactly width consecutive observations. Include negative sums. Return zero if no complete window exists.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "On a full window subtract the departing value each time a new value arrives.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long streamPeakLastTradeMoveWindowSum(\n    const std::vector<int>& price,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long streamPeakLastTradeMoveWindowSum(\n    const std::vector<int>& price,\n    int width) {\n    const int n = static_cast<int>(price.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(i == 0 ? 0 : price[i] - price[i - 1]);\n    }\n\n    if (n < width) return 0;\n    long long total = std::accumulate(samples.begin(), samples.begin() + width, 0LL);\n    long long best = total;\n    for (int i = width; i < n; ++i) {\n        total += samples[i] - samples[i - width];\n        best = std::max(best, total);\n    }\n    return best;\n}",
+  "explanation": "Keep the first entry in the series as a zero so event indices stay aligned. Initialize the best sum from a real window so an all-negative series cannot be beaten by an empty window. Each subsequent update takes constant time. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamPeakLastTradeMoveWindowSum",
+  "cases": [
+    {
+      "input": "[12, 6, 11, 8, 13, 4, 11], 3",
+      "expected": "7"
+    },
+    {
+      "input": "[], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[8], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 5, 6, 9, 11, 13], 4",
+      "expected": "8"
+    },
+    {
+      "input": "[13, 10, 9, 8, 7, 3], 6",
+      "expected": "-10"
+    },
+    {
+      "input": "[7, 11, 7, 11, 6, 11, 7, 11, 5], 6",
+      "expected": "4"
+    }
+  ]
+}

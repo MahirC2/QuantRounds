@@ -1,0 +1,53 @@
+{
+  "position": 620,
+  "slug": "systems-nonadjacent-capture-of-event-loop-response-times",
+  "title": "Nonadjacent Capture of Event Loop Response Times",
+  "summary": "Event Loop Response Times. Choose any sample indices with no two consecutive and return the maximum sum of the chosen readings. The empty selection is allowed.",
+  "topic": "Concurrency",
+  "difficulty": "Medium",
+  "description": [
+    "A FIFO event loop starts empty at tick zero. Each event arrives interval[i] ticks after the previous arrival, using tick zero as the origin for the first. Processing an event takes work[i] uninterrupted ticks. Measure each event’s response time from arrival to completion.",
+    "Choose any sample indices with no two consecutive and return the maximum sum of the chosen readings. The empty selection is allowed."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in interval are 0 to 1,000,000.",
+    "Values in work are 1 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Elapsed ticks reduce the unfinished work before the new event joins the queue. At the current index, compare skipping it with taking it after skipping its predecessor.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsNonadjacentCaptureOfEventLoopResponseTimes(\n    const std::vector<long long>& interval,\n    const std::vector<long long>& work) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsNonadjacentCaptureOfEventLoopResponseTimes(\n    const std::vector<long long>& interval,\n    const std::vector<long long>& work) {\n    const int n = static_cast<int>(interval.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long backlog = 0;\n    for (int i = 0; i < n; ++i) {\n        backlog = std::max(0LL, backlog - interval[i]) + work[i];\n        samples.push_back(backlog);\n    }\n\n    long long previous = 0, best = 0;\n    for (long long value : samples) {\n        const long long next = std::max(best, previous + value);\n        previous = best;\n        best = next;\n    }\n    return best;\n}",
+  "explanation": "Elapsed ticks reduce the unfinished work before the new event joins the queue. The first example produces the sample sequence [11, 7, 12, 13, 8, 5]. Maintain the best sums for the two preceding prefixes. Taking the current reading extends the older prefix. Skipping it preserves the more recent optimum. For the example, the result is 31.",
+  "functionName": "systemsNonadjacentCaptureOfEventLoopResponseTimes",
+  "cases": [
+    {
+      "input": "[3, 6, 8, 7, 9, 9], [11, 2, 12, 8, 4, 5]",
+      "expected": "31"
+    },
+    {
+      "input": "[0], [1]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [3, 32, 4096, 1, 64, 32, 16, 8, 1]",
+      "expected": "16063"
+    },
+    {
+      "input": "[0, 2, 3, 0, 1], [7, 4, 6, 1, 11]",
+      "expected": "42"
+    },
+    {
+      "input": "[11, 34, 86, 102, 3, 64, 109, 21], [104, 75, 62, 16, 82, 65, 10, 41]",
+      "expected": "381"
+    },
+    {
+      "input": "[91, 58, 9], [63, 15, 19]",
+      "expected": "93"
+    }
+  ]
+}

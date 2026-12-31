@@ -1,0 +1,53 @@
+{
+  "position": 489,
+  "slug": "systems-gaps-between-peaks-in-page-return-distances",
+  "title": "Gaps Between Peaks in Page Return Distances",
+  "summary": "Page Return Distances. Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums.",
+  "topic": "Performance",
+  "difficulty": "Hard",
+  "description": [
+    "A profiler receives byte addresses with 4,096-byte pages starting from address zero. On a revisit to a page, sample the difference between the current index and the previous visit index for that page. Record zero on a first visit.",
+    "Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in address are 0 to 1,000,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Index the last occurrence map by page number rather than by raw address. Update both extrema on every complete block.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <numeric>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInPageReturnDistances(\n    const std::vector<long long>& address,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <numeric>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInPageReturnDistances(\n    const std::vector<long long>& address,\n    int width) {\n    const int n = static_cast<int>(address.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<long long, int> previous;\n    for (int i = 0; i < n; ++i) {\n        const long long page = address[i] / 4096;\n        auto found = previous.find(page);\n        samples.push_back(found == previous.end() ? 0 : i - found->second);\n        previous[page] = i;\n    }\n\n    long long total = std::accumulate(samples.begin(), samples.begin() + width, 0LL);\n    long long low = total, high = total;\n    for (int i = width; i < n; ++i) {\n        total += samples[i] - samples[i - width];\n        low = std::min(low, total);\n        high = std::max(high, total);\n    }\n    return high - low;\n}",
+  "explanation": "Index the last occurrence map by page number rather than by raw address. The first example produces the sample sequence [0, 0, 0, 2, 2, 0]. Slide the window by subtracting its oldest sample and adding the incoming one. The largest and smallest rolling totals determine the range. For the example, the result is 4.",
+  "functionName": "systemsGapsBetweenPeaksInPageReturnDistances",
+  "cases": [
+    {
+      "input": "[8191, 16383, 4095, 12288, 4095, 8192], 3",
+      "expected": "4"
+    },
+    {
+      "input": "[0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 4095, 4096, 8191, 8192, 4095, 0, 32768, 1], 4",
+      "expected": "5"
+    },
+    {
+      "input": "[20478, 8193, 4097, 0, 4094], 2",
+      "expected": "1"
+    },
+    {
+      "input": "[8192, 20481, 4097, 20480, 4094, 12287, 24575, 0], 4",
+      "expected": "9"
+    },
+    {
+      "input": "[4106, 4095, 16384], 1",
+      "expected": "0"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "position": 431,
+  "slug": "systems-largest-later-drop-in-simd-lane-waste",
+  "title": "Largest Later Drop in SIMD Lane Waste",
+  "summary": "SIMD Lane Waste. Return the largest decline from an earlier sample to a later one. Return zero if the trace never declines.",
+  "topic": "Performance",
+  "difficulty": "Easy",
+  "description": [
+    "Each independent kernel invocation processes elements[i] items in groups of lanes[i]. The last group is masked if incomplete. Record the number of inactive lanes in that invocation.",
+    "Return the largest decline from an earlier sample to a later one. Return zero if the trace never declines."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in elements are 1 to 1,000,000.",
+    "Values in lanes are powers of two from 1 to 64 inclusive.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "A full final group has zero unused lanes. For a fixed ending point, which earlier sample would maximize the drop?",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsLargestLaterDropInSimdLaneWaste(\n    const std::vector<long long>& elements,\n    const std::vector<long long>& lanes) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsLargestLaterDropInSimdLaneWaste(\n    const std::vector<long long>& elements,\n    const std::vector<long long>& lanes) {\n    const int n = static_cast<int>(elements.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        const long long groups = (elements[i] + lanes[i] - 1) / lanes[i];\n        samples.push_back(groups * lanes[i] - elements[i]);\n    }\n\n    long long peak = samples.front(), best = 0;\n    for (long long value : samples) {\n        best = std::max(best, peak - value);\n        peak = std::max(peak, value);\n    }\n    return best;\n}",
+  "explanation": "A full final group has zero unused lanes. The first example produces the sample sequence [3, 31, 0, 1, 15, 53]. Maintain the largest prior value. Each new value can end a decline from that peak, giving a linear scan. For the example, the result is 31.",
+  "functionName": "systemsLargestLaterDropInSimdLaneWaste",
+  "cases": [
+    {
+      "input": "[5, 1, 12, 1, 1, 11], [8, 32, 2, 2, 16, 64]",
+      "expected": "31"
+    },
+    {
+      "input": "[1], [1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 8, 16, 32, 64, 1, 4096, 32, 3], [64, 8, 2, 2, 64, 32, 16, 4, 1]",
+      "expected": "63"
+    },
+    {
+      "input": "[4, 7, 9, 4, 6], [1, 64, 4, 8, 1]",
+      "expected": "57"
+    },
+    {
+      "input": "[97, 10, 82, 102, 92, 95, 20, 49], [1, 2, 16, 32, 2, 64, 64, 8]",
+      "expected": "37"
+    },
+    {
+      "input": "[45, 24, 71], [16, 1, 32]",
+      "expected": "3"
+    }
+  ]
+}

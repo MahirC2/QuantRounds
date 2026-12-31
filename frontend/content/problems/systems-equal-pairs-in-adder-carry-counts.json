@@ -1,0 +1,52 @@
+{
+  "position": 586,
+  "slug": "systems-equal-pairs-in-adder-carry-counts",
+  "title": "Equal Pairs in Adder Carry Counts",
+  "summary": "Adder Carry Counts. Count the index pairs i < j whose sample values are equal.",
+  "topic": "Algorithms",
+  "difficulty": "Hard",
+  "description": [
+    "An unsigned accumulator starts at zero. Add units[i] at each step and record the number of binary bit positions that emit a carry in that addition, including propagated carries. Use enough bits to store the full sum.",
+    "Count the index pairs i < j whose sample values are equal."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in units are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Each carry combines two set bits into one bit in the next position. Compare set-bit counts before and after the addition. At a new occurrence, each previous occurrence contributes one additional pair.",
+  "starter": "#include <map>\n#include <vector>\n\nlong long systemsEqualPairsInAdderCarryCounts(\n    const std::vector<long long>& units) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <map>\n#include <vector>\n\nlong long systemsEqualPairsInAdderCarryCounts(\n    const std::vector<long long>& units) {\n    const int n = static_cast<int>(units.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    auto bits = [](long long value) {\n        int count = 0;\n        while (value > 0) {\n            value &= value - 1;\n            ++count;\n        }\n        return count;\n    };\n    long long accumulator = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long next = accumulator + units[i];\n        samples.push_back(bits(accumulator) + bits(units[i]) - bits(next));\n        accumulator = next;\n    }\n\n    std::map<long long, int> seen;\n    long long pairs = 0;\n    for (long long value : samples) {\n        pairs += seen[value];\n        ++seen[value];\n    }\n    return pairs;\n}",
+  "explanation": "Each carry combines two set bits into one bit in the next position. Compare set-bit counts before and after the addition. The first example produces the sample sequence [0, 0, 4, 0, 2, 2]. A frequency table counts previous matches before inserting the current value. Each pair is charged to its later endpoint exactly once. For the example, the result is 4.",
+  "functionName": "systemsEqualPairsInAdderCarryCounts",
+  "cases": [
+    {
+      "input": "[11, 4, 1, 12, 9, 5]",
+      "expected": "4"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49]",
+      "expected": "4"
+    },
+    {
+      "input": "[1, 11, 12, 7, 3]",
+      "expected": "2"
+    },
+    {
+      "input": "[79, 7, 50, 65, 38, 93, 14, 24]",
+      "expected": "4"
+    },
+    {
+      "input": "[59, 58, 24]",
+      "expected": "0"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "position": 554,
+  "slug": "systems-median-adjustment-for-packet-delay-variation",
+  "title": "Median Adjustment for Packet Delay Variation",
+  "summary": "Packet Delay Variation. Each unit of increase or decrease costs one. Return the minimum total cost of making every sample equal to one common integer.",
+  "topic": "Networking",
+  "difficulty": "Medium",
+  "description": [
+    "Packets are listed in send order. The receive timestamp of packet i is sent[i] + delay[i]. Record how far the packet arrives behind the latest receive timestamp among packets sent earlier. If its timestamp is at least that latest timestamp, record zero. The first sample is zero.",
+    "Each unit of increase or decrease costs one. Return the minimum total cost of making every sample equal to one common integer."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in sent are 0 to 1,000,000,000 in nondecreasing order.",
+    "Values in delay are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Compare the current timestamp with the running maximum of earlier receive times. Try a median as the common value.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsMedianAdjustmentForPacketDelayVariation(\n    const std::vector<long long>& sent,\n    const std::vector<long long>& delay) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsMedianAdjustmentForPacketDelayVariation(\n    const std::vector<long long>& sent,\n    const std::vector<long long>& delay) {\n    const int n = static_cast<int>(sent.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long latest = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long arrival = sent[i] + delay[i];\n        samples.push_back(std::max(0LL, latest - arrival));\n        latest = std::max(latest, arrival);\n    }\n\n    std::sort(samples.begin(), samples.end());\n    const long long median = samples[n / 2];\n    long long cost = 0;\n    for (long long value : samples) {\n        cost += std::abs(value - median);\n    }\n    return cost;\n}",
+  "explanation": "Compare the current timestamp with the running maximum of earlier receive times. The first example produces the sample sequence [0, 0, 6, 5, 0, 0]. Moving the target toward a median reduces or preserves total absolute distance by balancing the counts on either side. Sort and sum distances to the middle element. For the example, the result is 11.",
+  "functionName": "systemsMedianAdjustmentForPacketDelayVariation",
+  "cases": [
+    {
+      "input": "[2, 2, 3, 3, 23, 23], [4, 11, 4, 5, 1, 2]",
+      "expected": "11"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 1, 2, 5, 8, 8, 10, 11], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "167"
+    },
+    {
+      "input": "[0, 3, 3, 6, 6], [3, 12, 2, 8, 7]",
+      "expected": "12"
+    },
+    {
+      "input": "[0, 3, 3, 4, 4, 14, 17, 17], [39, 71, 98, 58, 77, 72, 81, 92]",
+      "expected": "77"
+    },
+    {
+      "input": "[2, 4, 7], [93, 79, 84]",
+      "expected": "12"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "position": 550,
+  "slug": "systems-smallest-cluster-in-decoder-residues",
+  "title": "Smallest Cluster in Decoder Residues",
+  "summary": "Decoder Residues. Select exactly width samples at distinct indices. They may be nonconsecutive. Return the minimum possible difference between the largest and smallest selected values.",
+  "topic": "Networking",
+  "difficulty": "Medium",
+  "description": [
+    "An initially empty decoder receives received[i] additional bytes and emits as many complete 48-byte records as possible. Sample the number of bytes left in the decoder after each event.",
+    "Select exactly width samples at distinct indices. They may be nonconsecutive. Return the minimum possible difference between the largest and smallest selected values."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in received are 0 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "A partial record can span any number of consecutive reads. Consider the samples in sorted order.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsSmallestClusterInDecoderResidues(\n    const std::vector<long long>& received,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsSmallestClusterInDecoderResidues(\n    const std::vector<long long>& received,\n    int width) {\n    const int n = static_cast<int>(received.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long remaining = 0;\n    for (int i = 0; i < n; ++i) {\n        remaining = (remaining + received[i]) % 48;\n        samples.push_back(remaining);\n    }\n\n    std::sort(samples.begin(), samples.end());\n    long long best = samples.back() - samples.front();\n    for (int i = width - 1; i < n; ++i) {\n        best = std::min(best, samples[i] - samples[i - width + 1]);\n    }\n    return best;\n}",
+  "explanation": "A partial record can span any number of consecutive reads. The first example produces the sample sequence [7, 14, 17, 28, 33, 33]. Any interval containing width values also contains a consecutive group of width values in sorted order. Scan such groups after an O(n log n) sort. For the example, the result is 5.",
+  "functionName": "systemsSmallestClusterInDecoderResidues",
+  "cases": [
+    {
+      "input": "[7, 7, 3, 11, 5, 0], 3",
+      "expected": "5"
+    },
+    {
+      "input": "[0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], 4",
+      "expected": "3"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], 4",
+      "expected": "1"
+    },
+    {
+      "input": "[3, 1, 6, 9, 9], 2",
+      "expected": "1"
+    },
+    {
+      "input": "[14, 14, 93, 2, 65, 88, 96, 100], 4",
+      "expected": "8"
+    },
+    {
+      "input": "[25, 9, 64], 1",
+      "expected": "0"
+    }
+  ]
+}

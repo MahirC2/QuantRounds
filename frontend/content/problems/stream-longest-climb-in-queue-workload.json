@@ -1,0 +1,54 @@
+{
+  "position": 94,
+  "slug": "stream-longest-climb-in-queue-workload",
+  "title": "Longest Climb in Queue Workload",
+  "summary": "Queue Workload. Return the length of the longest strictly increasing contiguous block. Measure length in observations, including the first one in the block.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "An initially idle gateway processes one message at a time in arrival order. Message i arrives at time[i] and takes delay[i] microseconds to process. It may start as soon as both the gateway and the message are available. Record each message’s completion time minus arrival time.",
+    "Return the length of the longest strictly increasing contiguous block. Measure length in observations, including the first one in the block.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "time contains nondecreasing timestamps from 0 to 1,000,000,000 microseconds.",
+    "delay takes values from 0 to 1,000,000 microseconds.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "An equal observation breaks the climb.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamLongestClimbInQueueWorkload(\n    const std::vector<int>& time,\n    const std::vector<int>& delay) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamLongestClimbInQueueWorkload(\n    const std::vector<int>& time,\n    const std::vector<int>& delay) {\n    const int n = static_cast<int>(time.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long available = 0;\n    for (int i = 0; i < n; ++i) {\n        available = std::max(available, 1LL * time[i]) + delay[i];\n        samples.push_back(available - time[i]);\n    }\n\n    int best = 1, run = 1;\n    for (int i = 1; i < n; ++i) {\n        run = samples[i] > samples[i - 1] ? run + 1 : 1;\n        best = std::max(best, run);\n    }\n    return best;\n}",
+  "explanation": "Start each job at the later of its own timestamp and the preceding completion time, then add service time. Every event starts a new singleton block or extends the preceding increasing block by one. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamLongestClimbInQueueWorkload",
+  "cases": [
+    {
+      "input": "[7, 9, 10, 13, 18, 19, 20], [8, 5, 10, 1, 8, 9, 3]",
+      "expected": "4"
+    },
+    {
+      "input": "[], []",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [5]",
+      "expected": "1"
+    },
+    {
+      "input": "[4, 8, 12, 16, 20], [7, 7, 7, 7, 7]",
+      "expected": "5"
+    },
+    {
+      "input": "[0, 8, 13, 14, 18, 26], [3, 6, 8, 10, 0, 2]",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 7, 10, 11, 12, 18], [6, 5, 4, 0, 10, 7]",
+      "expected": "3"
+    },
+    {
+      "input": "[4, 6, 8, 10, 11, 12, 14, 16, 16], [4, 8, 3, 8, 4, 8, 2, 4, 8]",
+      "expected": "6"
+    }
+  ]
+}

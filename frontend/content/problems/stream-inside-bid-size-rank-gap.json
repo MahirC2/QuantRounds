@@ -1,0 +1,55 @@
+{
+  "position": 270,
+  "slug": "stream-inside-bid-size-rank-gap",
+  "title": "Inside Bid Size Rank Gap",
+  "summary": "Inside Bid Size. In sorted order, find the largest gap between adjacent observations. Return zero if fewer than two observations exist.",
+  "topic": "Order Books",
+  "difficulty": "Hard",
+  "description": [
+    "Updates replace all bid information for one venue. A size of zero withdraws its bid. After each update, record the total displayed size across all venues tied at the highest active bid, or zero when no venue quotes.",
+    "In sorted order, find the largest gap between adjacent observations. Return zero if fewer than two observations exist.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "venue takes values from 0 to 999.",
+    "bid takes values from 1 to 999,900 ticks.",
+    "bidSize takes values from 0 to 10,000 shares.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "Sorting brings neighboring price or quantity ranks next to one another.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long streamInsideBidSizeRankGap(\n    const std::vector<int>& venue,\n    const std::vector<int>& bid,\n    const std::vector<int>& bidSize) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long streamInsideBidSizeRankGap(\n    const std::vector<int>& venue,\n    const std::vector<int>& bid,\n    const std::vector<int>& bidSize) {\n    const int n = static_cast<int>(venue.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::vector<int> lastBid(1000), lastSize(1000);\n    std::map<int, long long> depth;\n    for (int i = 0; i < n; ++i) {\n        const int id = venue[i];\n        if (lastSize[id] && (depth[lastBid[id]] -= lastSize[id]) == 0) {\n            depth.erase(lastBid[id]);\n        }\n        lastBid[id] = bid[i];\n        lastSize[id] = bidSize[i];\n        if (bidSize[i]) depth[bid[i]] += bidSize[i];\n        samples.push_back(depth.empty() ? 0 : depth.rbegin()->second);\n    }\n\n    std::sort(samples.begin(), samples.end());\n    long long best = 0;\n    for (int i = 1; i < n; ++i) {\n        best = std::max(best, samples[i] - samples[i - 1]);\n    }\n    return best;\n}",
+  "explanation": "Aggregate size by price in a sorted map. A replacement must remove only the previous contribution from that venue. After sorting with duplicates retained, the only gaps between adjacent ranks are the differences of successive array elements. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamInsideBidSizeRankGap",
+  "cases": [
+    {
+      "input": "[0, 1, 2, 0, 0, 2, 1], [10, 5, 10, 6, 11, 4, 11], [9, 3, 8, 5, 10, 1, 8]",
+      "expected": "7"
+    },
+    {
+      "input": "[], [], []",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [6], [5]",
+      "expected": "0"
+    },
+    {
+      "input": "[2, 2, 2, 2, 2], [10, 10, 10, 10, 10], [7, 7, 7, 7, 7]",
+      "expected": "0"
+    },
+    {
+      "input": "[2, 2, 0, 2, 1, 0], [3, 4, 4, 8, 10, 11], [0, 2, 3, 6, 8, 10]",
+      "expected": "3"
+    },
+    {
+      "input": "[2, 2, 2, 1, 0, 1], [12, 10, 9, 7, 5, 3], [10, 7, 6, 5, 4, 0]",
+      "expected": "3"
+    },
+    {
+      "input": "[0, 1, 0, 1, 0, 2, 0, 1, 0], [5, 11, 5, 11, 4, 10, 5, 11, 3], [108, 216, 108, 216, 81, 216, 108, 216, 54]",
+      "expected": "108"
+    }
+  ]
+}

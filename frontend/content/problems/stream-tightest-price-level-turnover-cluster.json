@@ -1,0 +1,55 @@
+{
+  "position": 320,
+  "slug": "stream-tightest-price-level-turnover-cluster",
+  "title": "Tightest Price Level Turnover Cluster",
+  "summary": "Price Level Turnover. Choose width observations from anywhere in the tape. Return the smallest possible difference between their maximum and minimum values. If fewer than width observations exist, return zero.",
+  "topic": "Order Books",
+  "difficulty": "Medium",
+  "description": [
+    "Each trade adds shares to the cumulative volume executed at its own price level. Record the cumulative volume at that price including the current trade. Never reset volumes when the market moves away.",
+    "Choose width observations from anywhere in the tape. Return the smallest possible difference between their maximum and minimum values. If fewer than width observations exist, return zero.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "size takes values from 1 to 10,000 shares.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "In value order, selecting a continuous block can only improve on a selection with gaps.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long streamTightestPriceLevelTurnoverCluster(\n    const std::vector<int>& price,\n    const std::vector<int>& size,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long streamTightestPriceLevelTurnoverCluster(\n    const std::vector<int>& price,\n    const std::vector<int>& size,\n    int width) {\n    const int n = static_cast<int>(price.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<int, long long> traded;\n    for (int i = 0; i < n; ++i) {\n        traded[price[i]] += size[i];\n        samples.push_back(traded[price[i]]);\n    }\n\n    if (n < width) return 0;\n    std::sort(samples.begin(), samples.end());\n    long long best = samples[width - 1] - samples[0];\n    for (int i = width; i < n; ++i) {\n        best = std::min(best, samples[i] - samples[i - width + 1]);\n    }\n    return best;\n}",
+  "explanation": "A map keyed by price retains totals across nonadjacent visits to a level. Sort the observations. Every interval containing at least the desired number of points contains a full block of width consecutive sorted values. Check the endpoint distance for each such block. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamTightestPriceLevelTurnoverCluster",
+  "cases": [
+    {
+      "input": "[12, 6, 11, 8, 13, 4, 11], [10, 4, 9, 6, 11, 2, 9], 3",
+      "expected": "2"
+    },
+    {
+      "input": "[], [], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[8], [6], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10], [8, 8, 8, 8, 8], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 5, 6, 9, 11, 13], [1, 3, 4, 7, 9, 11], 4",
+      "expected": "6"
+    },
+    {
+      "input": "[13, 10, 9, 8, 7, 3], [11, 8, 7, 6, 5, 1], 6",
+      "expected": "10"
+    },
+    {
+      "input": "[7, 11, 7, 11, 6, 11, 7, 11, 5], [135, 243, 135, 243, 108, 243, 135, 243, 81], 6",
+      "expected": "324"
+    }
+  ]
+}

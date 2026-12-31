@@ -1,0 +1,52 @@
+{
+  "position": 625,
+  "slug": "systems-nonadjacent-capture-of-priority-queue-heads",
+  "title": "Nonadjacent Capture of Priority Queue Heads",
+  "summary": "Priority Queue Heads. Choose any sample indices with no two consecutive and return the maximum sum of the chosen readings. The empty selection is allowed.",
+  "topic": "Data Structures",
+  "difficulty": "Hard",
+  "description": [
+    "Start with an empty work queue. A positive event inserts one job with that priority. A nonpositive event removes one job of highest priority when possible. Equal priorities belong to separate jobs. Sample the highest priority remaining after each event, using zero for an empty queue.",
+    "Choose any sample indices with no two consecutive and return the maximum sum of the chosen readings. The empty selection is allowed."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in event are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "A max heap supports insertion, removal and inspection of the largest remaining priority. At the current index, compare skipping it with taking it after skipping its predecessor.",
+  "starter": "#include <algorithm>\n#include <queue>\n#include <vector>\n\nlong long systemsNonadjacentCaptureOfPriorityQueueHeads(\n    const std::vector<long long>& event) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <queue>\n#include <vector>\n\nlong long systemsNonadjacentCaptureOfPriorityQueueHeads(\n    const std::vector<long long>& event) {\n    const int n = static_cast<int>(event.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::priority_queue<long long> jobs;\n    for (int i = 0; i < n; ++i) {\n        if (event[i] > 0) {\n            jobs.push(event[i]);\n        } else if (!jobs.empty()) {\n            jobs.pop();\n        }\n        samples.push_back(jobs.empty() ? 0LL : jobs.top());\n    }\n\n    long long previous = 0, best = 0;\n    for (long long value : samples) {\n        const long long next = std::max(best, previous + value);\n        previous = best;\n        best = next;\n    }\n    return best;\n}",
+  "explanation": "A max heap supports insertion, removal and inspection of the largest remaining priority. The first example produces the sample sequence [13, 0, 2, 0, 0, 1]. Maintain the best sums for the two preceding prefixes. Taking the current reading extends the older prefix. Skipping it preserves the more recent optimum. For the example, the result is 16.",
+  "functionName": "systemsNonadjacentCaptureOfPriorityQueueHeads",
+  "cases": [
+    {
+      "input": "[13, -1, 2, -8, 0, 1]",
+      "expected": "16"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1]",
+      "expected": "16"
+    },
+    {
+      "input": "[-8, 0, 13, 13, 3]",
+      "expected": "26"
+    },
+    {
+      "input": "[5, 2, -8, -1, 13, -4, -4, 1]",
+      "expected": "21"
+    },
+    {
+      "input": "[0, 13, 1]",
+      "expected": "13"
+    }
+  ]
+}

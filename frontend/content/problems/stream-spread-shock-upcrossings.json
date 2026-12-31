@@ -1,0 +1,55 @@
+{
+  "position": 254,
+  "slug": "stream-spread-shock-upcrossings",
+  "title": "Spread Shock Upcrossings",
+  "summary": "Spread Shock. Count adjacent transitions from strictly below threshold to at least threshold. The first observation by itself never counts.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "A quote has width ask minus bid. At each event record the change in width from the preceding quote. Use zero at the first event. A narrowing spread produces a negative shock.",
+    "Count adjacent transitions from strictly below threshold to at least threshold. The first observation by itself never counts.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "bid takes values from 1 to 999,900 ticks.",
+    "ask takes values from the corresponding bid to 1,000,000 ticks.",
+    "threshold is an integer from −10¹² to 10¹².",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "Classify equality on the upper side of the crossing.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamSpreadShockUpcrossings(\n    const std::vector<int>& bid,\n    const std::vector<int>& ask,\n    long long threshold) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamSpreadShockUpcrossings(\n    const std::vector<int>& bid,\n    const std::vector<int>& ask,\n    long long threshold) {\n    const int n = static_cast<int>(bid.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    int lastWidth = 0;\n    for (int i = 0; i < n; ++i) {\n        const int width = ask[i] - bid[i];\n        samples.push_back(i == 0 ? 0 : width - lastWidth);\n        lastWidth = width;\n    }\n\n    int crossings = 0;\n    for (int i = 1; i < n; ++i) {\n        if (samples[i - 1] < threshold && samples[i] >= threshold) ++crossings;\n    }\n    return crossings;\n}",
+  "explanation": "Compute width at both consecutive events before subtracting. Count only pairs where the earlier event is below the boundary and the later event has reached it. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamSpreadShockUpcrossings",
+  "cases": [
+    {
+      "input": "[10, 5, 10, 6, 11, 4, 11], [10, 9, 12, 8, 14, 5, 13], 0",
+      "expected": "2"
+    },
+    {
+      "input": "[], [], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[6], [6], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10], [10, 10, 10, 10, 10], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 4, 4, 8, 10, 11], [5, 5, 5, 10, 11, 12], 0",
+      "expected": "2"
+    },
+    {
+      "input": "[12, 10, 9, 7, 5, 3], [13, 10, 12, 8, 5, 6], -3",
+      "expected": "0"
+    },
+    {
+      "input": "[5, 11, 5, 11, 4, 10, 5, 11, 3], [7, 15, 5, 15, 8, 10, 6, 11, 3], 0",
+      "expected": "3"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "position": 466,
+  "slug": "systems-largest-later-drop-in-checkpoint-replay-work",
+  "title": "Largest Later Drop in Checkpoint Replay Work",
+  "summary": "Checkpoint Replay Work. Return the largest decline from an earlier sample to a later one. Return zero if the trace never declines.",
+  "topic": "Reliability",
+  "difficulty": "Easy",
+  "description": [
+    "Append work[i] units of recovery work to an initially empty redo log. If checkpoint[i] is one, commit all accumulated work including this event and clear the log. Sample the amount of work that would need replay after that event.",
+    "Return the largest decline from an earlier sample to a later one. Return zero if the trace never declines."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in checkpoint are either 0 or 1.",
+    "Values in work are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "A checkpoint clears the whole running total, including work just added. For a fixed ending point, which earlier sample would maximize the drop?",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsLargestLaterDropInCheckpointReplayWork(\n    const std::vector<long long>& checkpoint,\n    const std::vector<long long>& work) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsLargestLaterDropInCheckpointReplayWork(\n    const std::vector<long long>& checkpoint,\n    const std::vector<long long>& work) {\n    const int n = static_cast<int>(checkpoint.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long redo = 0;\n    for (int i = 0; i < n; ++i) {\n        redo += work[i];\n        if (checkpoint[i]) {\n            redo = 0;\n        }\n        samples.push_back(redo);\n    }\n\n    long long peak = samples.front(), best = 0;\n    for (long long value : samples) {\n        best = std::max(best, peak - value);\n        peak = std::max(peak, value);\n    }\n    return best;\n}",
+  "explanation": "A checkpoint clears the whole running total, including work just added. The first example produces the sample sequence [0, 7, 19, 0, 5, 7]. Maintain the largest prior value. Each new value can end a decline from that peak, giving a linear scan. For the example, the result is 19.",
+  "functionName": "systemsLargestLaterDropInCheckpointReplayWork",
+  "cases": [
+    {
+      "input": "[1, 0, 0, 1, 0, 0], [8, 7, 12, 11, 5, 2]",
+      "expected": "19"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 0, 0, 0, 1, 0, 1, 0], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "143"
+    },
+    {
+      "input": "[0, 0, 0, 0, 1], [4, 4, 1, 4, 1]",
+      "expected": "13"
+    },
+    {
+      "input": "[1, 0, 1, 0, 0, 0, 1, 1], [10, 72, 24, 61, 70, 35, 4, 3]",
+      "expected": "166"
+    },
+    {
+      "input": "[0, 1, 0], [34, 66, 33]",
+      "expected": "34"
+    }
+  ]
+}

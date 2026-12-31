@@ -1,0 +1,53 @@
+{
+  "position": 698,
+  "slug": "systems-rolling-highs-in-adder-carry-counts",
+  "title": "Rolling Highs in Adder Carry Counts",
+  "summary": "Adder Carry Counts. Sum the maximum value of each contiguous window of exactly width samples.",
+  "topic": "Algorithms",
+  "difficulty": "Hard",
+  "description": [
+    "An unsigned accumulator starts at zero. Add units[i] at each step and record the number of binary bit positions that emit a carry in that addition, including propagated carries. Use enough bits to store the full sum.",
+    "Sum the maximum value of each contiguous window of exactly width samples."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in units are 0 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Each carry combines two set bits into one bit in the next position. Compare set-bit counts before and after the addition. Store candidate indices in a deque. Keep larger readings ahead of smaller ones.",
+  "starter": "#include <deque>\n#include <vector>\n\nlong long systemsRollingHighsInAdderCarryCounts(\n    const std::vector<long long>& units,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <deque>\n#include <vector>\n\nlong long systemsRollingHighsInAdderCarryCounts(\n    const std::vector<long long>& units,\n    int width) {\n    const int n = static_cast<int>(units.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    auto bits = [](long long value) {\n        int count = 0;\n        while (value > 0) {\n            value &= value - 1;\n            ++count;\n        }\n        return count;\n    };\n    long long accumulator = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long next = accumulator + units[i];\n        samples.push_back(bits(accumulator) + bits(units[i]) - bits(next));\n        accumulator = next;\n    }\n\n    std::deque<int> candidates;\n    long long total = 0;\n    for (int i = 0; i < n; ++i) {\n        while (!candidates.empty() && candidates.front() <= i - width) {\n            candidates.pop_front();\n        }\n        while (!candidates.empty() && samples[candidates.back()] <= samples[i]) {\n            candidates.pop_back();\n        }\n        candidates.push_back(i);\n        if (i + 1 >= width) {\n            total += samples[candidates.front()];\n        }\n    }\n    return total;\n}",
+  "explanation": "Each carry combines two set bits into one bit in the next position. Compare set-bit counts before and after the addition. The first example produces the sample sequence [0, 2, 3, 0, 4, 0]. Discard expired indices from the front. A new reading dominates smaller or equal earlier candidates, which can be removed from the back. Each index enters and leaves at most once. For the example, the result is 14.",
+  "functionName": "systemsRollingHighsInAdderCarryCounts",
+  "cases": [
+    {
+      "input": "[12, 5, 7, 6, 7, 2], 3",
+      "expected": "14"
+    },
+    {
+      "input": "[0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], 4",
+      "expected": "2"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], 4",
+      "expected": "33"
+    },
+    {
+      "input": "[8, 4, 2, 7, 8], 2",
+      "expected": "6"
+    },
+    {
+      "input": "[101, 95, 19, 57, 102, 80, 29, 32], 4",
+      "expected": "36"
+    },
+    {
+      "input": "[3, 68, 82], 1",
+      "expected": "3"
+    }
+  ]
+}

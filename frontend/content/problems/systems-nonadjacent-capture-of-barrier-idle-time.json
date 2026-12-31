@@ -1,0 +1,53 @@
+{
+  "position": 615,
+  "slug": "systems-nonadjacent-capture-of-barrier-idle-time",
+  "title": "Nonadjacent Capture of Barrier Idle Time",
+  "summary": "Barrier Idle Time. Choose any sample indices with no two consecutive and return the maximum sum of the chosen readings. The empty selection is allowed.",
+  "topic": "Concurrency",
+  "difficulty": "Medium",
+  "description": [
+    "Two parallel workers begin each round together. Their processing times are firstWorker[i] and secondWorker[i] ticks. The next round cannot begin until both workers arrive at a barrier. Sample the total worker-ticks spent waiting at each barrier.",
+    "Choose any sample indices with no two consecutive and return the maximum sum of the chosen readings. The empty selection is allowed."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in firstWorker are 0 to 1,000,000.",
+    "Values in secondWorker are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Only the worker that finishes first has idle time. At the current index, compare skipping it with taking it after skipping its predecessor.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsNonadjacentCaptureOfBarrierIdleTime(\n    const std::vector<long long>& firstWorker,\n    const std::vector<long long>& secondWorker) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsNonadjacentCaptureOfBarrierIdleTime(\n    const std::vector<long long>& firstWorker,\n    const std::vector<long long>& secondWorker) {\n    const int n = static_cast<int>(firstWorker.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(std::abs(firstWorker[i] - secondWorker[i]));\n    }\n\n    long long previous = 0, best = 0;\n    for (long long value : samples) {\n        const long long next = std::max(best, previous + value);\n        previous = best;\n        best = next;\n    }\n    return best;\n}",
+  "explanation": "Only the worker that finishes first has idle time. The first example produces the sample sequence [1, 6, 3, 2, 5, 4]. Maintain the best sums for the two preceding prefixes. Taking the current reading extends the older prefix. Skipping it preserves the more recent optimum. For the example, the result is 12.",
+  "functionName": "systemsNonadjacentCaptureOfBarrierIdleTime",
+  "cases": [
+    {
+      "input": "[3, 6, 1, 10, 10, 2], [2, 12, 4, 12, 5, 6]",
+      "expected": "12"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "160"
+    },
+    {
+      "input": "[0, 1, 8, 5, 3], [4, 7, 2, 4, 6]",
+      "expected": "13"
+    },
+    {
+      "input": "[30, 71, 39, 46, 87, 26, 63, 51], [4, 99, 61, 5, 21, 29, 61, 105]",
+      "expected": "168"
+    },
+    {
+      "input": "[7, 21, 51], [94, 34, 82]",
+      "expected": "118"
+    }
+  ]
+}

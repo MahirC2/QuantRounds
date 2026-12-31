@@ -1,0 +1,53 @@
+{
+  "position": 618,
+  "slug": "systems-overtake-delays-in-serial-deadline-misses",
+  "title": "Overtake Delays in Serial Deadline Misses",
+  "summary": "Serial Deadline Misses. For each sample, find the first strictly larger sample to its right. Its delay is the difference in indices, or zero if none exists. Return the sum of delays.",
+  "topic": "Concurrency",
+  "difficulty": "Hard",
+  "description": [
+    "A single worker starts at tick zero and processes jobs in index order without idle time. Job i takes work[i] ticks and has absolute deadline deadline[i]. Record the number of late ticks at completion, or zero for an on-time finish.",
+    "For each sample, find the first strictly larger sample to its right. Its delay is the difference in indices, or zero if none exists. Return the sum of delays."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in work are 1 to 1,000,000.",
+    "Values in deadline are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Compare the inclusive sum of durations with the absolute deadline. Keep unresolved indices in a stack ordered by nonincreasing reading.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsOvertakeDelaysInSerialDeadlineMisses(\n    const std::vector<long long>& work,\n    const std::vector<long long>& deadline) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsOvertakeDelaysInSerialDeadlineMisses(\n    const std::vector<long long>& work,\n    const std::vector<long long>& deadline) {\n    const int n = static_cast<int>(work.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long end = 0;\n    for (int i = 0; i < n; ++i) {\n        end += work[i];\n        samples.push_back(std::max(0LL, end - deadline[i]));\n    }\n\n    std::vector<int> pending;\n    long long total = 0;\n    for (int i = 0; i < n; ++i) {\n        while (!pending.empty() && samples[pending.back()] < samples[i]) {\n            total += i - pending.back();\n            pending.pop_back();\n        }\n        pending.push_back(i);\n    }\n    return total;\n}",
+  "explanation": "Compare the inclusive sum of durations with the absolute deadline. The first example produces the sample sequence [0, 17, 11, 29, 32, 36]. A new reading resolves every smaller reading on top of the stack. These are their first possible larger successors. Each index is pushed once and popped at most once. For the example, the result is 6.",
+  "functionName": "systemsOvertakeDelaysInSerialDeadlineMisses",
+  "cases": [
+    {
+      "input": "[8, 11, 3, 8, 2, 6], [11, 2, 11, 1, 0, 2]",
+      "expected": "6"
+    },
+    {
+      "input": "[1], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "[1, 8, 16, 32, 64, 1, 4096, 32, 3], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "11"
+    },
+    {
+      "input": "[12, 6, 3, 5, 5], [1, 2, 12, 11, 11]",
+      "expected": "6"
+    },
+    {
+      "input": "[37, 81, 29, 52, 46, 17, 7, 89], [63, 56, 57, 52, 11, 64, 98, 93]",
+      "expected": "10"
+    },
+    {
+      "input": "[79, 19, 18], [84, 102, 28]",
+      "expected": "3"
+    }
+  ]
+}

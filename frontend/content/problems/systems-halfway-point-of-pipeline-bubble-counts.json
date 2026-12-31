@@ -1,0 +1,53 @@
+{
+  "position": 435,
+  "slug": "systems-halfway-point-of-pipeline-bubble-counts",
+  "title": "Halfway Point of Pipeline Bubble Counts",
+  "summary": "Pipeline Bubble Counts. Return the first zero-based index at which the inclusive prefix sum reaches at least half of the total. If the total is zero, return zero.",
+  "topic": "Performance",
+  "difficulty": "Easy",
+  "description": [
+    "A single nonpreemptive pipeline is available at tick zero. Jobs start in input order as soon as both the job and pipeline are ready. Each occupies cycles[i] ticks. Record the idle ticks immediately before each job, including idle time before the first job.",
+    "Return the first zero-based index at which the inclusive prefix sum reaches at least half of the total. If the total is zero, return zero."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in ready are 0 to 1,000,000,000 in nondecreasing order.",
+    "Values in cycles are 1 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Maintain the earliest tick at which the pipeline becomes free. Compare twice the running sum against the final sum.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsHalfwayPointOfPipelineBubbleCounts(\n    const std::vector<long long>& ready,\n    const std::vector<long long>& cycles) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsHalfwayPointOfPipelineBubbleCounts(\n    const std::vector<long long>& ready,\n    const std::vector<long long>& cycles) {\n    const int n = static_cast<int>(ready.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long available = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long start = std::max(available, ready[i]);\n        samples.push_back(start - available);\n        available = start + cycles[i];\n    }\n\n    const long long total = std::accumulate(samples.begin(), samples.end(), 0LL);\n    long long prefix = 0;\n    for (int i = 0; i < n; ++i) {\n        prefix += samples[i];\n        if (prefix * 2 >= total) {\n            return i;\n        }\n    }\n    return n - 1;\n}",
+  "explanation": "Maintain the earliest tick at which the pipeline becomes free. The first example produces the sample sequence [0, 2, 0, 5, 8, 3]. The prefix is nondecreasing because all samples are nonnegative. Stop at the first crossing, including a crossing at index zero. For the example, the result is 4.",
+  "functionName": "systemsHalfwayPointOfPipelineBubbleCounts",
+  "cases": [
+    {
+      "input": "[0, 4, 5, 17, 30, 41], [2, 7, 1, 5, 8, 12]",
+      "expected": "4"
+    },
+    {
+      "input": "[0], [1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 1, 2, 5, 8, 8, 10, 11], [3, 32, 4096, 1, 64, 32, 16, 8, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[20, 40, 42, 62, 62], [10, 12, 12, 8, 6]",
+      "expected": "0"
+    },
+    {
+      "input": "[2, 4, 4, 6, 6, 8, 11, 12], [70, 69, 88, 82, 88, 49, 58, 62]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 20, 20], [99, 73, 22]",
+      "expected": "0"
+    }
+  ]
+}

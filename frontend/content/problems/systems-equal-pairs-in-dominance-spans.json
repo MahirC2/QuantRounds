@@ -1,0 +1,52 @@
+{
+  "position": 581,
+  "slug": "systems-equal-pairs-in-dominance-spans",
+  "title": "Equal Pairs in Dominance Spans",
+  "summary": "Dominance Spans. Count the index pairs i < j whose sample values are equal.",
+  "topic": "Algorithms",
+  "difficulty": "Hard",
+  "description": [
+    "After each new measurement, record the length of the longest suffix ending there whose values are all at most the current reading. The suffix always includes the current measurement.",
+    "Count the index pairs i < j whose sample values are equal."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in reading are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Find the most recent earlier value strictly greater than the current reading. At a new occurrence, each previous occurrence contributes one additional pair.",
+  "starter": "#include <map>\n#include <vector>\n\nlong long systemsEqualPairsInDominanceSpans(\n    const std::vector<long long>& reading) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <map>\n#include <vector>\n\nlong long systemsEqualPairsInDominanceSpans(\n    const std::vector<long long>& reading) {\n    const int n = static_cast<int>(reading.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::vector<int> larger;\n    for (int i = 0; i < n; ++i) {\n        while (!larger.empty() && reading[larger.back()] <= reading[i]) {\n            larger.pop_back();\n        }\n        const int previous = larger.empty() ? -1 : larger.back();\n        samples.push_back(i - previous);\n        larger.push_back(i);\n    }\n\n    std::map<long long, int> seen;\n    long long pairs = 0;\n    for (long long value : samples) {\n        pairs += seen[value];\n        ++seen[value];\n    }\n    return pairs;\n}",
+  "explanation": "Find the most recent earlier value strictly greater than the current reading. The first example produces the sample sequence [1, 1, 1, 1, 5, 1]. A frequency table counts previous matches before inserting the current value. Each pair is charged to its later endpoint exactly once. For the example, the result is 10.",
+  "functionName": "systemsEqualPairsInDominanceSpans",
+  "cases": [
+    {
+      "input": "[5, 4, 3, 2, 6, 1]",
+      "expected": "10"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1]",
+      "expected": "11"
+    },
+    {
+      "input": "[3, -4, -1, 0, -8]",
+      "expected": "3"
+    },
+    {
+      "input": "[0, 1, 1, 5, -1, -8, 2, 0]",
+      "expected": "7"
+    },
+    {
+      "input": "[0, 13, 1]",
+      "expected": "1"
+    }
+  ]
+}

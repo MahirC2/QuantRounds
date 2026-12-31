@@ -1,0 +1,53 @@
+{
+  "position": 559,
+  "slug": "systems-median-adjustment-for-barrier-idle-time",
+  "title": "Median Adjustment for Barrier Idle Time",
+  "summary": "Barrier Idle Time. Each unit of increase or decrease costs one. Return the minimum total cost of making every sample equal to one common integer.",
+  "topic": "Concurrency",
+  "difficulty": "Medium",
+  "description": [
+    "Two parallel workers begin each round together. Their processing times are firstWorker[i] and secondWorker[i] ticks. The next round cannot begin until both workers arrive at a barrier. Sample the total worker-ticks spent waiting at each barrier.",
+    "Each unit of increase or decrease costs one. Return the minimum total cost of making every sample equal to one common integer."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in firstWorker are 0 to 1,000,000.",
+    "Values in secondWorker are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Only the worker that finishes first has idle time. Try a median as the common value.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsMedianAdjustmentForBarrierIdleTime(\n    const std::vector<long long>& firstWorker,\n    const std::vector<long long>& secondWorker) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsMedianAdjustmentForBarrierIdleTime(\n    const std::vector<long long>& firstWorker,\n    const std::vector<long long>& secondWorker) {\n    const int n = static_cast<int>(firstWorker.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(std::abs(firstWorker[i] - secondWorker[i]));\n    }\n\n    std::sort(samples.begin(), samples.end());\n    const long long median = samples[n / 2];\n    long long cost = 0;\n    for (long long value : samples) {\n        cost += std::abs(value - median);\n    }\n    return cost;\n}",
+  "explanation": "Only the worker that finishes first has idle time. The first example produces the sample sequence [8, 7, 4, 4, 1, 2]. Moving the target toward a median reduces or preserves total absolute distance by balancing the counts on either side. Sort and sum distances to the middle element. For the example, the result is 12.",
+  "functionName": "systemsMedianAdjustmentForBarrierIdleTime",
+  "cases": [
+    {
+      "input": "[0, 9, 6, 12, 5, 5], [8, 2, 2, 8, 4, 7]",
+      "expected": "12"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "129"
+    },
+    {
+      "input": "[11, 5, 2, 2, 0], [5, 8, 10, 6, 10]",
+      "expected": "11"
+    },
+    {
+      "input": "[99, 84, 9, 62, 88, 105, 65, 9], [45, 45, 92, 79, 45, 15, 36, 16]",
+      "expected": "178"
+    },
+    {
+      "input": "[106, 107, 36], [24, 80, 49]",
+      "expected": "69"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "position": 514,
+  "slug": "systems-gaps-between-peaks-in-nearest-address-distances",
+  "title": "Gaps Between Peaks in Nearest Address Distances",
+  "summary": "Nearest Address Distances. Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums.",
+  "topic": "Data Structures",
+  "difficulty": "Hard",
+  "description": [
+    "A memory profiler receives byte addresses. Record the minimum absolute difference between the current address and any earlier address. The first observation scores zero. A repeated address also scores zero.",
+    "Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in address are 0 to 1,000,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "The two neighbors of a lower_bound search in an ordered set are the only candidates needed. Update both extrema on every complete block.",
+  "starter": "#include <algorithm>\n#include <iterator>\n#include <numeric>\n#include <set>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInNearestAddressDistances(\n    const std::vector<long long>& address,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <iterator>\n#include <numeric>\n#include <set>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInNearestAddressDistances(\n    const std::vector<long long>& address,\n    int width) {\n    const int n = static_cast<int>(address.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::set<long long> seen;\n    for (int i = 0; i < n; ++i) {\n        auto next = seen.lower_bound(address[i]);\n        long long distance = seen.empty() ? 0LL : 1000000001LL;\n        if (next != seen.end()) {\n            distance = std::min(distance, *next - address[i]);\n        }\n        if (next != seen.begin()) {\n            distance = std::min(distance, address[i] - *std::prev(next));\n        }\n        samples.push_back(distance);\n        seen.insert(address[i]);\n    }\n\n    long long total = std::accumulate(samples.begin(), samples.begin() + width, 0LL);\n    long long low = total, high = total;\n    for (int i = width; i < n; ++i) {\n        total += samples[i] - samples[i - width];\n        low = std::min(low, total);\n        high = std::max(high, total);\n    }\n    return high - low;\n}",
+  "explanation": "The two neighbors of a lower_bound search in an ordered set are the only candidates needed. The first example produces the sample sequence [0, 12289, 2, 4106, 0, 4087]. Slide the window by subtracting its oldest sample and adding the incoming one. The largest and smallest rolling totals determine the range. For the example, the result is 12289.",
+  "functionName": "systemsGapsBetweenPeaksInNearestAddressDistances",
+  "cases": [
+    {
+      "input": "[8192, 20481, 8190, 12298, 12298, 16394], 3",
+      "expected": "12289"
+    },
+    {
+      "input": "[0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 4095, 4096, 8191, 8192, 4095, 0, 32768, 1], 4",
+      "expected": "20481"
+    },
+    {
+      "input": "[8202, 12298, 0, 20480, 8202], 2",
+      "expected": "12288"
+    },
+    {
+      "input": "[12289, 8191, 16383, 16383, 16384, 20481, 20479, 4097], 4",
+      "expected": "4094"
+    },
+    {
+      "input": "[8192, 12298, 4097], 1",
+      "expected": "4106"
+    }
+  ]
+}

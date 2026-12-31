@@ -1,0 +1,54 @@
+{
+  "position": 507,
+  "slug": "systems-target-crossings-in-reader-writer-delays",
+  "title": "Target Crossings in Reader-Writer Delays",
+  "summary": "Reader-Writer Delays. Return the minimum length of a contiguous run whose sum is at least target. Return zero if there is no such run.",
+  "topic": "Concurrency",
+  "difficulty": "Hard",
+  "description": [
+    "Request i arrives at tick i and holds a shared read lock (0) or exclusive write lock (1) for duration[i] ticks. A read waits for all earlier writes. A write waits for all earlier operations. Requests start as soon as allowed, including at another request’s finish tick. Sample each request’s wait.",
+    "Return the minimum length of a contiguous run whose sum is at least target. Return zero if there is no such run."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in write are either 0 or 1.",
+    "Values in duration are 1 to 1,000,000.",
+    "1 ≤ target ≤ 10¹⁵.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Separate the latest finish of any request from the latest finish of a writer. Shrink a valid interval until the next removal would break it.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsTargetCrossingsInReaderWriterDelays(\n    const std::vector<long long>& write,\n    const std::vector<long long>& duration,\n    long long target) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsTargetCrossingsInReaderWriterDelays(\n    const std::vector<long long>& write,\n    const std::vector<long long>& duration,\n    long long target) {\n    const int n = static_cast<int>(write.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long lastWrite = 0, lastFinish = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long barrier = write[i] ? lastFinish : lastWrite;\n        const long long start = std::max<long long>(i, barrier);\n        samples.push_back(start - i);\n        lastFinish = std::max(lastFinish, start + duration[i]);\n        if (write[i]) {\n            lastWrite = start + duration[i];\n        }\n    }\n\n    int left = 0, best = n + 1;\n    long long sum = 0;\n    for (int right = 0; right < n; ++right) {\n        sum += samples[right];\n        while (sum >= target) {\n            best = std::min(best, right - left + 1);\n            sum -= samples[left++];\n        }\n    }\n    return best == n + 1 ? 0 : best;\n}",
+  "explanation": "Separate the latest finish of any request from the latest finish of a writer. The first example produces the sample sequence [0, 10, 11, 16, 15, 14]. All samples are nonnegative. For each right endpoint, remove readings while the sum still reaches the target and record the shortest successful length. For the example, the result is 4.",
+  "functionName": "systemsTargetCrossingsInReaderWriterDelays",
+  "cases": [
+    {
+      "input": "[0, 1, 1, 0, 0, 0], [11, 2, 6, 12, 4, 2], 49",
+      "expected": "4"
+    },
+    {
+      "input": "[0], [1], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 0, 0, 0, 1, 0, 1, 0], [3, 32, 4096, 1, 64, 32, 16, 8, 1], 67",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 0, 1, 0, 1], [11, 9, 7, 5, 7], 1",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 0, 0, 0, 0, 1, 1, 0], [23, 83, 4, 85, 57, 1, 87, 63], 357",
+      "expected": "3"
+    },
+    {
+      "input": "[1, 0, 1], [33, 3, 40], 67",
+      "expected": "0"
+    }
+  ]
+}

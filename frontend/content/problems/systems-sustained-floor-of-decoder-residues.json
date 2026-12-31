@@ -1,0 +1,52 @@
+{
+  "position": 662,
+  "slug": "systems-sustained-floor-of-decoder-residues",
+  "title": "Sustained Floor of Decoder Residues",
+  "summary": "Decoder Residues. For any nonempty contiguous interval, multiply its length by its minimum sample. Return the greatest such product.",
+  "topic": "Networking",
+  "difficulty": "Hard",
+  "description": [
+    "An initially empty decoder receives received[i] additional bytes and emits as many complete 48-byte records as possible. Sample the number of bytes left in the decoder after each event.",
+    "For any nonempty contiguous interval, multiply its length by its minimum sample. Return the greatest such product."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in received are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "A partial record can span any number of consecutive reads. For each possible minimum, look for the widest consecutive span in which no reading falls below it.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsSustainedFloorOfDecoderResidues(\n    const std::vector<long long>& received) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsSustainedFloorOfDecoderResidues(\n    const std::vector<long long>& received) {\n    const int n = static_cast<int>(received.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long remaining = 0;\n    for (int i = 0; i < n; ++i) {\n        remaining = (remaining + received[i]) % 48;\n        samples.push_back(remaining);\n    }\n\n    std::vector<int> stack;\n    long long best = 0;\n    for (int i = 0; i <= n; ++i) {\n        const long long height = i == n ? 0 : samples[i];\n        while (!stack.empty() && samples[stack.back()] >= height) {\n            const long long floor = samples[stack.back()];\n            stack.pop_back();\n            const int left = stack.empty() ? 0 : stack.back() + 1;\n            best = std::max(best, floor * (i - left));\n        }\n        if (i < n) {\n            stack.push_back(i);\n        }\n    }\n    return best;\n}",
+  "explanation": "A partial record can span any number of consecutive reads. The first example produces the sample sequence [10, 11, 11, 14, 18, 22]. A stack holds indices in increasing order of height. Popping a height reveals its left boundary, and the current index supplies the exclusive right boundary. A final zero closes all positive spans. For the example, the result is 60.",
+  "functionName": "systemsSustainedFloorOfDecoderResidues",
+  "cases": [
+    {
+      "input": "[10, 1, 0, 3, 4, 4]",
+      "expected": "60"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "6"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49]",
+      "expected": "184"
+    },
+    {
+      "input": "[12, 4, 7, 10, 8]",
+      "expected": "69"
+    },
+    {
+      "input": "[107, 84, 7, 76, 104, 65, 73, 63]",
+      "expected": "68"
+    },
+    {
+      "input": "[70, 57, 107]",
+      "expected": "66"
+    }
+  ]
+}

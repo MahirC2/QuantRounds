@@ -1,0 +1,54 @@
+{
+  "position": 524,
+  "slug": "systems-gaps-between-peaks-in-rack-load-imbalance",
+  "title": "Gaps Between Peaks in Rack Load Imbalance",
+  "summary": "Rack Load Imbalance. Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums.",
+  "topic": "Reliability",
+  "difficulty": "Medium",
+  "description": [
+    "Four racks start empty. Each event adds requests[i] units of work to rack server[i] modulo four. No work finishes during collection. Sample the difference between the busiest and least busy racks after each event, including racks with zero assignments.",
+    "Consider all contiguous blocks of exactly width samples. Return the difference between the largest and smallest block sums."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in server are 1 to 1,000,000.",
+    "Values in requests are 0 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Track all four cumulative loads and compare their extremes after each assignment. Update both extrema on every complete block.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInRackLoadImbalance(\n    const std::vector<long long>& server,\n    const std::vector<long long>& requests,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsGapsBetweenPeaksInRackLoadImbalance(\n    const std::vector<long long>& server,\n    const std::vector<long long>& requests,\n    int width) {\n    const int n = static_cast<int>(server.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::vector<long long> load(4, 0);\n    for (int i = 0; i < n; ++i) {\n        load[server[i] % 4] += requests[i];\n        auto range = std::minmax_element(load.begin(), load.end());\n        samples.push_back(*range.second - *range.first);\n    }\n\n    long long total = std::accumulate(samples.begin(), samples.begin() + width, 0LL);\n    long long low = total, high = total;\n    for (int i = width; i < n; ++i) {\n        total += samples[i] - samples[i - width];\n        low = std::min(low, total);\n        high = std::max(high, total);\n    }\n    return high - low;\n}",
+  "explanation": "Track all four cumulative loads and compare their extremes after each assignment. The first example produces the sample sequence [9, 21, 21, 21, 21, 33]. Slide the window by subtracting its oldest sample and adding the incoming one. The largest and smallest rolling totals determine the range. For the example, the result is 24.",
+  "functionName": "systemsGapsBetweenPeaksInRackLoadImbalance",
+  "cases": [
+    {
+      "input": "[1, 5, 3, 3, 2, 1], [9, 12, 10, 1, 2, 12], 3",
+      "expected": "24"
+    },
+    {
+      "input": "[1], [0], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 3, 3, 5, 2, 4, 5, 1, 6], [49, 48, 47, 32, 64, 63, 31, 1, 0], 4",
+      "expected": "153"
+    },
+    {
+      "input": "[2, 1, 5, 4, 3], [6, 7, 8, 11, 9], 2",
+      "expected": "17"
+    },
+    {
+      "input": "[2, 8, 9, 4, 3, 3, 1, 5], [63, 6, 27, 106, 16, 20, 25, 96], 4",
+      "expected": "68"
+    },
+    {
+      "input": "[2, 3, 1], [41, 80, 84], 1",
+      "expected": "43"
+    }
+  ]
+}

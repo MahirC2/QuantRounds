@@ -1,0 +1,52 @@
+{
+  "position": 600,
+  "slug": "systems-nonadjacent-capture-of-latency-forecast-error",
+  "title": "Nonadjacent Capture of Latency Forecast Error",
+  "summary": "Latency Forecast Error. Choose any sample indices with no two consecutive and return the maximum sum of the chosen readings. The empty selection is allowed.",
+  "topic": "Performance",
+  "difficulty": "Medium",
+  "description": [
+    "Initialize a latency forecast to the first observed latency. At each event, record the absolute prediction error before updating the forecast to floor((3 × old forecast + current latency) / 4).",
+    "Choose any sample indices with no two consecutive and return the maximum sum of the chosen readings. The empty selection is allowed."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in latency are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "The forecast used for an observation depends only on the preceding state, except at initialization. At the current index, compare skipping it with taking it after skipping its predecessor.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsNonadjacentCaptureOfLatencyForecastError(\n    const std::vector<long long>& latency) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsNonadjacentCaptureOfLatencyForecastError(\n    const std::vector<long long>& latency) {\n    const int n = static_cast<int>(latency.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long estimate = latency.front();\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(std::abs(latency[i] - estimate));\n        estimate = (3 * estimate + latency[i]) / 4;\n    }\n\n    long long previous = 0, best = 0;\n    for (long long value : samples) {\n        const long long next = std::max(best, previous + value);\n        previous = best;\n        best = next;\n    }\n    return best;\n}",
+  "explanation": "The forecast used for an observation depends only on the preceding state, except at initialization. The first example produces the sample sequence [0, 1, 6, 2, 3, 5]. Maintain the best sums for the two preceding prefixes. Taking the current reading extends the older prefix. Skipping it preserves the more recent optimum. For the example, the result is 11.",
+  "functionName": "systemsNonadjacentCaptureOfLatencyForecastError",
+  "cases": [
+    {
+      "input": "[4, 5, 10, 7, 2, 9]",
+      "expected": "11"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49]",
+      "expected": "101"
+    },
+    {
+      "input": "[1, 6, 6, 7, 6]",
+      "expected": "9"
+    },
+    {
+      "input": "[7, 88, 9, 71, 84, 1, 87, 97]",
+      "expected": "225"
+    },
+    {
+      "input": "[48, 80, 47]",
+      "expected": "32"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "position": 456,
+  "slug": "systems-largest-later-drop-in-fifo-queue-bytes",
+  "title": "Largest Later Drop in FIFO Queue Bytes",
+  "summary": "FIFO Queue Bytes. Return the largest decline from an earlier sample to a later one. Return zero if the trace never declines.",
+  "topic": "Data Structures",
+  "difficulty": "Easy",
+  "description": [
+    "A positive event appends a message of that many bytes to an initially empty FIFO queue. Any nonpositive event consumes one whole message from the front if possible. Record the total number of bytes left after each event.",
+    "Return the largest decline from an earlier sample to a later one. Return zero if the trace never declines."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in event are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "The byte count falls by the size of the oldest outstanding message at each successful consume. For a fixed ending point, which earlier sample would maximize the drop?",
+  "starter": "#include <algorithm>\n#include <deque>\n#include <vector>\n\nlong long systemsLargestLaterDropInFifoQueueBytes(\n    const std::vector<long long>& event) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <deque>\n#include <vector>\n\nlong long systemsLargestLaterDropInFifoQueueBytes(\n    const std::vector<long long>& event) {\n    const int n = static_cast<int>(event.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::deque<long long> pending;\n    long long queuedBytes = 0;\n    for (int i = 0; i < n; ++i) {\n        if (event[i] > 0) {\n            pending.push_back(event[i]);\n            queuedBytes += event[i];\n        } else if (!pending.empty()) {\n            queuedBytes -= pending.front();\n            pending.pop_front();\n        }\n        samples.push_back(queuedBytes);\n    }\n\n    long long peak = samples.front(), best = 0;\n    for (long long value : samples) {\n        best = std::max(best, peak - value);\n        peak = std::max(peak, value);\n    }\n    return best;\n}",
+  "explanation": "The byte count falls by the size of the oldest outstanding message at each successful consume. The first example produces the sample sequence [3, 16, 13, 18, 20, 22]. Maintain the largest prior value. Each new value can end a decline from that peak, giving a linear scan. For the example, the result is 3.",
+  "functionName": "systemsLargestLaterDropInFifoQueueBytes",
+  "cases": [
+    {
+      "input": "[3, 13, 0, 5, 2, 2]",
+      "expected": "3"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1]",
+      "expected": "8"
+    },
+    {
+      "input": "[5, 5, 5, -1, 13]",
+      "expected": "5"
+    },
+    {
+      "input": "[-4, 1, 1, -1, -4, -4, 0, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[5, 3, 13]",
+      "expected": "0"
+    }
+  ]
+}

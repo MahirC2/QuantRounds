@@ -1,0 +1,53 @@
+{
+  "position": 464,
+  "slug": "systems-longest-plateau-in-replication-backlog",
+  "title": "Longest Plateau in Replication Backlog",
+  "summary": "Replication Backlog. Return the greatest number of consecutive samples with an identical value.",
+  "topic": "Reliability",
+  "difficulty": "Easy",
+  "description": [
+    "An initially synchronized replica receives writes[i] new log records, then copies up to capacity[i] pending records. Unused capacity expires after that step. Record the number of outstanding log records after copying.",
+    "Return the greatest number of consecutive samples with an identical value."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in writes are 0 to 1,000,000.",
+    "Values in capacity are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "The remaining backlog is always nonnegative, even if copying capacity exceeds outstanding work. Count the length of the current block since the most recent change.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsLongestPlateauInReplicationBacklog(\n    const std::vector<long long>& writes,\n    const std::vector<long long>& capacity) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsLongestPlateauInReplicationBacklog(\n    const std::vector<long long>& writes,\n    const std::vector<long long>& capacity) {\n    const int n = static_cast<int>(writes.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long backlog = 0;\n    for (int i = 0; i < n; ++i) {\n        backlog = std::max(0LL, backlog + writes[i] - capacity[i]);\n        samples.push_back(backlog);\n    }\n\n    int longest = 1, run = 1;\n    for (int i = 1; i < n; ++i) {\n        if (samples[i] == samples[i - 1]) {\n            ++run;\n        } else {\n            run = 1;\n        }\n        longest = std::max(longest, run);\n    }\n    return longest;\n}",
+  "explanation": "The remaining backlog is always nonnegative, even if copying capacity exceeds outstanding work. The first example produces the sample sequence [0, 0, 0, 7, 5, 0]. At each change, a new plateau starts with length one. Track the longest block including the final one. For the example, the result is 3.",
+  "functionName": "systemsLongestPlateauInReplicationBacklog",
+  "cases": [
+    {
+      "input": "[4, 2, 8, 9, 3, 3], [12, 4, 8, 2, 5, 8]",
+      "expected": "3"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "3"
+    },
+    {
+      "input": "[1, 6, 4, 12, 8], [12, 7, 12, 8, 7]",
+      "expected": "3"
+    },
+    {
+      "input": "[6, 103, 48, 82, 74, 22, 10, 65], [9, 104, 61, 83, 3, 107, 1, 96]",
+      "expected": "4"
+    },
+    {
+      "input": "[104, 93, 87], [27, 22, 64]",
+      "expected": "1"
+    }
+  ]
+}

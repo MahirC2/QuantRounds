@@ -1,0 +1,54 @@
+{
+  "position": 218,
+  "slug": "stream-widest-sequence-gaps-window",
+  "title": "Widest Sequence Gaps Window",
+  "summary": "Sequence Gaps. For every contiguous block of exactly width observations compute its range, the maximum minus the minimum. Return the largest such range, or zero when there is no complete block.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "A receiver initializes its high-water mark from the first packet. Record zero for that arrival. On each subsequent packet, count the sequence numbers strictly between the prior high-water mark and a new maximum, or zero if the maximum does not advance. Late packets never lower the mark.",
+    "For every contiguous block of exactly width observations compute its range, the maximum minus the minimum. Return the largest such range, or zero when there is no complete block.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "sequence takes values from 1 to 1,000,000,000.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "A multiset can hold equal observations and expose both extremes of the current window.",
+  "starter": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamWidestSequenceGapsWindow(\n    const std::vector<int>& sequence,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamWidestSequenceGapsWindow(\n    const std::vector<int>& sequence,\n    int width) {\n    const int n = static_cast<int>(sequence.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    int highest = 0;\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(i == 0 ? 0 : std::max(0, sequence[i] - highest - 1));\n        highest = std::max(highest, sequence[i]);\n    }\n\n    std::multiset<long long> window;\n    long long widest = 0;\n    for (int i = 0; i < n; ++i) {\n        window.insert(samples[i]);\n        if (i >= width) window.erase(window.find(samples[i - width]));\n        if (i + 1 >= width) widest = std::max(widest, *window.rbegin() - *window.begin());\n    }\n    return widest;\n}",
+  "explanation": "The gap is the forward jump minus one, floored at zero. Update the highest sequence only after calculating the gap. Insert the arriving observation and erase one copy of the departing observation. The distance between the first and last elements is the current range. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamWidestSequenceGapsWindow",
+  "cases": [
+    {
+      "input": "[24, 20, 27, 26, 33, 26, 35], 3",
+      "expected": "5"
+    },
+    {
+      "input": "[], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[20], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[22, 24, 26, 28, 30], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[15, 19, 22, 27, 31, 35], 4",
+      "expected": "4"
+    },
+    {
+      "input": "[25, 24, 25, 26, 27, 25], 6",
+      "expected": "0"
+    },
+    {
+      "input": "[19, 25, 23, 29, 26, 33, 31, 37, 33], 6",
+      "expected": "5"
+    }
+  ]
+}

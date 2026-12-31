@@ -77,8 +77,8 @@ test('the skill profile counts published coding solutions and completed trading 
   assert.deepEqual(result, [
     { label: 'C++', total: 6, completed: 2 },
     { label: 'Systems', total: 5, completed: 2 },
-    { label: 'Trading', total: 31, completed: 2 },
-    { label: 'Mathematics', total: 16, completed: 1 },
+    { label: 'Trading', total: 2001, completed: 2 },
+    { label: 'Mathematics', total: 1001, completed: 1 },
     { label: 'Debugging', total: 1, completed: 1 },
     { label: 'Performance', total: 1, completed: 0 },
   ])

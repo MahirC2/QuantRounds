@@ -1,0 +1,53 @@
+{
+  "position": 563,
+  "slug": "systems-pairwise-dispersion-of-reader-writer-delays",
+  "title": "Pairwise Dispersion of Reader-Writer Delays",
+  "summary": "Reader-Writer Delays. Sum the absolute difference over every unordered pair of distinct sample indices.",
+  "topic": "Concurrency",
+  "difficulty": "Hard",
+  "description": [
+    "Request i arrives at tick i and holds a shared read lock (0) or exclusive write lock (1) for duration[i] ticks. A read waits for all earlier writes. A write waits for all earlier operations. Requests start as soon as allowed, including at another request’s finish tick. Sample each request’s wait.",
+    "Sum the absolute difference over every unordered pair of distinct sample indices."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in write are either 0 or 1.",
+    "Values in duration are 1 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Separate the latest finish of any request from the latest finish of a writer. Sort the samples and group pair contributions by their larger endpoint.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsPairwiseDispersionOfReaderWriterDelays(\n    const std::vector<long long>& write,\n    const std::vector<long long>& duration) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsPairwiseDispersionOfReaderWriterDelays(\n    const std::vector<long long>& write,\n    const std::vector<long long>& duration) {\n    const int n = static_cast<int>(write.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long lastWrite = 0, lastFinish = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long barrier = write[i] ? lastFinish : lastWrite;\n        const long long start = std::max<long long>(i, barrier);\n        samples.push_back(start - i);\n        lastFinish = std::max(lastFinish, start + duration[i]);\n        if (write[i]) {\n            lastWrite = start + duration[i];\n        }\n    }\n\n    std::sort(samples.begin(), samples.end());\n    long long prefix = 0, total = 0;\n    for (int i = 0; i < n; ++i) {\n        total += i * samples[i] - prefix;\n        prefix += samples[i];\n    }\n    return total;\n}",
+  "explanation": "Separate the latest finish of any request from the latest finish of a writer. The first example produces the sample sequence [0, 5, 10, 9, 16, 18]. After sorting, the contribution at index i is i times its value minus the sum of all earlier values. A running prefix avoids a quadratic loop. For the example, the result is 124.",
+  "functionName": "systemsPairwiseDispersionOfReaderWriterDelays",
+  "cases": [
+    {
+      "input": "[1, 1, 0, 0, 1, 1], [6, 6, 4, 8, 3, 10]",
+      "expected": "124"
+    },
+    {
+      "input": "[0], [1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 0, 0, 0, 1, 0, 1, 0], [3, 32, 4096, 1, 64, 32, 16, 8, 1]",
+      "expected": "83144"
+    },
+    {
+      "input": "[1, 1, 1, 1, 1], [5, 1, 4, 2, 10]",
+      "expected": "38"
+    },
+    {
+      "input": "[1, 0, 1, 0, 0, 1, 0, 1], [73, 34, 92, 46, 1, 88, 19, 103]",
+      "expected": "4096"
+    },
+    {
+      "input": "[1, 1, 0], [25, 77, 63]",
+      "expected": "200"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsNonadjacentCaptureOfLatencyForecastError",
+  "cases": [
+    {
+      "input": "[1000000]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1000000, 1000000, 1000000, 1000000, 1, 1]",
+      "expected": "2246091"
+    },
+    {
+      "input": "[43, 15, 21, 0, 15, 20, 92, 17, 5, 49, 71, 89]",
+      "expected": "207"
+    },
+    {
+      "input": "[12, 8, 2, 7, 0, 6, 8]",
+      "expected": "19"
+    },
+    {
+      "input": "[88, 52, 69, 105, 104, 87, 36, 8, 77, 41, 13, 71, 81]",
+      "expected": "209"
+    }
+  ]
+}

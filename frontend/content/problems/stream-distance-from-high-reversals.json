@@ -1,0 +1,53 @@
+{
+  "position": 93,
+  "slug": "stream-distance-from-high-reversals",
+  "title": "Distance from High Reversals",
+  "summary": "Distance from High. Count how often the direction of movement switches between rising and falling. Ignore flat steps and retain the last nonzero direction across them.",
+  "topic": "Time Series",
+  "difficulty": "Medium",
+  "description": [
+    "At each event, record the decline in ticks from the highest price seen so far to the current trade price. Set the decline to zero whenever the current trade ties or exceeds that high.",
+    "Count how often the direction of movement switches between rising and falling. Ignore flat steps and retain the last nonzero direction across them.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "The first nonzero move establishes a direction. It is not a reversal.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamDistanceFromHighReversals(\n    const std::vector<int>& price) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamDistanceFromHighReversals(\n    const std::vector<int>& price) {\n    const int n = static_cast<int>(price.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    int high = 0;\n    for (int i = 0; i < n; ++i) {\n        high = std::max(high, price[i]);\n        samples.push_back(high - price[i]);\n    }\n\n    int lastDirection = 0, switches = 0;\n    for (int i = 1; i < n; ++i) {\n        if (samples[i] == samples[i - 1]) continue;\n        const int direction = samples[i] > samples[i - 1] ? 1 : -1;\n        if (lastDirection && direction != lastDirection) ++switches;\n        lastDirection = direction;\n    }\n    return switches;\n}",
+  "explanation": "Update the highest price including the current fill before measuring the decline. Compare each nonzero step with the last nonzero step, replacing the stored direction after the comparison. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamDistanceFromHighReversals",
+  "cases": [
+    {
+      "input": "[12, 6, 11, 8, 13, 4, 11]",
+      "expected": "5"
+    },
+    {
+      "input": "[]",
+      "expected": "0"
+    },
+    {
+      "input": "[8]",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10]",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 5, 6, 9, 11, 13]",
+      "expected": "0"
+    },
+    {
+      "input": "[13, 10, 9, 8, 7, 3]",
+      "expected": "0"
+    },
+    {
+      "input": "[7, 11, 7, 11, 6, 11, 7, 11, 5]",
+      "expected": "6"
+    }
+  ]
+}

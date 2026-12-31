@@ -1,0 +1,53 @@
+{
+  "position": 515,
+  "slug": "systems-strongest-block-of-hash-chain-lengths",
+  "title": "Strongest Block of Hash Chain Lengths",
+  "summary": "Hash Chain Lengths. Return the maximum sum of exactly width consecutive samples.",
+  "topic": "Data Structures",
+  "difficulty": "Hard",
+  "description": [
+    "A hash set starts empty and has eight buckets with separate chaining. Insert key[i] into bucket key[i] modulo eight unless already present. Sample the number of distinct keys in that bucket after this operation.",
+    "Return the maximum sum of exactly width consecutive samples."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in key are 0 to 1,000,000.",
+    "1 ≤ width ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "A repeated key leaves its bucket length unchanged. Update a block sum by adding one reading and removing one.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <set>\n#include <vector>\n\nlong long systemsStrongestBlockOfHashChainLengths(\n    const std::vector<long long>& key,\n    int width) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <set>\n#include <vector>\n\nlong long systemsStrongestBlockOfHashChainLengths(\n    const std::vector<long long>& key,\n    int width) {\n    const int n = static_cast<int>(key.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::vector<std::set<long long>> buckets(8);\n    for (int i = 0; i < n; ++i) {\n        auto& bucket = buckets[key[i] % 8];\n        bucket.insert(key[i]);\n        samples.push_back(bucket.size());\n    }\n\n    long long sum = std::accumulate(samples.begin(), samples.begin() + width, 0LL);\n    long long best = sum;\n    for (int i = width; i < n; ++i) {\n        sum += samples[i] - samples[i - width];\n        best = std::max(best, sum);\n    }\n    return best;\n}",
+  "explanation": "A repeated key leaves its bucket length unchanged. The first example produces the sample sequence [1, 2, 1, 3, 1, 1]. The first width readings form a full block. Slide it one event at a time, preserving the sum in O(1) work per event. For the example, the result is 6.",
+  "functionName": "systemsStrongestBlockOfHashChainLengths",
+  "cases": [
+    {
+      "input": "[1, 9, 2, 17, 3, 0], 3",
+      "expected": "6"
+    },
+    {
+      "input": "[0], 1",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], 4",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], 4",
+      "expected": "12"
+    },
+    {
+      "input": "[2, 4, 4, 2, 1], 2",
+      "expected": "2"
+    },
+    {
+      "input": "[103, 1, 59, 35, 64, 101, 3, 108], 4",
+      "expected": "7"
+    },
+    {
+      "input": "[5, 100, 21], 1",
+      "expected": "2"
+    }
+  ]
+}

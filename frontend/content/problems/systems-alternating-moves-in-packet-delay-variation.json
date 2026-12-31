@@ -1,0 +1,53 @@
+{
+  "position": 442,
+  "slug": "systems-alternating-moves-in-packet-delay-variation",
+  "title": "Alternating Moves in Packet Delay Variation",
+  "summary": "Packet Delay Variation. Find the longest contiguous run in which consecutive changes are nonzero and alternate sign. A single sample has length one.",
+  "topic": "Networking",
+  "difficulty": "Medium",
+  "description": [
+    "Packets are listed in send order. The receive timestamp of packet i is sent[i] + delay[i]. Record how far the packet arrives behind the latest receive timestamp among packets sent earlier. If its timestamp is at least that latest timestamp, record zero. The first sample is zero.",
+    "Find the longest contiguous run in which consecutive changes are nonzero and alternate sign. A single sample has length one."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in sent are 0 to 1,000,000,000 in nondecreasing order.",
+    "Values in delay are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Compare the current timestamp with the running maximum of earlier receive times. Store the sign of the last move. A repeated direction can still start a fresh two-sample run.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsAlternatingMovesInPacketDelayVariation(\n    const std::vector<long long>& sent,\n    const std::vector<long long>& delay) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsAlternatingMovesInPacketDelayVariation(\n    const std::vector<long long>& sent,\n    const std::vector<long long>& delay) {\n    const int n = static_cast<int>(sent.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long latest = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long arrival = sent[i] + delay[i];\n        samples.push_back(std::max(0LL, latest - arrival));\n        latest = std::max(latest, arrival);\n    }\n\n    int sign = 0, run = 1, longest = 1;\n    for (int i = 1; i < n; ++i) {\n        const int next = (samples[i] > samples[i - 1]) - (samples[i] < samples[i - 1]);\n        if (next == 0) {\n            run = 1;\n        } else {\n            run = next == -sign ? run + 1 : 2;\n        }\n        sign = next;\n        longest = std::max(longest, run);\n    }\n    return longest;\n}",
+  "explanation": "Compare the current timestamp with the running maximum of earlier receive times. The first example produces the sample sequence [0, 0, 1, 0, 6, 4]. A tie resets to length one. An opposite sign extends the run and a repeated sign restarts with the last two samples. For the example, the result is 5.",
+  "functionName": "systemsAlternatingMovesInPacketDelayVariation",
+  "cases": [
+    {
+      "input": "[1, 3, 5, 6, 8, 8], [12, 12, 9, 11, 3, 5]",
+      "expected": "5"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 1, 1, 2, 5, 8, 8, 10, 11], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "3"
+    },
+    {
+      "input": "[1, 1, 2, 2, 4], [12, 11, 6, 8, 3]",
+      "expected": "4"
+    },
+    {
+      "input": "[20, 23, 24, 24, 24, 27, 28, 28], [99, 52, 99, 102, 83, 63, 30, 0]",
+      "expected": "3"
+    },
+    {
+      "input": "[0, 0, 2], [21, 91, 25]",
+      "expected": "2"
+    }
+  ]
+}

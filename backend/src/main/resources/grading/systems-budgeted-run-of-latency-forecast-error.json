@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsBudgetedRunOfLatencyForecastError",
+  "cases": [
+    {
+      "input": "[1000000], 1",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1000000, 1000000, 1000000, 1000000, 1, 1], 0",
+      "expected": "2"
+    },
+    {
+      "input": "[38, 32, 90, 0, 64, 59, 84, 38, 16, 54, 86, 36], 137",
+      "expected": "5"
+    },
+    {
+      "input": "[5, 12, 4, 2, 1, 7, 4], 9",
+      "expected": "3"
+    },
+    {
+      "input": "[71, 11, 39, 8, 6, 95, 98, 91, 48, 100, 25, 50, 104], 154",
+      "expected": "5"
+    }
+  ]
+}

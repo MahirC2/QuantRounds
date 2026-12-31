@@ -1,0 +1,53 @@
+{
+  "position": 48,
+  "slug": "stream-largest-drop-in-three-trade-range",
+  "title": "Largest Drop in Three-Trade Range",
+  "summary": "Three-Trade Range. Return the largest decrease from one observation to a later one. If the series never falls, return zero.",
+  "topic": "Time Series",
+  "difficulty": "Medium",
+  "description": [
+    "After each trade, record the highest minus lowest trade price among the latest three trades, including the current one. Use all trades seen so far before three are available.",
+    "Return the largest decrease from one observation to a later one. If the series never falls, return zero.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "Compare each observation with the highest value to its left.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamLargestDropInThreeTradeRange(\n    const std::vector<int>& price) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamLargestDropInThreeTradeRange(\n    const std::vector<int>& price) {\n    const int n = static_cast<int>(price.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        const int start = std::max(0, i - 2);\n        const auto bounds = std::minmax_element(price.begin() + start, price.begin() + i + 1);\n        samples.push_back(*bounds.second - *bounds.first);\n    }\n\n    long long peak = samples.front(), best = 0;\n    for (long long value : samples) {\n        best = std::max(best, peak - value);\n        peak = std::max(peak, value);\n    }\n    return best;\n}",
+  "explanation": "Search at most three values per event and include both endpoints of the trailing window. Any best decrease ending at the current event starts from a previous peak. A running peak considers every possible endpoint in one pass. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamLargestDropInThreeTradeRange",
+  "cases": [
+    {
+      "input": "[12, 6, 11, 8, 13, 4, 11]",
+      "expected": "1"
+    },
+    {
+      "input": "[]",
+      "expected": "0"
+    },
+    {
+      "input": "[8]",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10]",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 5, 6, 9, 11, 13]",
+      "expected": "1"
+    },
+    {
+      "input": "[13, 10, 9, 8, 7, 3]",
+      "expected": "2"
+    },
+    {
+      "input": "[7, 11, 7, 11, 6, 11, 7, 11, 5]",
+      "expected": "1"
+    }
+  ]
+}

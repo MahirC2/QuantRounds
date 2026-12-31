@@ -12,8 +12,8 @@ test('the public bundle preserves original links and supplies a unique, runnable
   assert.deepEqual(catalog.slice(0, 5).map(p => p.slug), [
     'market-data-gap', 'tightest-spread', 'latency-percentile', 'ring-buffer-overruns', 'sweep-the-book',
   ])
-  assert.ok(catalog.length >= 20)
-  assert.equal(new Set(entries.map(p => p.position)).size, entries.length)
+  assert.equal(catalog.length, 700)
+  assert.deepEqual(entries.map(p => p.position), Array.from({ length: 700 }, (_, index) => index + 1))
   assert.equal(new Set(entries.map(p => p.slug)).size, entries.length)
   assert.ok(topicsOf(catalog).length >= 6)
   for (const entry of entries) {
@@ -99,6 +99,20 @@ test('company queries match the company’s sourced prep exercises and combine w
   assert.deepEqual(filterProblems(catalog, { ...filters, difficulty: 'Easy' }, progress),
     matches.filter(question => question.difficulty === 'Easy'))
   assert.deepEqual(filterProblems(catalog, { ...filters, company: '', q: 'hudson river trading' }, progress), matches)
+})
+
+test('the final numbered questions can be searched and page links preserve filters', async () => {
+  const catalog = questionBank((await readBundledProblems()).map(toSummary))
+  const topics = topicsOf(catalog)
+  const progress = { saved: new Set<string>(), solved: new Set<string>() }
+  for (const [q, end] of [['d 700', 700], ['#T-2000', 2000]] as const) {
+    const filters = readFilters(new URLSearchParams({ q, page: '7' }), topics)
+    assert.equal(filterQuery(filters), `?q=${encodeURIComponent(q).replace('%20', '+')}&page=7`)
+    assert.deepEqual(filterProblems(catalog, filters, progress).map(question => question.position), [end])
+  }
+  for (const page of ['1', '-1', '2.5', '999999999999999999']) {
+    assert.equal(readFilters(new URLSearchParams({ page }), topics).page, undefined)
+  }
 })
 
 test('a managed deployment respects missing, unpublished and unavailable API results', async t => {

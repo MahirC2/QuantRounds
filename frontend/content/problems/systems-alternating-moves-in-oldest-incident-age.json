@@ -1,0 +1,52 @@
+{
+  "position": 462,
+  "slug": "systems-alternating-moves-in-oldest-incident-age",
+  "title": "Alternating Moves in Oldest Incident Age",
+  "summary": "Oldest Incident Age. Find the longest contiguous run in which consecutive changes are nonzero and alternate sign. A single sample has length one.",
+  "topic": "Reliability",
+  "difficulty": "Hard",
+  "description": [
+    "At tick i, a positive event opens an incident with that ID if it is not already open. A negative event closes the corresponding positive ID if open. Zero is a heartbeat. After each event, record the age in ticks of the oldest open incident, using zero when none are open. Initially all incidents are closed.",
+    "Find the longest contiguous run in which consecutive changes are nonzero and alternate sign. A single sample has length one."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in event are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Keep an ID-to-start map and an ordered set of opening ticks. Repeated opens must preserve the original tick. Store the sign of the last move. A repeated direction can still start a fresh two-sample run.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long systemsAlternatingMovesInOldestIncidentAge(\n    const std::vector<long long>& event) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <set>\n#include <vector>\n\nlong long systemsAlternatingMovesInOldestIncidentAge(\n    const std::vector<long long>& event) {\n    const int n = static_cast<int>(event.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<long long, int> opened;\n    std::set<int> starts;\n    for (int i = 0; i < n; ++i) {\n        if (event[i] > 0) {\n            if (opened.emplace(event[i], i).second) {\n                starts.insert(i);\n            }\n        } else if (event[i] < 0) {\n            auto found = opened.find(-event[i]);\n            if (found != opened.end()) {\n                starts.erase(found->second);\n                opened.erase(found);\n            }\n        }\n        samples.push_back(starts.empty() ? 0 : i - *starts.begin());\n    }\n\n    int sign = 0, run = 1, longest = 1;\n    for (int i = 1; i < n; ++i) {\n        const int next = (samples[i] > samples[i - 1]) - (samples[i] < samples[i - 1]);\n        if (next == 0) {\n            run = 1;\n        } else {\n            run = next == -sign ? run + 1 : 2;\n        }\n        sign = next;\n        longest = std::max(longest, run);\n    }\n    return longest;\n}",
+  "explanation": "Keep an ID-to-start map and an ordered set of opening ticks. Repeated opens must preserve the original tick. The first example produces the sample sequence [0, 1, 2, 3, 1, 2]. A tie resets to length one. An opposite sign extends the run and a repeated sign restarts with the last two samples. For the example, the result is 4.",
+  "functionName": "systemsAlternatingMovesInOldestIncidentAge",
+  "cases": [
+    {
+      "input": "[3, 0, -2, 2, -3, 0]",
+      "expected": "4"
+    },
+    {
+      "input": "[0]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[1, 2, 0, 1, -1, -1, -2, 3, 0]",
+      "expected": "3"
+    },
+    {
+      "input": "[0, 3, -1, -2, -1]",
+      "expected": "2"
+    },
+    {
+      "input": "[1, -1, 1, -2, -3, 1, 1, 2]",
+      "expected": "2"
+    },
+    {
+      "input": "[3, -2, 0]",
+      "expected": "2"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "position": 163,
+  "slug": "stream-tightest-depth-notional-cluster",
+  "title": "Tightest Depth Notional Cluster",
+  "summary": "Depth Notional. Choose width observations from anywhere in the tape. Return the smallest possible difference between their maximum and minimum values. If fewer than width observations exist, return zero.",
+  "topic": "Order Books",
+  "difficulty": "Medium",
+  "description": [
+    "For each snapshot, value the bid queue at the bid and the ask queue at the ask. Record the signed difference in share-ticks, bid notional minus ask notional.",
+    "Choose width observations from anywhere in the tape. Return the smallest possible difference between their maximum and minimum values. If fewer than width observations exist, return zero.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "bid takes values from 1 to 999,900 ticks.",
+    "ask takes values from the corresponding bid to 1,000,000 ticks.",
+    "bidSize takes values from 0 to 10,000 shares.",
+    "askSize takes values from 0 to 10,000 shares.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "In value order, selecting a continuous block can only improve on a selection with gaps.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamTightestDepthNotionalCluster(\n    const std::vector<int>& bid,\n    const std::vector<int>& ask,\n    const std::vector<int>& bidSize,\n    const std::vector<int>& askSize,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamTightestDepthNotionalCluster(\n    const std::vector<int>& bid,\n    const std::vector<int>& ask,\n    const std::vector<int>& bidSize,\n    const std::vector<int>& askSize,\n    int width) {\n    const int n = static_cast<int>(bid.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(1LL * bid[i] * bidSize[i] - 1LL * ask[i] * askSize[i]);\n    }\n\n    if (n < width) return 0;\n    std::sort(samples.begin(), samples.end());\n    long long best = samples[width - 1] - samples[0];\n    for (int i = width; i < n; ++i) {\n        best = std::min(best, samples[i] - samples[i - width + 1]);\n    }\n    return best;\n}",
+  "explanation": "Promote both price-by-size products to 64 bits before subtraction. Sort the observations. Every interval containing at least the desired number of points contains a full block of width consecutive sorted values. Check the endpoint distance for each such block. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamTightestDepthNotionalCluster",
+  "cases": [
+    {
+      "input": "[10, 5, 10, 6, 11, 4, 11], [10, 9, 12, 8, 14, 5, 13], [9, 3, 8, 5, 10, 1, 8], [8, 5, 10, 1, 8, 9, 3], 3",
+      "expected": "11"
+    },
+    {
+      "input": "[], [], [], [], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[6], [6], [5], [5], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10], [10, 10, 10, 10, 10], [7, 7, 7, 7, 7], [7, 7, 7, 7, 7], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 4, 4, 8, 10, 11], [5, 5, 5, 10, 11, 12], [0, 2, 3, 6, 8, 10], [3, 6, 8, 10, 0, 2], 4",
+      "expected": "37"
+    },
+    {
+      "input": "[12, 10, 9, 7, 5, 3], [13, 10, 12, 8, 5, 6], [10, 7, 6, 5, 4, 0], [6, 5, 4, 0, 10, 7], 6",
+      "expected": "84"
+    },
+    {
+      "input": "[5, 11, 5, 11, 4, 10, 5, 11, 3], [7, 15, 5, 15, 8, 10, 6, 11, 3], [108, 216, 108, 216, 81, 216, 108, 216, 54], [108, 216, 81, 216, 108, 216, 54, 108, 216], 6",
+      "expected": "756"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "position": 115,
+  "slug": "stream-auction-volume-breach-count",
+  "title": "Auction Volume Breach Count",
+  "summary": "Auction Volume. Count observations strictly greater than the supplied threshold. A tie is within the limit.",
+  "topic": "Trading Systems",
+  "difficulty": "Easy",
+  "description": [
+    "Each pair gives total shares willing to buy and sell at a candidate auction price. The sample is the number of shares that could match there. Evaluate each hypothetical auction separately.",
+    "Count observations strictly greater than the supplied threshold. A tie is within the limit.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "demand takes values from 0 to 10,000 shares.",
+    "supply takes values from 0 to 10,000 shares.",
+    "threshold is an integer from −10¹² to 10¹².",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n) time."
+  ],
+  "hint": "Count events independently, including consecutive breaches.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamAuctionVolumeBreachCount(\n    const std::vector<int>& demand,\n    const std::vector<int>& supply,\n    long long threshold) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamAuctionVolumeBreachCount(\n    const std::vector<int>& demand,\n    const std::vector<int>& supply,\n    long long threshold) {\n    const int n = static_cast<int>(demand.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(std::min(demand[i], supply[i]));\n    }\n\n    int breaches = 0;\n    for (long long value : samples) {\n        if (value > threshold) ++breaches;\n    }\n    return breaches;\n}",
+  "explanation": "The shorter side limits executable volume at each price. Each observation contributes one exactly when it passes the strict comparison. The algorithm uses O(n) time and O(n) auxiliary space.",
+  "functionName": "streamAuctionVolumeBreachCount",
+  "cases": [
+    {
+      "input": "[9, 3, 8, 5, 10, 1, 8], [8, 5, 10, 1, 8, 9, 3], 3",
+      "expected": "3"
+    },
+    {
+      "input": "[], [], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[5], [5], 5",
+      "expected": "0"
+    },
+    {
+      "input": "[7, 7, 7, 7, 7], [7, 7, 7, 7, 7], 7",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 2, 3, 6, 8, 10], [3, 6, 8, 10, 0, 2], 2",
+      "expected": "2"
+    },
+    {
+      "input": "[10, 7, 6, 5, 4, 0], [6, 5, 4, 0, 10, 7], -1",
+      "expected": "6"
+    },
+    {
+      "input": "[108, 216, 108, 216, 81, 216, 108, 216, 54], [108, 216, 81, 216, 108, 216, 54, 108, 216], 108",
+      "expected": "3"
+    }
+  ]
+}

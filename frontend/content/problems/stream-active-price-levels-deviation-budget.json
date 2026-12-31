@@ -1,0 +1,55 @@
+{
+  "position": 143,
+  "slug": "stream-active-price-levels-deviation-budget",
+  "title": "Active Price Levels Deviation Budget",
+  "summary": "Active Price Levels. Return the sum of absolute distances from the supplied target to all observations.",
+  "topic": "Order Books",
+  "difficulty": "Hard",
+  "description": [
+    "Each event moves an existing order ID to a new price or introduces it if unseen. All other orders retain their prices. Record how many distinct price levels have at least one order after each event.",
+    "Return the sum of absolute distances from the supplied target to all observations.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "order takes values from 1 to 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "target is an integer from −10¹² to 10¹².",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "A shortfall and an excess of the same size incur the same cost.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <map>\n#include <vector>\n\nlong long streamActivePriceLevelsDeviationBudget(\n    const std::vector<int>& order,\n    const std::vector<int>& price,\n    long long target) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <map>\n#include <vector>\n\nlong long streamActivePriceLevelsDeviationBudget(\n    const std::vector<int>& order,\n    const std::vector<int>& price,\n    long long target) {\n    const int n = static_cast<int>(order.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<int, int> priceByOrder, ordersAtPrice;\n    for (int i = 0; i < n; ++i) {\n        int& old = priceByOrder[order[i]];\n        if (old != 0 && --ordersAtPrice[old] == 0) ordersAtPrice.erase(old);\n        old = price[i];\n        ++ordersAtPrice[old];\n        samples.push_back(ordersAtPrice.size());\n    }\n\n    long long cost = 0;\n    for (long long value : samples) {\n        cost += std::abs(value - target);\n    }\n    return cost;\n}",
+  "explanation": "Track both the price per order and number of orders per price. Delete empty levels on replacement. An absolute difference gives the individual correction needed to reach the target. Sum those differences in 64 bits. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamActivePriceLevelsDeviationBudget",
+  "cases": [
+    {
+      "input": "[4, 1, 2, 1, 4, 1, 3], [12, 6, 11, 8, 13, 4, 11], 3",
+      "expected": "3"
+    },
+    {
+      "input": "[], [], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[1], [8], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 3, 3, 3, 3], [10, 10, 10, 10, 10], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 2, 4, 2, 2, 4], [3, 5, 6, 9, 11, 13], 3",
+      "expected": "3"
+    },
+    {
+      "input": "[2, 1, 2, 2, 2, 3], [13, 10, 9, 8, 7, 3], 0",
+      "expected": "12"
+    },
+    {
+      "input": "[2, 4, 3, 4, 2, 4, 4, 2, 4], [7, 11, 7, 11, 6, 11, 7, 11, 5], 2",
+      "expected": "4"
+    }
+  ]
+}

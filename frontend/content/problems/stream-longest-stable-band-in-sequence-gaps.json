@@ -1,0 +1,54 @@
+{
+  "position": 260,
+  "slug": "stream-longest-stable-band-in-sequence-gaps",
+  "title": "Longest Stable Band in Sequence Gaps",
+  "summary": "Sequence Gaps. Find the longest contiguous block whose maximum and minimum differ by at most tolerance. Return its length in observations.",
+  "topic": "Market Data",
+  "difficulty": "Hard",
+  "description": [
+    "A receiver initializes its high-water mark from the first packet. Record zero for that arrival. On each subsequent packet, count the sequence numbers strictly between the prior high-water mark and a new maximum, or zero if the maximum does not advance. Late packets never lower the mark.",
+    "Find the longest contiguous block whose maximum and minimum differ by at most tolerance. Return its length in observations.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "sequence takes values from 1 to 1,000,000,000.",
+    "tolerance is an integer from 0 to 10¹².",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "Adding an observation can only widen a range. Move the left boundary forward until the tolerance is satisfied.",
+  "starter": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamLongestStableBandInSequenceGaps(\n    const std::vector<int>& sequence,\n    long long tolerance) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamLongestStableBandInSequenceGaps(\n    const std::vector<int>& sequence,\n    long long tolerance) {\n    const int n = static_cast<int>(sequence.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    int highest = 0;\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(i == 0 ? 0 : std::max(0, sequence[i] - highest - 1));\n        highest = std::max(highest, sequence[i]);\n    }\n\n    std::multiset<long long> window;\n    int left = 0, longest = 0;\n    for (int i = 0; i < n; ++i) {\n        window.insert(samples[i]);\n        while (*window.rbegin() - *window.begin() > tolerance) {\n            window.erase(window.find(samples[left++]));\n        }\n        longest = std::max(longest, i - left + 1);\n    }\n    return longest;\n}",
+  "explanation": "The gap is the forward jump minus one, floored at zero. Update the highest sequence only after calculating the gap. Maintain a sliding multiset with multiplicities. For a fixed right edge the earliest valid left edge gives the largest valid block ending there. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamLongestStableBandInSequenceGaps",
+  "cases": [
+    {
+      "input": "[24, 20, 27, 26, 33, 26, 35], 2",
+      "expected": "4"
+    },
+    {
+      "input": "[], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[20], 0",
+      "expected": "1"
+    },
+    {
+      "input": "[22, 24, 26, 28, 30], 0",
+      "expected": "4"
+    },
+    {
+      "input": "[15, 19, 22, 27, 31, 35], 2",
+      "expected": "5"
+    },
+    {
+      "input": "[25, 24, 25, 26, 27, 25], 0",
+      "expected": "6"
+    },
+    {
+      "input": "[19, 25, 23, 29, 26, 33, 31, 37, 33], 0",
+      "expected": "1"
+    }
+  ]
+}

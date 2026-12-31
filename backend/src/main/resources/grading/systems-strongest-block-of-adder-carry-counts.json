@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsStrongestBlockOfAdderCarryCounts",
+  "cases": [
+    {
+      "input": "[1000000], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1000000, 1000000, 1000000, 1000000, 1, 1], 1",
+      "expected": "10"
+    },
+    {
+      "input": "[94, 97, 37, 101, 99, 103, 86, 44, 3, 2, 5, 43], 6",
+      "expected": "25"
+    },
+    {
+      "input": "[2, 2, 6, 1, 0, 4, 11], 7",
+      "expected": "6"
+    },
+    {
+      "input": "[34, 26, 1, 32, 34, 78, 1, 22, 57, 2, 77, 99, 103], 12",
+      "expected": "30"
+    }
+  ]
+}

@@ -14,6 +14,7 @@ export type Filters = {
   status: string
   saved: boolean
   sort: string
+  page?: number
 }
 
 type FilterableProblem = Pick<ProblemSummary, 'slug' | 'title' | 'summary' | 'topic' | 'position' | 'difficulty'>
@@ -37,6 +38,7 @@ export function readFilters(params: Pick<URLSearchParams, 'get'>, topics: string
   }
   const track = params.get('track')
   const trading = track === 'trading'
+  const page = Number(params.get('page'))
   return {
     track: track === 'development' || track === 'trading' ? track : '',
     q: params.get('q')?.slice(0, 120) ?? '',
@@ -46,13 +48,14 @@ export function readFilters(params: Pick<URLSearchParams, 'get'>, topics: string
     status: trading && params.get('status') === 'Practiced' ? '' : choice('status', statuses),
     saved: params.get('saved') === '1',
     sort: choice('sort', ['Difficulty', 'Title']),
+    ...(Number.isSafeInteger(page) && page > 1 ? { page } : {}),
   }
 }
 
 export function filterQuery(filters: Partial<Filters>) {
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(filters)) {
-    if (value) params.set(key, value === true ? '1' : value)
+    if (value) params.set(key, value === true ? '1' : String(value))
   }
   return params.size ? '?' + params.toString() : ''
 }
@@ -75,6 +78,7 @@ export function filterProblems<T extends FilterableProblem>(problems: readonly T
     if (filters.saved && !progress.saved.has(slug)) return false
     if (filters.status === 'Unsolved' ? progress.solved.has(slug)
       : filters.status && filters.status !== statusOf(slug, progress)) return false
+    if (!query) return true
     const number = questionNumber(track, position)
     if (code) return number?.toLowerCase() === code[1] + '-' + String(Number(code[2])).padStart(3, '0')
     const text = [slug, title, summary, topic, difficulty, track, number, track === 'development' ? 'C++' : 'numerical',

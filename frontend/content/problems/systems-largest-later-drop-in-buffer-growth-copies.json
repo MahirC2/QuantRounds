@@ -1,0 +1,52 @@
+{
+  "position": 436,
+  "slug": "systems-largest-later-drop-in-buffer-growth-copies",
+  "title": "Largest Later Drop in Buffer Growth Copies",
+  "summary": "Buffer Growth Copies. Return the largest decline from an earlier sample to a later one. Return zero if the trace never declines.",
+  "topic": "Performance",
+  "difficulty": "Medium",
+  "description": [
+    "A growable byte buffer starts empty with capacity one byte. For each append, double capacity until the new bytes fit. If any growth was needed, copy the previously stored data exactly once into the new allocation. Sample bytes copied during each event, excluding newly appended bytes.",
+    "Return the largest decline from an earlier sample to a later one. Return zero if the trace never declines."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in appended are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Check the required size before making any capacity changes. For a fixed ending point, which earlier sample would maximize the drop?",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsLargestLaterDropInBufferGrowthCopies(\n    const std::vector<long long>& appended) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsLargestLaterDropInBufferGrowthCopies(\n    const std::vector<long long>& appended) {\n    const int n = static_cast<int>(appended.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long size = 0, capacity = 1;\n    for (int i = 0; i < n; ++i) {\n        const long long needed = size + appended[i];\n        samples.push_back(needed > capacity ? size : 0LL);\n        while (capacity < needed) {\n            capacity *= 2;\n        }\n        size = needed;\n    }\n\n    long long peak = samples.front(), best = 0;\n    for (long long value : samples) {\n        best = std::max(best, peak - value);\n        peak = std::max(peak, value);\n    }\n    return best;\n}",
+  "explanation": "Check the required size before making any capacity changes. The first example produces the sample sequence [0, 6, 13, 0, 31, 0]. Maintain the largest prior value. Each new value can end a decline from that peak, giving a linear scan. For the example, the result is 31.",
+  "functionName": "systemsLargestLaterDropInBufferGrowthCopies",
+  "cases": [
+    {
+      "input": "[6, 7, 12, 6, 3, 2]",
+      "expected": "31"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49]",
+      "expected": "238"
+    },
+    {
+      "input": "[5, 3, 8, 10, 1]",
+      "expected": "16"
+    },
+    {
+      "input": "[45, 90, 72, 13, 98, 6, 80, 57]",
+      "expected": "220"
+    },
+    {
+      "input": "[77, 4, 6]",
+      "expected": "0"
+    }
+  ]
+}

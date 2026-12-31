@@ -1,0 +1,55 @@
+{
+  "position": 159,
+  "slug": "stream-limit-order-headroom-upper-quartile",
+  "title": "Limit Order Headroom Upper Quartile",
+  "summary": "Limit Order Headroom. Sort the observations conceptually from smallest to largest. Return the element at one-based rank ceil(3n / 4), including duplicates in the ranking.",
+  "topic": "Execution",
+  "difficulty": "Medium",
+  "description": [
+    "A proposed buy can execute at or below its limit, and a proposed sell can execute at or above its limit. Measure how many ticks the price can move against the order before reaching the limit. Use a negative distance when the proposal already violates its limit.",
+    "Sort the observations conceptually from smallest to largest. Return the element at one-based rank ceil(3n / 4), including duplicates in the ranking.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "limit takes values from 1 to 1,000,000 ticks.",
+    "side is +1 for a buy and −1 for a sell.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "A numerator offset of three implements upward rounding for this nonnegative division.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamLimitOrderHeadroomUpperQuartile(\n    const std::vector<int>& price,\n    const std::vector<int>& limit,\n    const std::vector<int>& side) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamLimitOrderHeadroomUpperQuartile(\n    const std::vector<int>& price,\n    const std::vector<int>& limit,\n    const std::vector<int>& side) {\n    const int n = static_cast<int>(price.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(side[i] * (limit[i] - price[i]));\n    }\n\n    std::sort(samples.begin(), samples.end());\n    const int rank = (3 * n + 3) / 4;\n    return samples[rank - 1];\n}",
+  "explanation": "Compute the limit minus price for buys and reverse the subtraction for sells. Sort once and convert the desired rank to a zero-based index. Each event occupies a separate rank. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamLimitOrderHeadroomUpperQuartile",
+  "cases": [
+    {
+      "input": "[12, 6, 11, 8, 13, 4, 11], [11, 12, 6, 11, 8, 13, 4], [1, 1, 1, -1, 1, 1, -1]",
+      "expected": "7"
+    },
+    {
+      "input": "[], [], []",
+      "expected": "0"
+    },
+    {
+      "input": "[8], [8], [1]",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10], [10, 10, 10, 10, 10], [1, 1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 5, 6, 9, 11, 13], [13, 3, 5, 6, 9, 11], [-1, 1, 1, 1, -1, -1]",
+      "expected": "2"
+    },
+    {
+      "input": "[13, 10, 9, 8, 7, 3], [3, 13, 10, 9, 8, 7], [1, 1, -1, -1, 1, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "[7, 11, 7, 11, 6, 11, 7, 11, 5], [5, 7, 11, 7, 11, 6, 11, 7, 11], [-1, 1, -1, 1, -1, 1, -1, -1, 1]",
+      "expected": "2"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "position": 103,
+  "slug": "stream-consolidated-spread-recovery-debt",
+  "title": "Consolidated Spread Recovery Debt",
+  "summary": "Consolidated Spread. Each observation below threshold starts a separate timer. It runs until the first later observation at or above threshold, or one step past the final event if no such observation arrives. Sum all timer durations in event steps.",
+  "topic": "Market Data",
+  "difficulty": "Hard",
+  "description": [
+    "Each quote replaces a venue’s entire previous quote. Keep only venues seen so far. Record the lowest current ask across venues minus the highest current bid across venues. A crossed consolidated book has negative spread.",
+    "Each observation below threshold starts a separate timer. It runs until the first later observation at or above threshold, or one step past the final event if no such observation arrives. Sum all timer durations in event steps.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "venue takes values from 0 to 999.",
+    "bid takes values from 1 to 999,900 ticks.",
+    "ask takes values from the corresponding bid to 1,000,000 ticks.",
+    "threshold is an integer from −10¹² to 10¹².",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "At every event below the boundary, all outstanding timers accrue another step, including a newly opened timer.",
+  "starter": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamConsolidatedSpreadRecoveryDebt(\n    const std::vector<int>& venue,\n    const std::vector<int>& bid,\n    const std::vector<int>& ask,\n    long long threshold) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamConsolidatedSpreadRecoveryDebt(\n    const std::vector<int>& venue,\n    const std::vector<int>& bid,\n    const std::vector<int>& ask,\n    long long threshold) {\n    const int n = static_cast<int>(venue.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::vector<int> lastBid(1000), lastAsk(1000);\n    std::multiset<int> bids, asks;\n    for (int i = 0; i < n; ++i) {\n        const int id = venue[i];\n        if (lastBid[id] != 0) {\n            bids.erase(bids.find(lastBid[id]));\n            asks.erase(asks.find(lastAsk[id]));\n        }\n        bids.insert(lastBid[id] = bid[i]);\n        asks.insert(lastAsk[id] = ask[i]);\n        samples.push_back(*asks.begin() - *bids.rbegin());\n    }\n\n    long long active = 0, total = 0;\n    for (long long value : samples) {\n        active = value < threshold ? active + 1 : 0;\n        total += active;\n    }\n    return total;\n}",
+  "explanation": "Use separate multisets for bids and asks. Erase just one copy of the old venue quote so ties survive replacement. Maintain the number of running timers, resetting it when the threshold is reached. Summing this count after each update gives the total number of timer steps. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamConsolidatedSpreadRecoveryDebt",
+  "cases": [
+    {
+      "input": "[0, 1, 2, 0, 0, 2, 1], [10, 5, 10, 6, 11, 4, 11], [10, 9, 12, 8, 14, 5, 13], -2",
+      "expected": "3"
+    },
+    {
+      "input": "[], [], [], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [6], [6], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[2, 2, 2, 2, 2], [10, 10, 10, 10, 10], [10, 10, 10, 10, 10], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[2, 2, 0, 2, 1, 0], [3, 4, 4, 8, 10, 11], [5, 5, 5, 10, 11, 12], 1",
+      "expected": "6"
+    },
+    {
+      "input": "[2, 2, 2, 1, 0, 1], [12, 10, 9, 7, 5, 3], [13, 10, 12, 8, 5, 6], -5",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 0, 1, 0, 2, 0, 1, 0], [5, 11, 5, 11, 4, 10, 5, 11, 3], [7, 15, 5, 15, 8, 10, 6, 11, 3], -5",
+      "expected": "4"
+    }
+  ]
+}

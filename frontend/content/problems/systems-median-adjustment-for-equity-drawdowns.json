@@ -1,0 +1,52 @@
+{
+  "position": 534,
+  "slug": "systems-median-adjustment-for-equity-drawdowns",
+  "title": "Median Adjustment for Equity Drawdowns",
+  "summary": "Equity Drawdowns. Each unit of increase or decrease costs one. Return the minimum total cost of making every sample equal to one common integer.",
+  "topic": "Risk",
+  "difficulty": "Medium",
+  "description": [
+    "An account starts with equity zero. Add pnl[i] to equity at each close. Record the gap between the highest equity reached so far, including the starting balance, and current equity.",
+    "Each unit of increase or decrease costs one. Return the minimum total cost of making every sample equal to one common integer."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in pnl are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Compare each cumulative balance with its historical peak. Try a median as the common value.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsMedianAdjustmentForEquityDrawdowns(\n    const std::vector<long long>& pnl) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsMedianAdjustmentForEquityDrawdowns(\n    const std::vector<long long>& pnl) {\n    const int n = static_cast<int>(pnl.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long equity = 0, peak = 0;\n    for (int i = 0; i < n; ++i) {\n        equity += pnl[i];\n        peak = std::max(peak, equity);\n        samples.push_back(peak - equity);\n    }\n\n    std::sort(samples.begin(), samples.end());\n    const long long median = samples[n / 2];\n    long long cost = 0;\n    for (long long value : samples) {\n        cost += std::abs(value - median);\n    }\n    return cost;\n}",
+  "explanation": "Compare each cumulative balance with its historical peak. The first example produces the sample sequence [0, 0, 0, 4, 4, 4]. Moving the target toward a median reduces or preserves total absolute distance by balancing the counts on either side. Sort and sum distances to the middle element. For the example, the result is 12.",
+  "functionName": "systemsMedianAdjustmentForEquityDrawdowns",
+  "cases": [
+    {
+      "input": "[0, 1, 1, -4, 0, 0]",
+      "expected": "12"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1]",
+      "expected": "11"
+    },
+    {
+      "input": "[-4, -4, 1, -1, 13]",
+      "expected": "12"
+    },
+    {
+      "input": "[-4, -1, 2, 3, -1, -4, 2, -8]",
+      "expected": "18"
+    },
+    {
+      "input": "[3, -8, 0]",
+      "expected": "8"
+    }
+  ]
+}

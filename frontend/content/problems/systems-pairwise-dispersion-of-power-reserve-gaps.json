@@ -1,0 +1,53 @@
+{
+  "position": 573,
+  "slug": "systems-pairwise-dispersion-of-power-reserve-gaps",
+  "title": "Pairwise Dispersion of Power Reserve Gaps",
+  "summary": "Power Reserve Gaps. Sum the absolute difference over every unordered pair of distinct sample indices.",
+  "topic": "Reliability",
+  "difficulty": "Medium",
+  "description": [
+    "An uninterruptible power supply starts with ten units of energy. At each event add supply[i], then consider a job requiring three energy units per requested unit of work. If the job fits, run it and deduct the full cost. Otherwise reject the entire job. Record the additional energy needed for a rejected job, or zero if accepted.",
+    "Sum the absolute difference over every unordered pair of distinct sample indices."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in supply are 0 to 1,000,000.",
+    "Values in units are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Only accepted jobs draw power. Compute the shortfall before deducting anything. Sort the samples and group pair contributions by their larger endpoint.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsPairwiseDispersionOfPowerReserveGaps(\n    const std::vector<long long>& supply,\n    const std::vector<long long>& units) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsPairwiseDispersionOfPowerReserveGaps(\n    const std::vector<long long>& supply,\n    const std::vector<long long>& units) {\n    const int n = static_cast<int>(supply.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long reserve = 10;\n    for (int i = 0; i < n; ++i) {\n        reserve += supply[i];\n        const long long required = 3 * units[i];\n        samples.push_back(std::max(0LL, required - reserve));\n        if (required <= reserve) {\n            reserve -= required;\n        }\n    }\n\n    std::sort(samples.begin(), samples.end());\n    long long prefix = 0, total = 0;\n    for (int i = 0; i < n; ++i) {\n        total += i * samples[i] - prefix;\n        prefix += samples[i];\n    }\n    return total;\n}",
+  "explanation": "Only accepted jobs draw power. Compute the shortfall before deducting anything. The first example produces the sample sequence [0, 0, 3, 0, 8, 0]. After sorting, the contribution at index i is i times its value minus the sum of all earlier values. A running prefix avoids a quadratic loop. For the example, the result is 49.",
+  "functionName": "systemsPairwiseDispersionOfPowerReserveGaps",
+  "cases": [
+    {
+      "input": "[11, 11, 10, 12, 4, 3], [1, 6, 8, 8, 7, 2]",
+      "expected": "49"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "2568"
+    },
+    {
+      "input": "[9, 9, 1, 11, 7], [4, 11, 6, 6, 7]",
+      "expected": "76"
+    },
+    {
+      "input": "[47, 72, 89, 59, 45, 44, 78, 67], [56, 0, 58, 46, 44, 27, 72, 9]",
+      "expected": "1293"
+    },
+    {
+      "input": "[7, 48, 96], [85, 98, 39]",
+      "expected": "476"
+    }
+  ]
+}

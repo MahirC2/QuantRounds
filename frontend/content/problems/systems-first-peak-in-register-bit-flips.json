@@ -1,0 +1,52 @@
+{
+  "position": 420,
+  "slug": "systems-first-peak-in-register-bit-flips",
+  "title": "First Peak in Register Bit Flips",
+  "summary": "Register Bit Flips. Return the zero-based index of the first maximum sample.",
+  "topic": "Algorithms",
+  "difficulty": "Easy",
+  "description": [
+    "An unsigned 16-bit register starts at zero. Each event overwrites it with word[i]. Record the number of bit positions that changed from the previous register value.",
+    "Return the zero-based index of the first maximum sample."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in word are 0 to 65,535.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "XOR marks exactly the bit positions that differ. Count those set bits. Only replace a candidate when the next value is strictly larger.",
+  "starter": "#include <vector>\n\nlong long systemsFirstPeakInRegisterBitFlips(\n    const std::vector<long long>& word) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <vector>\n\nlong long systemsFirstPeakInRegisterBitFlips(\n    const std::vector<long long>& word) {\n    const int n = static_cast<int>(word.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long previous = 0;\n    for (int i = 0; i < n; ++i) {\n        long long changed = word[i] ^ previous;\n        int flips = 0;\n        while (changed > 0) {\n            changed &= changed - 1;\n            ++flips;\n        }\n        samples.push_back(flips);\n        previous = word[i];\n    }\n\n    int peak = 0;\n    for (int i = 1; i < n; ++i) {\n        if (samples[i] > samples[peak]) {\n            peak = i;\n        }\n    }\n    return peak;\n}",
+  "explanation": "XOR marks exactly the bit positions that differ. Count those set bits. The first example produces the sample sequence [0, 1, 3, 2, 8, 0]. A strict comparison keeps the first occurrence on a tie. One pass suffices. For the example, the result is 4.",
+  "functionName": "systemsFirstPeakInRegisterBitFlips",
+  "cases": [
+    {
+      "input": "[0, 1024, 3, 0, 255, 255]",
+      "expected": "4"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[65534, 65535, 0, 0, 1, 3, 7, 0, 65535]",
+      "expected": "2"
+    },
+    {
+      "input": "[0, 3, 65535, 0, 1024]",
+      "expected": "3"
+    },
+    {
+      "input": "[1, 3, 4, 0, 65535, 3, 1, 0]",
+      "expected": "4"
+    },
+    {
+      "input": "[3, 1, 255]",
+      "expected": "2"
+    }
+  ]
+}

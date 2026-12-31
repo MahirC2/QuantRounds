@@ -1,0 +1,53 @@
+{
+  "position": 395,
+  "slug": "systems-first-peak-in-reader-writer-delays",
+  "title": "First Peak in Reader-Writer Delays",
+  "summary": "Reader-Writer Delays. Return the zero-based index of the first maximum sample.",
+  "topic": "Concurrency",
+  "difficulty": "Medium",
+  "description": [
+    "Request i arrives at tick i and holds a shared read lock (0) or exclusive write lock (1) for duration[i] ticks. A read waits for all earlier writes. A write waits for all earlier operations. Requests start as soon as allowed, including at another request’s finish tick. Sample each request’s wait.",
+    "Return the zero-based index of the first maximum sample."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in write are either 0 or 1.",
+    "Values in duration are 1 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Separate the latest finish of any request from the latest finish of a writer. Only replace a candidate when the next value is strictly larger.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsFirstPeakInReaderWriterDelays(\n    const std::vector<long long>& write,\n    const std::vector<long long>& duration) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsFirstPeakInReaderWriterDelays(\n    const std::vector<long long>& write,\n    const std::vector<long long>& duration) {\n    const int n = static_cast<int>(write.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long lastWrite = 0, lastFinish = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long barrier = write[i] ? lastFinish : lastWrite;\n        const long long start = std::max<long long>(i, barrier);\n        samples.push_back(start - i);\n        lastFinish = std::max(lastFinish, start + duration[i]);\n        if (write[i]) {\n            lastWrite = start + duration[i];\n        }\n    }\n\n    int peak = 0;\n    for (int i = 1; i < n; ++i) {\n        if (samples[i] > samples[peak]) {\n            peak = i;\n        }\n    }\n    return peak;\n}",
+  "explanation": "Separate the latest finish of any request from the latest finish of a writer. The first example produces the sample sequence [0, 0, 0, 4, 9, 10]. A strict comparison keeps the first occurrence on a tie. One pass suffices. For the example, the result is 5.",
+  "functionName": "systemsFirstPeakInReaderWriterDelays",
+  "cases": [
+    {
+      "input": "[0, 0, 0, 1, 1, 1], [2, 6, 2, 6, 2, 7]",
+      "expected": "5"
+    },
+    {
+      "input": "[0], [1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 0, 0, 0, 1, 0, 1, 0], [3, 32, 4096, 1, 64, 32, 16, 8, 1]",
+      "expected": "8"
+    },
+    {
+      "input": "[0, 1, 1, 1, 1], [3, 7, 11, 5, 12]",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 1, 1, 0, 1, 1, 1, 0], [27, 58, 26, 22, 1, 83, 51, 107]",
+      "expected": "7"
+    },
+    {
+      "input": "[0, 1, 0], [40, 14, 32]",
+      "expected": "2"
+    }
+  ]
+}

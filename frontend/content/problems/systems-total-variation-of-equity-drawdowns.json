@@ -1,0 +1,52 @@
+{
+  "position": 366,
+  "slug": "systems-total-variation-of-equity-drawdowns",
+  "title": "Total Variation of Equity Drawdowns",
+  "summary": "Equity Drawdowns. Return the sum of the absolute differences between consecutive samples. A single sample contributes zero.",
+  "topic": "Risk",
+  "difficulty": "Easy",
+  "description": [
+    "An account starts with equity zero. Add pnl[i] to equity at each close. Record the gap between the highest equity reached so far, including the starting balance, and current equity.",
+    "Return the sum of the absolute differences between consecutive samples. A single sample contributes zero."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in pnl are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Compare each cumulative balance with its historical peak. Start the comparison at the second event.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsTotalVariationOfEquityDrawdowns(\n    const std::vector<long long>& pnl) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsTotalVariationOfEquityDrawdowns(\n    const std::vector<long long>& pnl) {\n    const int n = static_cast<int>(pnl.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long equity = 0, peak = 0;\n    for (int i = 0; i < n; ++i) {\n        equity += pnl[i];\n        peak = std::max(peak, equity);\n        samples.push_back(peak - equity);\n    }\n\n    long long distance = 0;\n    for (int i = 1; i < n; ++i) {\n        distance += std::abs(samples[i] - samples[i - 1]);\n    }\n    return distance;\n}",
+  "explanation": "Compare each cumulative balance with its historical peak. The first example produces the sample sequence [8, 5, 9, 8, 5, 5]. Each adjacent pair contributes one nonnegative distance. Add the distances in a 64-bit accumulator. For the example, the result is 11.",
+  "functionName": "systemsTotalVariationOfEquityDrawdowns",
+  "cases": [
+    {
+      "input": "[-8, 3, -4, 1, 3, 0]",
+      "expected": "11"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1]",
+      "expected": "15"
+    },
+    {
+      "input": "[-4, 5, -4, 1, -8]",
+      "expected": "17"
+    },
+    {
+      "input": "[13, -4, -1, -4, -8, -4, -8, -1]",
+      "expected": "30"
+    },
+    {
+      "input": "[0, 13, 5]",
+      "expected": "0"
+    }
+  ]
+}

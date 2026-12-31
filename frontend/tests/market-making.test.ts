@@ -6,11 +6,14 @@ import tradingAnswers from '../content/trading-answers.json'
 
 test('each published Trading question has a grading key in the displayed unit', () => {
   assert.deepEqual(Object.keys(tradingAnswers).sort(), traderDrills.map(drill => drill.id).sort())
-  assert.equal(new Set(traderDrills.map(drill => drill.position)).size, traderDrills.length)
+  assert.equal(traderDrills.length, 2000)
+  assert.deepEqual(traderDrills.map(drill => drill.position), Array.from({ length: 2000 }, (_, index) => index + 1))
+  const decimal = new Intl.NumberFormat('en-US', { useGrouping: false, maximumSignificantDigits: 21 })
   for (const drill of traderDrills) {
     const key = tradingAnswers[drill.id as keyof typeof tradingAnswers]
     assert.equal(key.unit, drill.unit)
-    assert.equal(checkTraderAnswer(String(key.answer), key.answer, key.unit), 'correct')
+    assert.equal(checkTraderAnswer(decimal.format(key.answer), key.answer, key.unit), 'correct')
+    if (key.answer !== 0) assert.equal(checkTraderAnswer('0', key.answer, key.unit), 'incorrect')
   }
 })
 

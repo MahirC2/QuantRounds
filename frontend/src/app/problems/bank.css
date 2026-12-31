@@ -102,6 +102,21 @@
 .bank-results > button:hover { text-decoration: underline; }
 .bank-results .bank-choice { margin-left: auto; }
 .bank-results select { height: 33px; }
+.bank-pagination { display: flex; align-items: center; gap: 5px; }
+.bank-pagination select { height: 33px; }
+.bank-pagination button {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border: 1px solid #29333d;
+  border-radius: 7px;
+  background: #0e141a;
+  color: #c9d4de;
+}
+.bank-pagination button:not(:disabled):hover { border-color: var(--color-primary); }
+.bank-pagination button:disabled { opacity: .4; }
+.bank-footer { display: flex; justify-content: flex-end; margin-top: 12px; }
 
 .bank-list { border: 1px solid #29333d; border-radius: 11px; background: #0e141a; }
 .bank-table { width: 100%; border-spacing: 0; text-align: left; }

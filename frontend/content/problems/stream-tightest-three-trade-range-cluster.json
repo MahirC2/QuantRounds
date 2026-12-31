@@ -1,0 +1,54 @@
+{
+  "position": 132,
+  "slug": "stream-tightest-three-trade-range-cluster",
+  "title": "Tightest Three-Trade Range Cluster",
+  "summary": "Three-Trade Range. Choose width observations from anywhere in the tape. Return the smallest possible difference between their maximum and minimum values. If fewer than width observations exist, return zero.",
+  "topic": "Time Series",
+  "difficulty": "Medium",
+  "description": [
+    "After each trade, record the highest minus lowest trade price among the latest three trades, including the current one. Use all trades seen so far before three are available.",
+    "Choose width observations from anywhere in the tape. Return the smallest possible difference between their maximum and minimum values. If fewer than width observations exist, return zero.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "1 ≤ width ≤ 100,000. It can exceed the length of the tape.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "In value order, selecting a continuous block can only improve on a selection with gaps.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long streamTightestThreeTradeRangeCluster(\n    const std::vector<int>& price,\n    int width) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long streamTightestThreeTradeRangeCluster(\n    const std::vector<int>& price,\n    int width) {\n    const int n = static_cast<int>(price.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        const int start = std::max(0, i - 2);\n        const auto bounds = std::minmax_element(price.begin() + start, price.begin() + i + 1);\n        samples.push_back(*bounds.second - *bounds.first);\n    }\n\n    if (n < width) return 0;\n    std::sort(samples.begin(), samples.end());\n    long long best = samples[width - 1] - samples[0];\n    for (int i = width; i < n; ++i) {\n        best = std::min(best, samples[i] - samples[i - width + 1]);\n    }\n    return best;\n}",
+  "explanation": "Search at most three values per event and include both endpoints of the trailing window. Sort the observations. Every interval containing at least the desired number of points contains a full block of width consecutive sorted values. Check the endpoint distance for each such block. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamTightestThreeTradeRangeCluster",
+  "cases": [
+    {
+      "input": "[12, 6, 11, 8, 13, 4, 11], 3",
+      "expected": "1"
+    },
+    {
+      "input": "[], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[8], 2",
+      "expected": "0"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[3, 5, 6, 9, 11, 13], 4",
+      "expected": "2"
+    },
+    {
+      "input": "[13, 10, 9, 8, 7, 3], 6",
+      "expected": "5"
+    },
+    {
+      "input": "[7, 11, 7, 11, 6, 11, 7, 11, 5], 6",
+      "expected": "1"
+    }
+  ]
+}

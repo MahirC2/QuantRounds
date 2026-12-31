@@ -1,0 +1,53 @@
+{
+  "position": 423,
+  "slug": "systems-unbroken-climb-in-gross-client-exposure",
+  "title": "Unbroken Climb in Gross Client Exposure",
+  "summary": "Gross Client Exposure. Return the number of samples in the longest contiguous strictly increasing run.",
+  "topic": "Risk",
+  "difficulty": "Medium",
+  "description": [
+    "Each client starts flat. An event adds change[i] to that client’s signed position. Record the sum of absolute positions over all clients after the event. Opposing positions in different accounts cannot offset each other.",
+    "Return the number of samples in the longest contiguous strictly increasing run."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in client are 1 to 1,000,000.",
+    "Values in change are −1,000,000 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Only one term of the gross exposure changes per update. A tie resets the current run to length one.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <map>\n#include <vector>\n\nlong long systemsUnbrokenClimbInGrossClientExposure(\n    const std::vector<long long>& client,\n    const std::vector<long long>& change) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <map>\n#include <vector>\n\nlong long systemsUnbrokenClimbInGrossClientExposure(\n    const std::vector<long long>& client,\n    const std::vector<long long>& change) {\n    const int n = static_cast<int>(client.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::map<long long, long long> positions;\n    long long gross = 0;\n    for (int i = 0; i < n; ++i) {\n        long long& position = positions[client[i]];\n        gross -= std::abs(position);\n        position += change[i];\n        gross += std::abs(position);\n        samples.push_back(gross);\n    }\n\n    int best = 1, length = 1;\n    for (int i = 1; i < n; ++i) {\n        length = samples[i] > samples[i - 1] ? length + 1 : 1;\n        best = std::max(best, length);\n    }\n    return best;\n}",
+  "explanation": "Only one term of the gross exposure changes per update. The first example produces the sample sequence [3, 8, 7, 9, 12, 14]. Extend a run exactly when the next sample exceeds its predecessor. The maximum run length seen during the scan is the answer. For the example, the result is 4.",
+  "functionName": "systemsUnbrokenClimbInGrossClientExposure",
+  "cases": [
+    {
+      "input": "[2, 9, 2, 5, 3, 6], [3, 5, -1, 2, 3, 2]",
+      "expected": "4"
+    },
+    {
+      "input": "[1], [0]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[1, 3, 3, 5, 2, 4, 5, 1, 6], [-1, 1, 1, 0, 8, -4, -3, 4, 3]",
+      "expected": "6"
+    },
+    {
+      "input": "[6, 3, 2, 2, 1], [1, 5, -8, -8, -8]",
+      "expected": "5"
+    },
+    {
+      "input": "[2, 3, 4, 5, 1, 2, 3, 2], [13, 3, 2, 13, 2, 1, -4, 5]",
+      "expected": "6"
+    },
+    {
+      "input": "[1, 2, 1], [2, 1, -4]",
+      "expected": "2"
+    }
+  ]
+}

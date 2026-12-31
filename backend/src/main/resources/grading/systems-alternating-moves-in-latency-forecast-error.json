@@ -1,0 +1,25 @@
+{
+  "functionName": "systemsAlternatingMovesInLatencyForecastError",
+  "cases": [
+    {
+      "input": "[1000000]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1000000, 1000000, 1000000, 1000000, 1, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[26, 43, 97, 36, 91, 59, 29, 27, 84, 96, 104, 58]",
+      "expected": "8"
+    },
+    {
+      "input": "[2, 1, 4, 1, 11, 8, 5]",
+      "expected": "5"
+    },
+    {
+      "input": "[86, 29, 101, 48, 82, 15, 14, 107, 41, 14, 107, 100, 43]",
+      "expected": "7"
+    }
+  ]
+}

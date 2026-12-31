@@ -1,0 +1,54 @@
+{
+  "position": 675,
+  "slug": "systems-balanced-batches-of-reader-writer-delays",
+  "title": "Balanced Batches of Reader-Writer Delays",
+  "summary": "Reader-Writer Delays. Divide the readings into at most groups nonempty contiguous batches. Minimize and return the largest batch sum.",
+  "topic": "Concurrency",
+  "difficulty": "Hard",
+  "description": [
+    "Request i arrives at tick i and holds a shared read lock (0) or exclusive write lock (1) for duration[i] ticks. A read waits for all earlier writes. A write waits for all earlier operations. Requests start as soon as allowed, including at another request’s finish tick. Sample each request’s wait.",
+    "Divide the readings into at most groups nonempty contiguous batches. Minimize and return the largest batch sum."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in write are either 0 or 1.",
+    "Values in duration are 1 to 1,000,000.",
+    "1 ≤ groups ≤ n.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Separate the latest finish of any request from the latest finish of a writer. Test a proposed maximum by packing each batch greedily, then search for the least feasible maximum.",
+  "starter": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsBalancedBatchesOfReaderWriterDelays(\n    const std::vector<long long>& write,\n    const std::vector<long long>& duration,\n    int groups) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <numeric>\n#include <vector>\n\nlong long systemsBalancedBatchesOfReaderWriterDelays(\n    const std::vector<long long>& write,\n    const std::vector<long long>& duration,\n    int groups) {\n    const int n = static_cast<int>(write.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long lastWrite = 0, lastFinish = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long barrier = write[i] ? lastFinish : lastWrite;\n        const long long start = std::max<long long>(i, barrier);\n        samples.push_back(start - i);\n        lastFinish = std::max(lastFinish, start + duration[i]);\n        if (write[i]) {\n            lastWrite = start + duration[i];\n        }\n    }\n\n    long long low = *std::max_element(samples.begin(), samples.end());\n    long long high = std::accumulate(samples.begin(), samples.end(), 0LL);\n    while (low < high) {\n        const long long cap = low + (high - low) / 2;\n        int used = 1;\n        long long load = 0;\n        for (long long value : samples) {\n            if (load + value > cap) {\n                ++used;\n                load = 0;\n            }\n            load += value;\n        }\n        if (used <= groups) {\n            high = cap;\n        } else {\n            low = cap + 1;\n        }\n    }\n    return low;\n}",
+  "explanation": "Separate the latest finish of any request from the latest finish of a writer. The first example produces the sample sequence [0, 0, 7, 13, 13, 22]. For a fixed cap, each greedy batch covers the longest prefix that fits. Because all values are nonnegative, this uses the fewest batches. Feasibility is monotone in the cap, so binary search from the maximum reading to the full sum. For the example, the result is 22.",
+  "functionName": "systemsBalancedBatchesOfReaderWriterDelays",
+  "cases": [
+    {
+      "input": "[0, 0, 1, 0, 1, 0], [5, 8, 7, 1, 10, 12], 3",
+      "expected": "22"
+    },
+    {
+      "input": "[0], [1], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1], 4",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 0, 0, 0, 1, 0, 1, 0], [3, 32, 4096, 1, 64, 32, 16, 8, 1], 4",
+      "expected": "4224"
+    },
+    {
+      "input": "[1, 0, 1, 0, 1], [3, 11, 7, 9, 11], 2",
+      "expected": "32"
+    },
+    {
+      "input": "[1, 1, 1, 1, 0, 0, 1, 1], [83, 96, 24, 53, 93, 74, 33, 53], 4",
+      "expected": "503"
+    },
+    {
+      "input": "[0, 1, 0], [58, 75, 60], 1",
+      "expected": "188"
+    }
+  ]
+}

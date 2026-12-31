@@ -1,0 +1,53 @@
+{
+  "position": 447,
+  "slug": "systems-alternating-moves-in-barrier-idle-time",
+  "title": "Alternating Moves in Barrier Idle Time",
+  "summary": "Barrier Idle Time. Find the longest contiguous run in which consecutive changes are nonzero and alternate sign. A single sample has length one.",
+  "topic": "Concurrency",
+  "difficulty": "Medium",
+  "description": [
+    "Two parallel workers begin each round together. Their processing times are firstWorker[i] and secondWorker[i] ticks. The next round cannot begin until both workers arrive at a barrier. Sample the total worker-ticks spent waiting at each barrier.",
+    "Find the longest contiguous run in which consecutive changes are nonzero and alternate sign. A single sample has length one."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in firstWorker are 0 to 1,000,000.",
+    "Values in secondWorker are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Only the worker that finishes first has idle time. Store the sign of the last move. A repeated direction can still start a fresh two-sample run.",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsAlternatingMovesInBarrierIdleTime(\n    const std::vector<long long>& firstWorker,\n    const std::vector<long long>& secondWorker) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long systemsAlternatingMovesInBarrierIdleTime(\n    const std::vector<long long>& firstWorker,\n    const std::vector<long long>& secondWorker) {\n    const int n = static_cast<int>(firstWorker.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(std::abs(firstWorker[i] - secondWorker[i]));\n    }\n\n    int sign = 0, run = 1, longest = 1;\n    for (int i = 1; i < n; ++i) {\n        const int next = (samples[i] > samples[i - 1]) - (samples[i] < samples[i - 1]);\n        if (next == 0) {\n            run = 1;\n        } else {\n            run = next == -sign ? run + 1 : 2;\n        }\n        sign = next;\n        longest = std::max(longest, run);\n    }\n    return longest;\n}",
+  "explanation": "Only the worker that finishes first has idle time. The first example produces the sample sequence [0, 2, 2, 2, 3, 0]. A tie resets to length one. An opposite sign extends the run and a repeated sign restarts with the last two samples. For the example, the result is 3.",
+  "functionName": "systemsAlternatingMovesInBarrierIdleTime",
+  "cases": [
+    {
+      "input": "[6, 10, 8, 0, 9, 6], [6, 12, 10, 2, 6, 6]",
+      "expected": "3"
+    },
+    {
+      "input": "[0], [0]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49], [49, 48, 47, 32, 64, 63, 31, 1, 0]",
+      "expected": "7"
+    },
+    {
+      "input": "[1, 12, 12, 4, 1], [7, 7, 8, 12, 3]",
+      "expected": "4"
+    },
+    {
+      "input": "[92, 110, 4, 71, 77, 20, 83, 106], [32, 30, 11, 90, 44, 83, 0, 101]",
+      "expected": "4"
+    },
+    {
+      "input": "[77, 20, 53], [70, 101, 87]",
+      "expected": "3"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "position": 497,
+  "slug": "systems-target-crossings-in-retry-backoff",
+  "title": "Target Crossings in Retry Backoff",
+  "summary": "Retry Backoff. Return the minimum length of a contiguous run whose sum is at least target. Return zero if there is no such run.",
+  "topic": "Networking",
+  "difficulty": "Medium",
+  "description": [
+    "Each attempt either succeeds (1) or fails (0). Sample the retry delay assigned after the attempt. A first failure sets the delay to one millisecond. Each further consecutive failure doubles the delay up to 64 ms. Success clears it to zero.",
+    "Return the minimum length of a contiguous run whose sum is at least target. Return zero if there is no such run."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in success are either 0 or 1.",
+    "1 ≤ target ≤ 10¹⁵.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Use the current delay as the complete backoff state, including the reset value. Shrink a valid interval until the next removal would break it.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsTargetCrossingsInRetryBackoff(\n    const std::vector<long long>& success,\n    long long target) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsTargetCrossingsInRetryBackoff(\n    const std::vector<long long>& success,\n    long long target) {\n    const int n = static_cast<int>(success.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long delay = 0;\n    for (int i = 0; i < n; ++i) {\n        if (success[i]) {\n            delay = 0;\n        } else {\n            delay = std::min(64LL, std::max(1LL, delay * 2));\n        }\n        samples.push_back(delay);\n    }\n\n    int left = 0, best = n + 1;\n    long long sum = 0;\n    for (int right = 0; right < n; ++right) {\n        sum += samples[right];\n        while (sum >= target) {\n            best = std::min(best, right - left + 1);\n            sum -= samples[left++];\n        }\n    }\n    return best == n + 1 ? 0 : best;\n}",
+  "explanation": "Use the current delay as the complete backoff state, including the reset value. The first example produces the sample sequence [1, 2, 4, 0, 1, 2]. All samples are nonnegative. For each right endpoint, remove readings while the sum still reaches the target and record the shortest successful length. For the example, the result is 3.",
+  "functionName": "systemsTargetCrossingsInRetryBackoff",
+  "cases": [
+    {
+      "input": "[0, 0, 0, 1, 0, 0], 7",
+      "expected": "3"
+    },
+    {
+      "input": "[0], 1",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], 1",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 0, 0, 0, 1, 0, 1, 0], 3",
+      "expected": "1"
+    },
+    {
+      "input": "[0, 1, 1, 0, 0], 1",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 0, 0, 1, 1, 0, 0, 1], 4",
+      "expected": "5"
+    },
+    {
+      "input": "[0, 1, 0], 3",
+      "expected": "0"
+    }
+  ]
+}

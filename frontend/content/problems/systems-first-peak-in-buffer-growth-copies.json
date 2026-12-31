@@ -1,0 +1,52 @@
+{
+  "position": 380,
+  "slug": "systems-first-peak-in-buffer-growth-copies",
+  "title": "First Peak in Buffer Growth Copies",
+  "summary": "Buffer Growth Copies. Return the zero-based index of the first maximum sample.",
+  "topic": "Performance",
+  "difficulty": "Medium",
+  "description": [
+    "A growable byte buffer starts empty with capacity one byte. For each append, double capacity until the new bytes fit. If any growth was needed, copy the previously stored data exactly once into the new allocation. Sample bytes copied during each event, excluding newly appended bytes.",
+    "Return the zero-based index of the first maximum sample."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in appended are 0 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Check the required size before making any capacity changes. Only replace a candidate when the next value is strictly larger.",
+  "starter": "#include <vector>\n\nlong long systemsFirstPeakInBufferGrowthCopies(\n    const std::vector<long long>& appended) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <vector>\n\nlong long systemsFirstPeakInBufferGrowthCopies(\n    const std::vector<long long>& appended) {\n    const int n = static_cast<int>(appended.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long size = 0, capacity = 1;\n    for (int i = 0; i < n; ++i) {\n        const long long needed = size + appended[i];\n        samples.push_back(needed > capacity ? size : 0LL);\n        while (capacity < needed) {\n            capacity *= 2;\n        }\n        size = needed;\n    }\n\n    int peak = 0;\n    for (int i = 1; i < n; ++i) {\n        if (samples[i] > samples[peak]) {\n            peak = i;\n        }\n    }\n    return peak;\n}",
+  "explanation": "Check the required size before making any capacity changes. The first example produces the sample sequence [0, 2, 7, 0, 28, 0]. A strict comparison keeps the first occurrence on a tie. One pass suffices. For the example, the result is 4.",
+  "functionName": "systemsFirstPeakInBufferGrowthCopies",
+  "cases": [
+    {
+      "input": "[2, 5, 12, 9, 6, 8]",
+      "expected": "4"
+    },
+    {
+      "input": "[0]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1]",
+      "expected": "2"
+    },
+    {
+      "input": "[0, 1, 31, 63, 64, 32, 47, 48, 49]",
+      "expected": "7"
+    },
+    {
+      "input": "[7, 3, 11, 9, 12]",
+      "expected": "4"
+    },
+    {
+      "input": "[25, 78, 67, 33, 58, 85, 92, 79]",
+      "expected": "7"
+    },
+    {
+      "input": "[33, 49, 34]",
+      "expected": "1"
+    }
+  ]
+}

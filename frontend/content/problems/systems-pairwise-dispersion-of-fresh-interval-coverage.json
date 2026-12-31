@@ -1,0 +1,53 @@
+{
+  "position": 583,
+  "slug": "systems-pairwise-dispersion-of-fresh-interval-coverage",
+  "title": "Pairwise Dispersion of Fresh Interval Coverage",
+  "summary": "Fresh Interval Coverage. Sum the absolute difference over every unordered pair of distinct sample indices.",
+  "topic": "Algorithms",
+  "difficulty": "Medium",
+  "description": [
+    "A monitor receives half-open intervals [start[i], start[i] + length[i]) in nondecreasing start order. For each new interval, record the number of ticks it covers that were never covered by any earlier interval.",
+    "Sum the absolute difference over every unordered pair of distinct sample indices."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in start are 0 to 1,000,000,000 in nondecreasing order.",
+    "Values in length are 1 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Only the rightmost endpoint seen so far can clip a new interval arriving in start order. Sort the samples and group pair contributions by their larger endpoint.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsPairwiseDispersionOfFreshIntervalCoverage(\n    const std::vector<long long>& start,\n    const std::vector<long long>& length) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsPairwiseDispersionOfFreshIntervalCoverage(\n    const std::vector<long long>& start,\n    const std::vector<long long>& length) {\n    const int n = static_cast<int>(start.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    long long right = 0;\n    for (int i = 0; i < n; ++i) {\n        const long long end = start[i] + length[i];\n        const long long fresh = end - std::max(right, start[i]);\n        samples.push_back(std::max(0LL, fresh));\n        right = std::max(right, end);\n    }\n\n    std::sort(samples.begin(), samples.end());\n    long long prefix = 0, total = 0;\n    for (int i = 0; i < n; ++i) {\n        total += i * samples[i] - prefix;\n        prefix += samples[i];\n    }\n    return total;\n}",
+  "explanation": "Only the rightmost endpoint seen so far can clip a new interval arriving in start order. The first example produces the sample sequence [11, 0, 4, 2, 2, 0]. After sorting, the contribution at index i is i times its value minus the sum of all earlier values. A running prefix avoids a quadratic loop. For the example, the result is 67.",
+  "functionName": "systemsPairwiseDispersionOfFreshIntervalCoverage",
+  "cases": [
+    {
+      "input": "[2, 2, 5, 7, 10, 10], [11, 11, 12, 12, 11, 5]",
+      "expected": "67"
+    },
+    {
+      "input": "[0], [1]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "[0, 1, 1, 2, 5, 8, 8, 10, 11], [3, 32, 4096, 1, 64, 32, 16, 8, 1]",
+      "expected": "32704"
+    },
+    {
+      "input": "[20, 22, 24, 44, 45], [4, 11, 10, 2, 3]",
+      "expected": "36"
+    },
+    {
+      "input": "[10, 30, 40, 40, 40, 50, 51, 61], [42, 84, 2, 110, 63, 100, 57, 80]",
+      "expected": "752"
+    },
+    {
+      "input": "[0, 0, 20], [45, 7, 71]",
+      "expected": "92"
+    }
+  ]
+}

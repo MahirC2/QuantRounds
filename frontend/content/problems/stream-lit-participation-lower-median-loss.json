@@ -1,0 +1,54 @@
+{
+  "position": 210,
+  "slug": "stream-lit-participation-lower-median-loss",
+  "title": "Lit Participation Lower Median Loss",
+  "summary": "Lit Participation. Find the lower median of the observations and return the sum of their absolute distances to it. For even n use the smaller middle observation.",
+  "topic": "Execution",
+  "difficulty": "Medium",
+  "description": [
+    "At each interval your executions contribute size[i] shares and all other participants trade volume[i] shares. Measure your share of combined volume in basis points, rounded down. There are 10,000 basis points in the whole market.",
+    "Find the lower median of the observations and return the sum of their absolute distances to it. For even n use the smaller middle observation.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "size takes values from 1 to 10,000 shares.",
+    "volume takes values from 0 to 10,000 shares.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "In zero-based sorted order the lower median is at index floor((n − 1) / 2).",
+  "starter": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long streamLitParticipationLowerMedianLoss(\n    const std::vector<int>& size,\n    const std::vector<int>& volume) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <cstdlib>\n#include <vector>\n\nlong long streamLitParticipationLowerMedianLoss(\n    const std::vector<int>& size,\n    const std::vector<int>& volume) {\n    const int n = static_cast<int>(size.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(10000LL * size[i] / (size[i] + volume[i]));\n    }\n\n    std::sort(samples.begin(), samples.end());\n    const long long center = samples[(n - 1) / 2];\n    long long loss = 0;\n    for (long long value : samples) {\n        loss += std::abs(value - center);\n    }\n    return loss;\n}",
+  "explanation": "Use your own volume in both numerator and denominator and multiply by 10,000 before integer division. Sort to locate the common center, then sum the absolute correction at each observation. The lower median minimizes this loss among constant choices. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamLitParticipationLowerMedianLoss",
+  "cases": [
+    {
+      "input": "[10, 4, 9, 6, 11, 2, 9], [8, 5, 10, 1, 8, 9, 3]",
+      "expected": "10862"
+    },
+    {
+      "input": "[], []",
+      "expected": "0"
+    },
+    {
+      "input": "[6], [5]",
+      "expected": "0"
+    },
+    {
+      "input": "[8, 8, 8, 8, 8], [7, 7, 7, 7, 7]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 3, 4, 7, 9, 11], [3, 6, 8, 10, 0, 2]",
+      "expected": "13412"
+    },
+    {
+      "input": "[11, 8, 7, 6, 5, 1], [6, 5, 4, 0, 10, 7]",
+      "expected": "12097"
+    },
+    {
+      "input": "[135, 243, 135, 243, 108, 243, 135, 243, 81], [108, 216, 81, 216, 108, 216, 54, 108, 216]",
+      "expected": "7555"
+    }
+  ]
+}

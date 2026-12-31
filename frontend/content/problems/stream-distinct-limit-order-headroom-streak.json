@@ -1,0 +1,55 @@
+{
+  "position": 117,
+  "slug": "stream-distinct-limit-order-headroom-streak",
+  "title": "Distinct Limit Order Headroom Streak",
+  "summary": "Limit Order Headroom. Return the length of the longest contiguous block in which no value appears twice.",
+  "topic": "Execution",
+  "difficulty": "Medium",
+  "description": [
+    "A proposed buy can execute at or below its limit, and a proposed sell can execute at or above its limit. Measure how many ticks the price can move against the order before reaching the limit. Use a negative distance when the proposal already violates its limit.",
+    "Return the length of the longest contiguous block in which no value appears twice.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "limit takes values from 1 to 1,000,000 ticks.",
+    "side is +1 for a buy and −1 for a sell.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "A repeat can force the left boundary forward but never backward.",
+  "starter": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long streamDistinctLimitOrderHeadroomStreak(\n    const std::vector<int>& price,\n    const std::vector<int>& limit,\n    const std::vector<int>& side) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <map>\n#include <vector>\n\nlong long streamDistinctLimitOrderHeadroomStreak(\n    const std::vector<int>& price,\n    const std::vector<int>& limit,\n    const std::vector<int>& side) {\n    const int n = static_cast<int>(price.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        samples.push_back(side[i] * (limit[i] - price[i]));\n    }\n\n    std::map<long long, int> afterLast;\n    int left = 0, best = 0;\n    for (int i = 0; i < n; ++i) {\n        left = std::max(left, afterLast[samples[i]]);\n        best = std::max(best, i - left + 1);\n        afterLast[samples[i]] = i + 1;\n    }\n    return best;\n}",
+  "explanation": "Compute the limit minus price for buys and reverse the subtraction for sells. The new observation is the only value that could create a duplicate in the existing block. Skip past its most recent occurrence if that occurrence was still inside. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamDistinctLimitOrderHeadroomStreak",
+  "cases": [
+    {
+      "input": "[12, 6, 11, 8, 13, 4, 11], [11, 12, 6, 11, 8, 13, 4], [1, 1, 1, -1, 1, 1, -1]",
+      "expected": "4"
+    },
+    {
+      "input": "[], [], []",
+      "expected": "0"
+    },
+    {
+      "input": "[8], [8], [1]",
+      "expected": "1"
+    },
+    {
+      "input": "[10, 10, 10, 10, 10], [10, 10, 10, 10, 10], [1, 1, 1, 1, 1]",
+      "expected": "1"
+    },
+    {
+      "input": "[3, 5, 6, 9, 11, 13], [13, 3, 5, 6, 9, 11], [-1, 1, 1, 1, -1, -1]",
+      "expected": "5"
+    },
+    {
+      "input": "[13, 10, 9, 8, 7, 3], [3, 13, 10, 9, 8, 7], [1, 1, -1, -1, 1, 1]",
+      "expected": "3"
+    },
+    {
+      "input": "[7, 11, 7, 11, 6, 11, 7, 11, 5], [5, 7, 11, 7, 11, 6, 11, 7, 11], [-1, 1, -1, 1, -1, 1, -1, -1, 1]",
+      "expected": "4"
+    }
+  ]
+}

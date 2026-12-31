@@ -1,0 +1,53 @@
+{
+  "position": 572,
+  "slug": "systems-affordable-pairs-in-five-event-ranges",
+  "title": "Affordable Pairs in Five-Event Ranges",
+  "summary": "Five-Event Ranges. Count the index pairs i < j with sum at most budget. Two equal values at distinct indices form a valid pair if their sum fits.",
+  "topic": "Data Structures",
+  "difficulty": "Medium",
+  "description": [
+    "A telemetry ring retains the latest five readings including the newest one. Before it fills, use all available readings. Sample the difference between the maximum and minimum retained reading on every arrival.",
+    "Count the index pairs i < j with sum at most budget. Two equal values at distinct indices form a valid pair if their sum fits."
+  ],
+  "constraints": [
+    "The input vector has length n with 1 ≤ n ≤ 10,000.",
+    "Values in reading are −1,000,000 to 1,000,000.",
+    "0 ≤ budget ≤ 10¹⁵.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "At most five elements influence the current reading, so a short scan is sufficient. Sort, then hold the smallest and largest remaining values at the ends of an interval.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long systemsAffordablePairsInFiveEventRanges(\n    const std::vector<long long>& reading,\n    long long budget) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long systemsAffordablePairsInFiveEventRanges(\n    const std::vector<long long>& reading,\n    long long budget) {\n    const int n = static_cast<int>(reading.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    for (int i = 0; i < n; ++i) {\n        auto first = reading.begin() + std::max(0, i - 4);\n        auto last = reading.begin() + i + 1;\n        const auto bounds = std::minmax_element(first, last);\n        samples.push_back(*bounds.second - *bounds.first);\n    }\n\n    std::sort(samples.begin(), samples.end());\n    int left = 0, right = n - 1;\n    long long count = 0;\n    while (left < right) {\n        if (samples[left] + samples[right] <= budget) {\n            count += right - left;\n            ++left;\n        } else {\n            --right;\n        }\n    }\n    return count;\n}",
+  "explanation": "At most five elements influence the current reading, so a short scan is sufficient. The first example produces the sample sequence [0, 13, 14, 14, 14, 3]. If the extremes fit, the smallest value pairs with every other value inside the interval. Otherwise the largest cannot pair with any remaining value. Eliminate one endpoint each time. For the example, the result is 12.",
+  "functionName": "systemsAffordablePairsInFiveEventRanges",
+  "cases": [
+    {
+      "input": "[13, 0, -1, 2, -1, 1], 27",
+      "expected": "12"
+    },
+    {
+      "input": "[0], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 1, 1, 1], 0",
+      "expected": "6"
+    },
+    {
+      "input": "[3, 4, -3, -4, 8, 0, 1, 1, -1], 16",
+      "expected": "17"
+    },
+    {
+      "input": "[3, -4, 3, -4, -1], 0",
+      "expected": "0"
+    },
+    {
+      "input": "[5, 3, 2, 0, 0, -1, 2, 13], 14",
+      "expected": "22"
+    },
+    {
+      "input": "[-4, 0, 5], 14",
+      "expected": "3"
+    }
+  ]
+}

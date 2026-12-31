@@ -1,0 +1,53 @@
+{
+  "position": 392,
+  "slug": "systems-record-highs-in-active-task-counts",
+  "title": "Record Highs in Active Task Counts",
+  "summary": "Active Task Counts. Count samples strictly larger than all earlier samples. The first sample always counts.",
+  "topic": "Concurrency",
+  "difficulty": "Medium",
+  "description": [
+    "Every task starts at its arrival timestamp and finishes exactly duration[i] ticks later. Unlimited workers are available. Sample the number of active tasks just after each arrival. Tasks finishing at that instant are already gone, and later input events at the same timestamp have yet to arrive.",
+    "Count samples strictly larger than all earlier samples. The first sample always counts."
+  ],
+  "constraints": [
+    "The input vectors have equal length n with 1 ≤ n ≤ 10,000.",
+    "Values in arrival are 0 to 1,000,000,000 in nondecreasing order.",
+    "Values in duration are 1 to 1,000,000.",
+    "Use 64-bit arithmetic for measurements and totals. Aim for subquadratic time."
+  ],
+  "hint": "Discard expired finish times from the front of a minimum heap. Compare against the peak before updating it.",
+  "starter": "#include <functional>\n#include <queue>\n#include <vector>\n\nlong long systemsRecordHighsInActiveTaskCounts(\n    const std::vector<long long>& arrival,\n    const std::vector<long long>& duration) {\n    // TODO: Reconstruct the samples and compute the requested result.\n    return 0;\n}",
+  "reference": "#include <functional>\n#include <queue>\n#include <vector>\n\nlong long systemsRecordHighsInActiveTaskCounts(\n    const std::vector<long long>& arrival,\n    const std::vector<long long>& duration) {\n    const int n = static_cast<int>(arrival.size());\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::priority_queue<long long, std::vector<long long>, std::greater<long long>> ends;\n    for (int i = 0; i < n; ++i) {\n        while (!ends.empty() && ends.top() <= arrival[i]) {\n            ends.pop();\n        }\n        ends.push(arrival[i] + duration[i]);\n        samples.push_back(ends.size());\n    }\n\n    long long peak = -1;\n    int records = 0;\n    for (long long value : samples) {\n        if (value > peak) {\n            ++records;\n            peak = value;\n        }\n    }\n    return records;\n}",
+  "explanation": "Discard expired finish times from the front of a minimum heap. The first example produces the sample sequence [1, 2, 2, 1, 1, 2]. Scan while maintaining the largest sample seen. A tie with an earlier peak adds no record. For the example, the result is 2.",
+  "functionName": "systemsRecordHighsInActiveTaskCounts",
+  "cases": [
+    {
+      "input": "[3, 5, 8, 28, 48, 48], [4, 6, 4, 9, 2, 5]",
+      "expected": "2"
+    },
+    {
+      "input": "[0], [1]",
+      "expected": "1"
+    },
+    {
+      "input": "[1, 1, 1, 1], [1, 1, 1, 1]",
+      "expected": "4"
+    },
+    {
+      "input": "[0, 1, 1, 2, 5, 8, 8, 10, 11], [3, 32, 4096, 1, 64, 32, 16, 8, 1]",
+      "expected": "7"
+    },
+    {
+      "input": "[10, 13, 16, 19, 29], [3, 1, 12, 2, 3]",
+      "expected": "2"
+    },
+    {
+      "input": "[2, 3, 4, 4, 4, 4, 4, 24], [23, 52, 27, 25, 69, 105, 91, 28]",
+      "expected": "8"
+    },
+    {
+      "input": "[10, 30, 30], [103, 32, 86]",
+      "expected": "3"
+    }
+  ]
+}

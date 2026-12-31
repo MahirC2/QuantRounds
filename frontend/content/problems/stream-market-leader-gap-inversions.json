@@ -1,0 +1,54 @@
+{
+  "position": 153,
+  "slug": "stream-market-leader-gap-inversions",
+  "title": "Market Leader Gap Inversions",
+  "summary": "Market Leader Gap. Count pairs of events i < j where the earlier observation is strictly larger than the later one.",
+  "topic": "Market Data",
+  "difficulty": "Hard",
+  "description": [
+    "Keep the most recent trade price per active venue. After each update record the difference between the highest and second-highest prices among those venues. Ties at the top give zero. Record zero if only one venue has reported.",
+    "Count pairs of events i < j where the earlier observation is strictly larger than the later one.",
+    "An empty tape always returns zero."
+  ],
+  "constraints": [
+    "Input vectors contain n events in time order, with 0 ≤ n ≤ 100,000.",
+    "venue takes values from 0 to 999.",
+    "price takes values from 1 to 1,000,000 ticks.",
+    "Use 64-bit arithmetic for aggregates. Aim for O(n log n) time."
+  ],
+  "hint": "Sort a copy of the values for coordinate compression and count observations up to the current rank.",
+  "starter": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamMarketLeaderGapInversions(\n    const std::vector<int>& venue,\n    const std::vector<int>& price) {\n    // TODO: Process the event tape.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <set>\n#include <vector>\n\nlong long streamMarketLeaderGapInversions(\n    const std::vector<int>& venue,\n    const std::vector<int>& price) {\n    const int n = static_cast<int>(venue.size());\n    if (n == 0) return 0;\n    std::vector<long long> samples;\n    samples.reserve(n);\n    std::vector<int> last(1000);\n    std::multiset<int> prices;\n    for (int i = 0; i < n; ++i) {\n        int& previous = last[venue[i]];\n        if (previous) prices.erase(prices.find(previous));\n        previous = price[i];\n        prices.insert(previous);\n        auto leader = prices.rbegin();\n        const int best = *leader;\n        samples.push_back(prices.size() == 1 ? 0 : best - *++leader);\n    }\n\n    auto sorted = samples;\n    std::sort(sorted.begin(), sorted.end());\n    std::vector<int> tree(n + 1);\n    long long inversions = 0;\n    for (int i = 0; i < n; ++i) {\n        const int rank = 1 + (std::lower_bound(sorted.begin(), sorted.end(), samples[i]) - sorted.begin());\n        int noLarger = 0;\n        for (int j = rank; j > 0; j -= j & -j) noLarger += tree[j];\n        inversions += i - noLarger;\n        for (int j = rank; j <= n; j += j & -j) ++tree[j];\n    }\n    return inversions;\n}",
+  "explanation": "Retain duplicates in a multiset. The largest two entries represent distinct venues even when their prices match. Store frequencies by rank in a Fenwick tree. The number of prior observations minus the count at or below this rank gives strict inversions ending here. The algorithm uses O(n log n) time and O(n) auxiliary space.",
+  "functionName": "streamMarketLeaderGapInversions",
+  "cases": [
+    {
+      "input": "[0, 1, 2, 0, 0, 2, 1], [12, 6, 11, 8, 13, 4, 11]",
+      "expected": "7"
+    },
+    {
+      "input": "[], []",
+      "expected": "0"
+    },
+    {
+      "input": "[0], [8]",
+      "expected": "0"
+    },
+    {
+      "input": "[2, 2, 2, 2, 2], [10, 10, 10, 10, 10]",
+      "expected": "0"
+    },
+    {
+      "input": "[2, 2, 0, 2, 1, 0], [3, 5, 6, 9, 11, 13]",
+      "expected": "2"
+    },
+    {
+      "input": "[2, 2, 2, 1, 0, 1], [13, 10, 9, 8, 7, 3]",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 0, 1, 0, 2, 0, 1, 0], [7, 11, 7, 11, 6, 11, 7, 11, 5]",
+      "expected": "16"
+    }
+  ]
+}
