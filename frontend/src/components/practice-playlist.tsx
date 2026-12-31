@@ -10,6 +10,7 @@ import type { ProblemSummary } from '@/lib/problems'
 import { useAccountProgress, useProgress } from '@/lib/storage'
 import { useTraderProgress } from '@/lib/trader-progress'
 import { BankNotice } from './bank-notice'
+import { QuestionNumber } from './problem-meta'
 import { Button } from './ui/button'
 
 function PracticePlaylist({ playlist, steps, solved }: {
@@ -51,7 +52,7 @@ function PracticePlaylist({ playlist, steps, solved }: {
       <ol aria-label={playlist.title + ' exercises'}>
         {steps.map(step => <li key={step.slug}>
           <Link href={step.href} prefetch={false}>
-            <div><h3>{step.title}</h3><p>{step.description}</p></div>
+            <div><QuestionNumber track={step.track} position={step.position} /><h3>{step.title}</h3><p>{step.description}</p></div>
             {showProgress && solved.has(step.slug)
               ? <span className="learn-step-done"><CheckCircle2 size={16} aria-hidden="true" /> Completed</span>
               : <ArrowRight size={17} aria-hidden="true" />}

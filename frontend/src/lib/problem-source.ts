@@ -34,7 +34,11 @@ export const getCatalog = cache(async (): Promise<ProblemSummary[] | null> => {
     const response = await request('')
     if (!response.ok) return null
     const summaries: ProblemSummary[] = await response.json()
-    return Array.isArray(summaries) ? summaries : null
+    if (!Array.isArray(summaries)) return null
+    if (summaries.every(summary => summary.position)) return summaries
+    // Older API instances omit the position. Look up IDs without changing which questions are published.
+    const positions = new Map((await bundled()).map(({ slug, position }) => [slug, position]))
+    return summaries.map(summary => ({ ...summary, position: summary.position ?? positions.get(summary.slug) }))
   } catch {
     return null
   }

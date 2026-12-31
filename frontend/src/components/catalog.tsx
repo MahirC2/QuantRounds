@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { Activity, ChartNoAxesColumn, CodeXml, Layers, Network, Radio, Repeat2, X } from 'lucide-react'
 import { learnHref } from '@/lib/learning-path'
+import { roadmapHref } from '@/lib/roadmap-navigation'
 import type { ProblemSummary } from '@/lib/problems'
 import { useAccountProgress, useLocalValue } from '@/lib/storage'
 import { Button } from './ui/button'
@@ -25,8 +26,8 @@ export function TopicIcon({ topic }: { topic: string }) {
   return <span className="topic-icon" data-color={color} aria-hidden="true"><Icon size={22} strokeWidth={1.8} /></span>
 }
 
-export function Header({ problems, bank = false, dashboard = false, learn = false }:
-  { problems: ProblemSummary[]; bank?: boolean; dashboard?: boolean; learn?: boolean }) {
+export function Header({ problems, bank = false, dashboard = false, learn = false, roadmap = false }:
+  { problems: ProblemSummary[]; bank?: boolean; dashboard?: boolean; learn?: boolean; roadmap?: boolean }) {
   const { user, syncFailed, retrySync, error, refresh } = useAccountProgress()
   const [expanded, setExpanded] = useState(false)
   const [last] = useLocalValue('last', '')
@@ -37,6 +38,7 @@ export function Header({ problems, bank = false, dashboard = false, learn = fals
       <nav id="site-nav" aria-label="Main navigation" data-open={expanded}>
         <Link href="/problems" aria-current={bank ? 'page' : undefined} onClick={() => setExpanded(false)}>Problems</Link>
         <Link href={learnHref} aria-current={learn ? 'page' : undefined} onClick={() => setExpanded(false)}>Learn</Link>
+        <Link href={roadmapHref} aria-current={roadmap ? 'page' : undefined} onClick={() => setExpanded(false)}>Roadmap</Link>
         <Link href="/dashboard" aria-current={dashboard ? 'page' : undefined} onClick={() => setExpanded(false)}>Dashboard</Link>
         <Link href="/#how-it-works" onClick={() => setExpanded(false)}>How it works</Link>
         <Link href="/#faq" onClick={() => setExpanded(false)}>FAQ</Link>

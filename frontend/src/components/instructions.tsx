@@ -7,7 +7,7 @@ import { marketDataCapstoneHref, marketDataCapstoneSlug } from '@/lib/market-dat
 import { orderBookPerformanceSlug, performanceLabHref } from '@/lib/performance-lab'
 import { recoveryPathHref } from '@/lib/practice-playlists'
 import { useProblemFlags } from '@/lib/storage'
-import { Difficulty, SaveButton } from './problem-meta'
+import { Difficulty, QuestionNumber, SaveButton } from './problem-meta'
 import { Button } from './ui/button'
 
 type Props = { problem: Problem; onLoad: () => void; busy: boolean; recoveryPlaylist: boolean }
@@ -36,6 +36,7 @@ export function Instructions({ problem, onLoad, busy, recoveryPlaylist }: Props)
     <div className="reading" key={String(solution)}>
       <h1>{problem.title}</h1>
       <div className="my-4 flex flex-wrap items-center gap-4 text-[13px] text-muted-foreground">
+        <QuestionNumber position={problem.position} />
         <Difficulty level={problem.difficulty} />
         <span>{problem.topic}</span>
         {flags.solved && <span className="flex items-center gap-1.5 text-primary"><CheckCircle2 size={14} /> Solved</span>}

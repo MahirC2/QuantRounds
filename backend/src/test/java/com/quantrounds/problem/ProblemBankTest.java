@@ -46,12 +46,13 @@ class ProblemBankTest {
         var response = mvc.perform(get("/api/problems"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].slug").value("market-data-gap"))
+                .andExpect(jsonPath("$[0].position").value(1))
                 .andExpect(jsonPath("$[1].slug").value("tightest-spread"))
                 .andReturn().getResponse();
         var summaries = json.readTree(response.getContentAsByteArray());
         for (var summary : summaries) {
             assertThat(summary.propertyNames()).containsExactlyInAnyOrder(
-                    "slug", "title", "summary", "topic", "difficulty", "caseCount");
+                    "position", "slug", "title", "summary", "topic", "difficulty", "caseCount");
             var detail = mvc.perform(get("/api/problems/{slug}", summary.get("slug").asString()))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.cases[0].input").isString())

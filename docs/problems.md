@@ -4,7 +4,7 @@ Open [the bank](http://127.0.0.1:3000/problems) or a [filtered networking list](
 
 ## Add or change an exercise
 
-1. Copy [Market Data Gap](../frontend/content/problems/market-data-gap.json) into a new file in the same folder. Use a lowercase hyphenated slug for its filename and `slug` property. Assign a unique positive `position`. The default order and the first six cards on the home page follow this number.
+1. Copy [Market Data Gap](../frontend/content/problems/market-data-gap.json) into a new file in the same folder. Use a lowercase hyphenated slug for its filename and `slug` property. Assign a unique positive `position`. This sets the default order and the public Development question number. Assign new positions after the highest existing position and keep published numbers fixed.
 2. Add a short title, a summary, a topic and a difficulty of `Easy`, `Medium` or `Hard`. Describe the input, output, constraints and tie-breaking rules. Make the first example easy to follow because it also appears in the description.
 3. Provide a compilable C++20 starter, a reference implementation, a hint and an explanation with complexity. Keep the function signature stable when editing existing problems. Links, drafts, bookmarks and solved flags use the slug as the key.
 4. Set `functionName` to the C++ function identifier. Include at least seven public `cases`. Each `input` is a string containing comma-separated integer arguments or arrays, such as `"[1, 3, 4], 2"`. Use a signed decimal integer string for `expected`. The web app converts brackets to C++ initializer lists for the harness. Include boundary cases, ties and large values where relevant.
@@ -36,7 +36,7 @@ Set `published` back to `true` to restore it. The entry must also be present in 
 
 | Spring endpoint | Response |
 | --- | --- |
-| `GET /api/problems` | Published summaries in position order with topic, difficulty and public case count |
+| `GET /api/problems` | Published summaries with position, topic, difficulty and public case count |
 | `GET /api/problems/{slug}` | A single challenge with public examples, starter, hint and worked solution. Unknown, hidden and retired slugs return 404. |
 
 Next.js reads these endpoints on the server when `BACKEND_URL` is configured, including in Compose. Filtering runs in the browser on the summaries. A failed API request offers a retry without exposing unpublished entries. A frontend running without `BACKEND_URL` uses the checked-in public files directly and has no database publication controls.

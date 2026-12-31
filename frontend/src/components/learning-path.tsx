@@ -13,7 +13,7 @@ import { statusOf, type Progress } from '@/lib/problem-filter'
 import type { ProblemSummary } from '@/lib/problems'
 import { useAccountProgress, useProgress } from '@/lib/storage'
 import { TopicIcon } from './catalog'
-import { Difficulty } from './problem-meta'
+import { Difficulty, QuestionNumber } from './problem-meta'
 import { Button } from './ui/button'
 
 export function PracticeProgress({ summary, ready, error, sequence, completion = 'Path complete' }: {
@@ -69,6 +69,7 @@ export function PracticeModule({ id, title, topic, problems, progress, sequence,
               <div>
                 <h3>{problem.title}</h3>
                 <div className="path-exercise-meta">
+                  <QuestionNumber position={problem.position} />
                   <Difficulty level={problem.difficulty} />
                   {status && status !== 'Not started' && <span data-status={status}>{status}</span>}
                 </div>

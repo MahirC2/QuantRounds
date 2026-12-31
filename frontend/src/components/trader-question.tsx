@@ -9,7 +9,7 @@ import { traderQuestionProgress, traderQuestions } from '@/lib/question-bank'
 import { useAccountProgress } from '@/lib/storage'
 import { useTraderBookmarks, useTraderProgress } from '@/lib/trader-progress'
 import type { traderQuestionContext } from '@/lib/trader-question-navigation'
-import { SaveButton } from './problem-meta'
+import { QuestionNumber, SaveButton } from './problem-meta'
 import { Button } from './ui/button'
 
 export function TraderQuestion({ drill, context }: {
@@ -28,7 +28,8 @@ export function TraderQuestion({ drill, context }: {
   const previous = questions[index - 1]
   const next = questions[index + 1]
   const nextHref = next ? traderQuestionHref(next.id, context.query) : undefined
-  const playlist = context.query === '?from=playlist'
+  const continueToMarket = context.query === '?from=playlist' || context.query.startsWith('?from=roadmap')
+  const simulatorHref = context.query.startsWith('?from=roadmap') ? marketMakingHref + context.query : marketMakingHref
   const isSolved = result === 'correct' || solved.has(drill.id)
   const followUp = sequenceUnavailable ? undefined : nextHref
 
@@ -64,6 +65,7 @@ export function TraderQuestion({ drill, context }: {
     <div className="trading-question-grid">
       <article className="trading-prompt" aria-labelledby="trading-question-title">
         <div className="trading-prompt-meta">
+          <QuestionNumber track="trading" position={drill.position} />
           <span className="trading-question-topic">{drill.topic}</span>
           {isSolved ? <span className="trading-question-solved"><Check size={14} aria-hidden="true" /> Solved</span>
             : attempted.has(drill.id) && <span className="trading-question-attempted">Attempted</span>}
@@ -104,8 +106,8 @@ export function TraderQuestion({ drill, context }: {
             : 'Use a decimal or a fraction with a nonzero denominator.'}</p>
         </div>}
         {result === 'correct' ? <Button asChild variant="outline" className="trading-answer-next">
-          <Link href={followUp ?? (playlist ? marketMakingHref : context.backHref)}>
-            {followUp ? 'Continue to next question' : playlist ? 'Continue to simulator' : 'Return to ' + (context.filters ? 'question bank' : context.backLabel)}
+          <Link href={followUp ?? (continueToMarket ? simulatorHref : context.backHref)}>
+            {followUp ? 'Continue to next question' : continueToMarket ? 'Continue to simulator' : 'Return to ' + (context.filters ? 'question bank' : context.backLabel)}
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </Button> : <details className="trading-question-details">

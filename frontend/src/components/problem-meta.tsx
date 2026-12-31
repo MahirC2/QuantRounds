@@ -1,5 +1,11 @@
 import { Bookmark } from 'lucide-react'
+import { questionNumber } from '@/lib/question-number'
 import type { Problem } from '@/lib/problems'
+
+export function QuestionNumber({ track = 'development', position }: { track?: 'development' | 'trading'; position?: number }) {
+  const number = questionNumber(track, position)
+  return number ? <span className="question-number">{number}</span> : null
+}
 
 export function Difficulty({ level }: { level: Problem['difficulty'] }) {
   return <span className="difficulty" data-level={level}>

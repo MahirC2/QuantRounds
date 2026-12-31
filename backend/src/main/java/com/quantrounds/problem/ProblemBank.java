@@ -65,11 +65,11 @@ class ProblemBank implements ApplicationRunner {
                 .param("slugs", problems.keySet()).update();
     }
 
-    record Summary(String slug, String title, String summary, String topic, String difficulty, int caseCount) {}
+    record Summary(int position, String slug, String title, String summary, String topic, String difficulty, int caseCount) {}
 
     List<Summary> published() {
         return jdbc.sql("""
-                SELECT slug, content->>'title' AS title, content->>'summary' AS summary,
+                SELECT (content->>'position')::int AS position, slug, content->>'title' AS title, content->>'summary' AS summary,
                        content->>'topic' AS topic, content->>'difficulty' AS difficulty,
                        jsonb_array_length(content->'cases') AS case_count
                 FROM problems WHERE published AND bundled

@@ -10,7 +10,7 @@ import { questionBank, traderQuestionProgress, traderQuestions, type BankQuestio
 import { useProblemFlags, useProgress } from '@/lib/storage'
 import { traderBankQuery } from '@/lib/trader-question-navigation'
 import { useTraderBookmarks, useTraderProgress } from '@/lib/trader-progress'
-import { Difficulty, SaveButton } from './problem-meta'
+import { Difficulty, QuestionNumber, SaveButton } from './problem-meta'
 
 const trackLabels = { development: 'Development', trading: 'Trading' }
 const tradingStatuses = statuses.filter(status => status !== 'Practiced')
@@ -55,6 +55,7 @@ function BankRow({ question, query, progress, toggleTraderSaved }: {
         <span className="bank-question-icon" data-track={track} aria-hidden="true">
           {trading ? <ChartCandlestick size={17} /> : <CodeXml size={17} />}
         </span>
+        <QuestionNumber track={track} position={question.position} />
         <Link prefetch={false} href={href}>{title}</Link>
       </div>
       <div className="bank-mobile-details">
@@ -143,7 +144,7 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] | null })
       <div className="bank-tools" role="search" aria-label="Filter questions">
         <div className="bank-search">
           <Search size={17} aria-hidden="true" />
-          <input aria-label="Search questions" placeholder="Search questions or keywords" autoComplete="off" maxLength={120}
+          <input aria-label="Search questions" placeholder="Search questions or numbers" autoComplete="off" maxLength={120}
             value={filters.q} onChange={event => update({ q: event.target.value })}
             onKeyDown={event => { if (event.key === 'Escape') update({ q: '' }) }} />
           {filters.q && <button type="button" aria-label="Clear search" onClick={() => update({ q: '' })}><X size={16} /></button>}

@@ -22,7 +22,8 @@ test('the public bundle preserves original links and supplies a unique, runnable
     assert.ok(problem.reference.includes(entry.functionName + '('))
     assert.ok(!('cases' in toSummary(entry)))
     assert.ok(!('reference' in toSummary(entry)))
-    assert.ok(!('position' in problem))
+    assert.equal(problem.position, entry.position)
+    assert.equal(toSummary(entry).position, entry.position)
   }
   assert.throws(() => toProblem({ ...entries[0], functionName: 'bad()' }))
   assert.throws(() => toProblem({ ...entries[0], cases: [{ input: '1); bad()', expected: '0' }] }))
@@ -87,9 +88,11 @@ test('a managed deployment respects missing, unpublished and unavailable API res
     else process.env.BACKEND_URL = original
   })
   const [entry] = await readBundledProblems()
+  const legacy = toSummary(entry)
+  delete legacy.position
   const fetch = t.mock.method(globalThis, 'fetch', async (url: URL) => {
     assert.equal(url.origin, 'http://bank.test')
-    if (url.pathname === '/api/problems') return Response.json([toSummary(entry)])
+    if (url.pathname === '/api/problems') return Response.json([legacy])
     if (url.pathname === '/api/problems/' + entry.slug) return Response.json(entry)
     return new Response(null, { status: 404 })
   })

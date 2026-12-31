@@ -1,3 +1,4 @@
+import { questionNumber } from './question-number'
 import { difficulties, type ProblemSummary } from './problems'
 
 export const tracks = ['development', 'trading'] as const
@@ -13,7 +14,7 @@ export type Filters = {
   sort: string
 }
 
-type FilterableProblem = Pick<ProblemSummary, 'slug' | 'title' | 'summary' | 'topic'>
+type FilterableProblem = Pick<ProblemSummary, 'slug' | 'title' | 'summary' | 'topic' | 'position'>
   & { difficulty?: ProblemSummary['difficulty']; track?: Track }
 
 export type Progress = { saved: Set<string>; solved: Set<string>; attempted?: Set<string>; practiced?: Set<string> }
@@ -58,8 +59,10 @@ export function topicsOf(problems: readonly Pick<ProblemSummary, 'topic'>[]) {
 }
 
 export function filterProblems<T extends FilterableProblem>(problems: readonly T[], filters: Filters, progress: Progress, currentSlug?: string) {
-  const terms = filters.q.toLowerCase().trim().split(/\s+/)
-  const matches = problems.filter(({ slug, title, summary, topic, difficulty, track = 'development' }) => {
+  const query = filters.q.toLowerCase().trim()
+  const code = /^#?([dt])[- ]?(\d+)$/.exec(query)
+  const terms = query.split(/\s+/)
+  const matches = problems.filter(({ slug, title, summary, topic, difficulty, position, track = 'development' }) => {
     if (currentSlug === slug) return true
     if (filters.track && filters.track !== track) return false
     if (filters.topic && filters.topic !== topic) return false
@@ -67,7 +70,9 @@ export function filterProblems<T extends FilterableProblem>(problems: readonly T
     if (filters.saved && !progress.saved.has(slug)) return false
     if (filters.status === 'Unsolved' ? progress.solved.has(slug)
       : filters.status && filters.status !== statusOf(slug, progress)) return false
-    const text = [slug, title, summary, topic, difficulty, track, track === 'development' ? 'C++' : 'numerical'].join(' ').toLowerCase()
+    const number = questionNumber(track, position)
+    if (code) return number?.toLowerCase() === code[1] + '-' + String(Number(code[2])).padStart(3, '0')
+    const text = [slug, title, summary, topic, difficulty, track, number, track === 'development' ? 'C++' : 'numerical'].join(' ').toLowerCase()
     return terms.every(term => text.includes(term))
   })
   if (filters.sort === 'Difficulty') matches.sort((a, b) =>

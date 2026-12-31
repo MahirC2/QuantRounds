@@ -7,9 +7,11 @@ import { BookOpen, ChevronLeft, ChevronRight, CloudUpload, CodeXml, List, Loader
 import { useSearchParams } from 'next/navigation'
 import type { Problem, ProblemSummary } from '@/lib/problems'
 import { hrtPrepHref, hrtPrepId, hrtPrepSections } from '@/lib/hrt-prep'
+import { learnerRoadmap } from '@/lib/learner-roadmap'
 import { pathHref, pathId, pathModules, pathProblemHref } from '@/lib/learning-path'
 import { marketDataRecoveryExercises, marketDataRecoveryId, marketDataRecoveryPlaylist } from '@/lib/practice-playlists'
 import { filterProblems, filterQuery, readFilters, topicsOf } from '@/lib/problem-filter'
+import { roadmapQuestionQuery, roadmapView, roadmapViewHref } from '@/lib/roadmap-navigation'
 import { createRunner } from '@/lib/runner'
 import { useAccountProgress, useDraft, useLocalValue, useProblemFlags, useProgress } from '@/lib/storage'
 import { pending } from '@/lib/submissions'
@@ -26,7 +28,9 @@ const CodeEditor = dynamic(() => import('./code-editor'), { ssr: false })
 function ProblemNav({ catalog, slug }: { catalog: ProblemSummary[]; slug: string }) {
   const params = useSearchParams()
   const filters = readFilters(params, topicsOf(catalog))
-  const query = filterQuery(filters)
+  const view = roadmapView(params.get('view'))
+  const fromRoadmap = params.get('from') === 'roadmap'
+  const query = fromRoadmap ? roadmapQuestionQuery(view) : filterQuery(filters)
   const progress = useProgress(catalog)
   const sequence = params.get('path')
   const firmPrep = sequence === hrtPrepId
@@ -34,10 +38,11 @@ function ProblemNav({ catalog, slug }: { catalog: ProblemSummary[]; slug: string
   const activeModule = modules.find(item => item.problems.some(problem => problem.slug === slug))
   const recovery = sequence === marketDataRecoveryId ? marketDataRecoveryExercises(catalog) : []
   const inRecovery = recovery.some(problem => problem.slug === slug)
-  const ordered = inRecovery || !!activeModule
+  const ordered = fromRoadmap || inRecovery || !!activeModule
   // Keep the current problem in the sequence if solving or unsaving it
   // causes it to disappear from the filtered bank.
-  const problems = inRecovery ? recovery : activeModule ? modules.flatMap(item => item.problems) : filterProblems(catalog, filters, progress, slug)
+  const problems = fromRoadmap ? learnerRoadmap(catalog)[0].stages.flatMap(stage => stage.exercises)
+    : inRecovery ? recovery : activeModule ? modules.flatMap(item => item.problems) : filterProblems(catalog, filters, progress, slug)
   const index = problems.findIndex(item => item.slug === slug)
   const previous = ordered ? problems[index - 1] : problems[(index + problems.length - 1) % problems.length]
   const next = ordered ? problems[index + 1] : problems[(index + 1) % problems.length]
@@ -46,7 +51,8 @@ function ProblemNav({ catalog, slug }: { catalog: ProblemSummary[]; slug: string
     : '/problems/' + slug + query)
   return <nav aria-label="Problem navigation" className="flex items-center gap-0.5 text-sm text-muted-foreground">
     <Button asChild variant="ghost" size="sm">
-      {inRecovery ? <Link href={marketDataRecoveryPlaylist.href} aria-label="Back to Market Data Recovery playlist">
+      {fromRoadmap ? <Link href={roadmapViewHref(view)} aria-label="Back to roadmap"><List size={17} /><span>Roadmap</span></Link>
+        : inRecovery ? <Link href={marketDataRecoveryPlaylist.href} aria-label="Back to Market Data Recovery playlist">
         <BookOpen size={17} /><span>Playlist</span>
       </Link> : activeModule ? <Link href={(firmPrep ? hrtPrepHref : pathHref) + '#' + activeModule.id}
         aria-label={firmPrep ? 'Back to HRT prep' : 'Back to the learning path'}>

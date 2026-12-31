@@ -1,6 +1,7 @@
 export const difficulties = ['Easy', 'Medium', 'Hard'] as const
 
 export type ProblemSummary = {
+  position?: number
   slug: string
   title: string
   summary: string
@@ -24,13 +25,13 @@ export type Problem = Omit<ProblemContent, 'functionName' | 'cases'> & {
   cases: { input: string; expression: string; expected: string }[]
 }
 
-export function toSummary({ slug, title, summary, topic, difficulty, cases }: ProblemContent): ProblemSummary {
-  return { slug, title, summary, topic, difficulty, caseCount: cases.length }
+export function toSummary({ position, slug, title, summary, topic, difficulty, cases }: ProblemContent): ProblemSummary {
+  return { position, slug, title, summary, topic, difficulty, caseCount: cases.length }
 }
 
 // Both the displayed inputs and the C++ harness come from the same public examples.
 export function toProblem(content: ProblemContent): Problem {
-  const { slug, title, summary, topic, difficulty, description, constraints, hint,
+  const { position, slug, title, summary, topic, difficulty, description, constraints, hint,
     starter, reference, explanation, functionName } = content
   if (!/^[a-zA-Z]\w*$/.test(functionName) || !content.cases.length) {
     throw new Error('Invalid practice function')
@@ -42,6 +43,6 @@ export function toProblem(content: ProblemContent): Problem {
     const expression = `${functionName}(${input.replaceAll('[', '{').replaceAll(']', '}')})`
     return { input, expected, expression }
   })
-  return { slug, title, summary, topic, difficulty, description, constraints, hint,
+  return { position, slug, title, summary, topic, difficulty, description, constraints, hint,
     starter, reference, explanation, cases }
 }

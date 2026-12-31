@@ -6,6 +6,7 @@ import { exerciseProgress, pathHref, pathModules, pathProblemHref, quantDevelope
 import { marketDataCapstoneSlug } from '@/lib/market-data-replay'
 import { marketDataRecoveryPlaylist, tradingFundamentalsExercises, tradingFundamentalsPlaylist } from '@/lib/practice-playlists'
 import type { ProblemSummary } from '@/lib/problems'
+import { roadmapHref } from '@/lib/roadmap-navigation'
 import { quantTraderHref } from '@/lib/quant-trader'
 import { useAccountProgress, useLocalValue, useProgress } from '@/lib/storage'
 import { useTraderProgress } from '@/lib/trader-progress'
@@ -49,6 +50,7 @@ export function LearnHub({ catalog }: { catalog: ProblemSummary[] | null }) {
     <header className="learn-intro">
       <h1>Learn</h1>
       <p>Choose a role or work through a playlist focused on one skill.</p>
+      <Link className="path-related" href={roadmapHref}>Explore the learning roadmap <ArrowRight size={15} aria-hidden="true" /></Link>
     </header>
     <div className="learn-roles">
       <RoleCard name="developer" title="Quant Developer Path" icon={CodeXml} href={pathHref}

@@ -39,11 +39,13 @@ export function recoveryPathHref(href: string) {
   return href + '?path=' + marketDataRecoveryId
 }
 
-export type PlaylistStep = { slug: string; title: string; description: string; href: string }
+export type PlaylistStep = {
+  slug: string; title: string; description: string; href: string; position?: number; track?: 'trading'
+}
 
 export const tradingFundamentalsExercises: readonly PlaylistStep[] = [
-  ...traderDrills.map(({ id, title, topic }) => ({
-    slug: id, title, description: topic, href: traderQuestionHref(id, '?from=playlist'),
+  ...traderDrills.map(({ id, title, topic, position }) => ({
+    slug: id, title, description: topic, position, track: 'trading' as const, href: traderQuestionHref(id, '?from=playlist'),
   })),
   {
     slug: marketMakingId, title: 'Market-Making Simulator',

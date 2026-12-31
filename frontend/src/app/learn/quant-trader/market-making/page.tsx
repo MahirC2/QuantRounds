@@ -3,6 +3,7 @@ import { connection } from 'next/server'
 import { ArrowLeft } from 'lucide-react'
 import { Header } from '@/components/catalog'
 import { MarketMakingSimulator } from '@/components/market-making-simulator'
+import { roadmapView, roadmapViewHref } from '@/lib/roadmap-navigation'
 import { quantTraderHref } from '@/lib/quant-trader'
 import { getCatalog } from '@/lib/problem-source'
 import '../../path.css'
@@ -13,14 +14,17 @@ export const metadata = {
   description: 'Quote a synthetic order book through changing market conditions and review your exposure and P&L.',
 }
 
-export default async function MarketMakingPage() {
+export default async function MarketMakingPage({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   await connection()
-  const problems = await getCatalog()
+  const [problems, query] = await Promise.all([getCatalog(), searchParams])
+  const fromRoadmap = query.from === 'roadmap'
   return <>
     <Header problems={problems ?? []} learn />
     <main className="wrap learning-path trader-page">
-      <Link href={quantTraderHref} className="path-related path-back">
-        <ArrowLeft size={15} aria-hidden="true" /> Quant Trader Path
+      <Link href={fromRoadmap ? roadmapViewHref(roadmapView(query.view)) : quantTraderHref} className="path-related path-back">
+        <ArrowLeft size={15} aria-hidden="true" /> {fromRoadmap ? 'Roadmap' : 'Quant Trader Path'}
       </Link>
       <header className="market-hero">
         <h1>Market-Making Simulator</h1>
