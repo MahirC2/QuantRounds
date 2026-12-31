@@ -1,0 +1,57 @@
+{
+  "position": 701,
+  "slug": "bounded-memoization",
+  "title": "Bounded Memoization",
+  "summary": "Compare the cost of recomputation under FIFO and LRU cache policies.",
+  "topic": "Data Structures",
+  "difficulty": "Medium",
+  "description": [
+    "A pricing engine caches the results of expensive calculations. Each entry in keys is a request for one result. When its key is absent from the cache, charge costs[key] to compute the result. A cache hit costs zero. The cache begins empty and holds at most capacity keys.",
+    "When a miss occurs and the cache is full, evict one key before storing the new result. Policy 0 uses first in, first out (FIFO), so eviction targets the key that was inserted earliest. Policy 1 uses least recently used (LRU), so eviction targets the key whose last request was earliest. A hit changes recency under LRU. A cache of size zero stores nothing.",
+    "Return the total computation cost across all requests."
+  ],
+  "constraints": [
+    "0 ≤ keys.size() ≤ 200,000",
+    "1 ≤ costs.size() ≤ 200,000",
+    "0 ≤ keys[i] < costs.size()",
+    "1 ≤ costs[i] ≤ 10¹²",
+    "0 ≤ capacity ≤ 200,000",
+    "policy is either 0 (FIFO) or 1 (LRU)",
+    "Aim for O(1) average time per request."
+  ],
+  "hint": "Keep a list in eviction order and a hash map from keys to list iterators. Under which policy should a hit move a key?",
+  "functionName": "memoizationCost",
+  "starter": "#include <list>\n#include <iterator>\n#include <unordered_map>\n#include <vector>\n\nlong long memoizationCost(const std::vector<int>& keys,\n                          const std::vector<long long>& costs,\n                          int capacity, int policy) {\n    // TODO: Track cached keys and charge only for fresh calculations.\n    return 0;\n}",
+  "reference": "#include <list>\n#include <iterator>\n#include <unordered_map>\n#include <vector>\n\nlong long memoizationCost(const std::vector<int>& keys,\n                          const std::vector<long long>& costs,\n                          int capacity, int policy) {\n    std::list<int> order;\n    std::unordered_map<int, std::list<int>::iterator> cached;\n    long long work = 0;\n    for (int key : keys) {\n        auto hit = cached.find(key);\n        if (hit != cached.end()) {\n            if (policy == 1) order.splice(order.end(), order, hit->second);\n            continue;\n        }\n\n        work += costs[key];\n        if (capacity == 0) continue;\n        if (static_cast<int>(order.size()) == capacity) {\n            cached.erase(order.front());\n            order.pop_front();\n        }\n        order.push_back(key);\n        cached.emplace(key, std::prev(order.end()));\n    }\n    return work;\n}",
+  "explanation": "On a miss, add costs[key] to the total. Insert the key at the back after evicting the front if necessary. On an LRU hit, splice the node to the back. On a FIFO hit, leave it in place. In the first example, the hit on key 0 leaves it at the front, so key 2 evicts it. The last request recomputes key 0, for a total cost of 8 + 3 + 10 + 8 = 29. The hash map and list give O(1) average time per request and store at most capacity keys.",
+  "cases": [
+    {
+      "input": "[0, 1, 0, 2, 0], [8, 3, 10], 2, 0",
+      "expected": "29"
+    },
+    {
+      "input": "[0, 1, 0, 2, 0], [8, 3, 10], 2, 1",
+      "expected": "21"
+    },
+    {
+      "input": "[1, 1, 1], [5, 30], 0, 1",
+      "expected": "90"
+    },
+    {
+      "input": "[0, 0, 1, 1, 0], [5, 9], 1, 0",
+      "expected": "19"
+    },
+    {
+      "input": "[4, 2, 4, 0, 2], [1000000000000, 2, 8, 500, 17], 12, 1",
+      "expected": "1000000000025"
+    },
+    {
+      "input": "[], [81], 3, 0",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 1, 2, 3, 0, 2, 1], [7, 12, 50, 2], 2, 1",
+      "expected": "140"
+    }
+  ]
+}

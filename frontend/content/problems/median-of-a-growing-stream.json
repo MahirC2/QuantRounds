@@ -1,0 +1,52 @@
+{
+  "position": 702,
+  "slug": "median-of-a-growing-stream",
+  "title": "Median of a Growing Stream",
+  "summary": "Update the median of all values seen so far as each sample arrives.",
+  "topic": "Data Structures",
+  "difficulty": "Hard",
+  "description": [
+    "A monitor receives integer forecast errors one at a time. After each insertion, find the median of every value received so far. If the count is even, the median is the arithmetic mean of the two middle values. Keep duplicates.",
+    "Return the sum of twice the median after every insertion. Using twice the median lets you keep half-integer medians exact. Return zero when the stream is empty."
+  ],
+  "constraints": [
+    "0 ≤ samples.size() ≤ 200,000",
+    "−10¹² ≤ samples[i] ≤ 10¹²",
+    "Aim for O(log(n + 1)) time per insertion after n values have arrived."
+  ],
+  "hint": "Keep the lower half in a max-heap and the upper half in a min-heap. Their roots give the middle value or values.",
+  "functionName": "prefixMedianSumTwice",
+  "starter": "#include <functional>\n#include <queue>\n#include <vector>\n\nlong long prefixMedianSumTwice(const std::vector<long long>& samples) {\n    // TODO: Add twice the median after every insertion.\n    return 0;\n}",
+  "reference": "#include <functional>\n#include <queue>\n#include <vector>\n\nlong long prefixMedianSumTwice(const std::vector<long long>& samples) {\n    std::priority_queue<long long> lower;\n    std::priority_queue<long long, std::vector<long long>, std::greater<long long>> upper;\n    long long total = 0;\n    for (long long value : samples) {\n        if (lower.empty() || value <= lower.top()) lower.push(value);\n        else upper.push(value);\n\n        if (lower.size() > upper.size() + 1) {\n            upper.push(lower.top());\n            lower.pop();\n        } else if (upper.size() > lower.size()) {\n            lower.push(upper.top());\n            upper.pop();\n        }\n\n        total += lower.top() + (lower.size() == upper.size() ? upper.top() : lower.top());\n    }\n    return total;\n}",
+  "explanation": "Insert each sample in the heap for its half. Move one root if needed so that the lower half has the same size as the upper half or one more. For an odd count, double the lower root. For an even count, add both roots. The first example has medians 8, 5, 5, 3.5, and 5, so the sum of the doubled medians is 53. The algorithm uses O(n log(n + 1)) time and O(n) extra space.",
+  "cases": [
+    {
+      "input": "[8, 2, 5, -10, 9]",
+      "expected": "53"
+    },
+    {
+      "input": "[]",
+      "expected": "0"
+    },
+    {
+      "input": "[4]",
+      "expected": "8"
+    },
+    {
+      "input": "[3, 4, 5, 6]",
+      "expected": "30"
+    },
+    {
+      "input": "[9, -1, -1, 0, 9, 9]",
+      "expected": "32"
+    },
+    {
+      "input": "[-3, -7, -8, -5, -9]",
+      "expected": "-56"
+    },
+    {
+      "input": "[1000000000000, 1000000000000, -1000000000000, 1000000000000]",
+      "expected": "8000000000000"
+    }
+  ]
+}

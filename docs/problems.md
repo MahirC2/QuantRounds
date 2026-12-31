@@ -15,6 +15,10 @@ Open [the bank](http://127.0.0.1:3000/problems) or a [filtered networking list](
 
 The expanded bank uses original practice families with varied inputs and objectives. To edit a generated question, change its family in [scripts/bank](../scripts/bank) and run `python3 -B scripts/bank/build.py` from the repository root with Python 3.10 or later. Commit the resulting catalogs, solutions and grading fixtures together. Preserve the IDs and positions when revising a published family.
 
+## Company sources
+
+Each company badge links from the problem detail page to its supporting source. A **Published example** points to a question the firm publishes in its interview material. A **Candidate report** points to a public account of an interview. A **prep** badge indicates that the exercise practices topics in the firm's guidance. The grading prompts use QuantRounds scenarios and test cases. See [the company tags](../frontend/src/lib/company-tags.ts) for links and the relationship between each source and exercise.
+
 ## Publishing in Docker
 
 The API imports the bundle in one transaction on startup. Changed content increments its revision. Rebuilding the same content preserves the revision and the publishing decision. Entries missing from a clean build are retired but retained in PostgreSQL.
