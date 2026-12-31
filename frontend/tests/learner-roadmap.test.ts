@@ -60,5 +60,7 @@ test('trading questions preserve the selected roadmap track and topic', () => {
   const context = traderQuestionContext({ from: 'roadmap', view: 'tree', track: 'trading', stage: 'expected-value' })
   assert.equal(context.backHref, '/roadmap?view=tree&track=trading&stage=expected-value')
   assert.equal(context.query, '?from=roadmap&view=tree&track=trading&stage=expected-value')
+  const list = traderQuestionContext({ from: 'roadmap', view: 'list', track: 'trading', stage: 'expected-value' })
+  assert.equal(list.backHref, '/roadmap?view=list&track=trading&stage=expected-value')
   assert.equal(traderQuestionContext({ from: 'roadmap' }).backHref, '/roadmap?view=list')
 })

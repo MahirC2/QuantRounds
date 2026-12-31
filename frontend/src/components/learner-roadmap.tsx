@@ -31,8 +31,8 @@ function Exercises({ stage, track, solved, query }: {
   </ul>
 }
 
-function ListStage({ stage, track, solved, query, open }: {
-  stage: RoadmapStage; track: RoadmapTrack['id']; solved?: ReadonlySet<string>; query: string; open: boolean
+function ListStage({ stage, track, solved, open }: {
+  stage: RoadmapStage; track: RoadmapTrack['id']; solved?: ReadonlySet<string>; open: boolean
 }) {
   const { solved: count, total } = exerciseProgress(stage.exercises, solved ?? new Set<string>())
   return <li className="roadmap-stage">
@@ -48,17 +48,19 @@ function ListStage({ stage, track, solved, query, open }: {
         <span className="roadmap-stage-count">{solved ? `${count} / ${total}` : total}</span>
         <ChevronDown className="roadmap-stage-chevron" size={16} aria-hidden="true" />
       </summary>
-      <Exercises stage={stage} track={track} solved={solved} query={query} />
+      <Exercises stage={stage} track={track} solved={solved} query={roadmapQuestionQuery('list', track, stage.id)} />
     </details>
   </li>
 }
 
-function ListTrack({ track, solved, unavailable }: {
-  track: RoadmapTrack; solved?: ReadonlySet<string>; unavailable: boolean
+function ListTrack({ track, solved, stageId, unavailable }: {
+  track: RoadmapTrack; solved?: ReadonlySet<string>; stageId?: string; unavailable: boolean
 }) {
   const Icon = track.id === 'development' ? CodeXml : ChartCandlestick
-  const query = roadmapQuestionQuery('list')
   const summary = exerciseProgress(track.stages.flatMap(stage => stage.exercises), solved ?? new Set<string>())
+  const expanded = track.stages.find(stage => stage.id === stageId) ?? track.stages[0]
+  const nextStage = track.stages.find(stage => stage.exercises.some(exercise => exercise.slug === summary.next?.slug))
+  const query = roadmapQuestionQuery('list', track.id, nextStage?.id)
   return <section className="roadmap-track" data-track={track.id} aria-labelledby={'roadmap-' + track.id}>
     <div className="roadmap-track-head">
       <div className="roadmap-track-title">
@@ -73,8 +75,8 @@ function ListTrack({ track, solved, unavailable }: {
       </div>
     </div>
     {track.stages.length ? <ol className="roadmap-stages" aria-label={track.title + ' stages'}>
-      {track.stages.map((stage, index) => <ListStage key={stage.id} stage={stage} track={track.id}
-        solved={solved} query={query} open={index === 0} />)}
+      {track.stages.map(stage => <ListStage key={stage.id} stage={stage} track={track.id}
+        solved={solved} open={stage.id === expanded?.id} />)}
     </ol> : <p className="roadmap-empty">{unavailable ? 'C++ challenges are temporarily unavailable.' : 'No exercises are published in this path yet.'}</p>}
   </section>
 }
@@ -124,6 +126,7 @@ export function LearnerRoadmap({ catalog }: { catalog: ProblemSummary[] | null }
   const tracks = learnerRoadmap(catalog ?? [])
   const solved = ready && !error ? { development: coding.solved, trading: trading.solved } : undefined
   const focused = tracks.find(track => track.id === activeTrack) ?? tracks[0]
+  const unavailable = catalog === null && focused.id === 'development'
 
   function selectTopic(id: string) {
     window.history.replaceState(null, '', roadmapViewHref('tree', activeTrack, id))
@@ -148,22 +151,18 @@ export function LearnerRoadmap({ catalog }: { catalog: ProblemSummary[] | null }
       </div>
     </header>
     {error && <p className="roadmap-empty" role="status">Progress is unavailable. You can still open any exercise.</p>}
-    {view === 'tree' ? <>
-      <div className="roadmap-paths" role="group" aria-label="Roadmap track">
-        {tracks.map(track => {
-          const Icon = track.id === 'development' ? CodeXml : ChartCandlestick
-          const label = track.id === 'development' ? 'Development' : 'Trading'
-          return <button type="button" key={track.id} aria-pressed={activeTrack === track.id}
-            onClick={() => window.history.replaceState(null, '', roadmapViewHref('tree', track.id, activeTrack === track.id ? stage : undefined))}>
-            <Icon size={16} aria-hidden="true" /> {label}
-          </button>
-        })}
-      </div>
-      <FlowTrack key={focused.id} track={focused} solved={solved?.[focused.id]} stageId={stage} select={selectTopic}
-        unavailable={catalog === null && focused.id === 'development'} />
-    </> : <div className="roadmap-tracks">
-      {tracks.map(track => <ListTrack key={track.id} track={track} solved={solved?.[track.id]}
-        unavailable={catalog === null && track.id === 'development'} />)}
-    </div>}
+    <div className="roadmap-paths" role="group" aria-label="Roadmap track">
+      {tracks.map(track => {
+        const Icon = track.id === 'development' ? CodeXml : ChartCandlestick
+        const label = track.id === 'development' ? 'Development' : 'Trading'
+        return <button type="button" key={track.id} aria-pressed={activeTrack === track.id}
+          onClick={() => window.history.replaceState(null, '', roadmapViewHref(view, track.id, activeTrack === track.id ? stage : undefined))}>
+          <Icon size={16} aria-hidden="true" /> {label}
+        </button>
+      })}
+    </div>
+    {view === 'tree'
+      ? <FlowTrack key={focused.id} track={focused} solved={solved?.[focused.id]} stageId={stage} select={selectTopic} unavailable={unavailable} />
+      : <ListTrack key={focused.id} track={focused} solved={solved?.[focused.id]} stageId={stage} unavailable={unavailable} />}
   </>
 }

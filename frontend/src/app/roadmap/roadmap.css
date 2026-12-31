@@ -7,7 +7,6 @@
 .roadmap-views button:hover, .roadmap-paths button:hover { color: #f0faf8; }
 .roadmap-views button[aria-pressed=true], .roadmap-paths button[aria-pressed=true] { border-color: #3b6459; background: #1a302d; color: #b3f4df; }
 
-.roadmap-tracks { display: grid; gap: 22px; }
 .roadmap-track, .roadmap-flow {
   --roadmap-accent: #8adfc0;
   --roadmap-track-line: #33544c;
