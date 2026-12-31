@@ -6,6 +6,7 @@ import tradingAnswers from '../content/trading-answers.json'
 
 test('each published Trading question has a grading key in the displayed unit', () => {
   assert.deepEqual(Object.keys(tradingAnswers).sort(), traderDrills.map(drill => drill.id).sort())
+  assert.equal(new Set(traderDrills.map(drill => drill.position)).size, traderDrills.length)
   for (const drill of traderDrills) {
     const key = tradingAnswers[drill.id as keyof typeof tradingAnswers]
     assert.equal(key.unit, drill.unit)

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Bookmark, ChartCandlestick, Check, ChevronDown, CodeXml, RotateCcw, Search, SearchX, X } from 'lucide-react'
+import { companies } from '@/lib/company-tags'
 import { difficulties, type ProblemSummary } from '@/lib/problems'
 import { filterProblems, filterQuery, readFilters, statusOf, statuses, topicsOf, tracks, type Filters, type Progress } from '@/lib/problem-filter'
 import { traderQuestionHref } from '@/lib/quant-trader'
@@ -10,6 +11,7 @@ import { questionBank, traderQuestionProgress, traderQuestions, type BankQuestio
 import { useProblemFlags, useProgress } from '@/lib/storage'
 import { traderBankQuery } from '@/lib/trader-question-navigation'
 import { useTraderBookmarks, useTraderProgress } from '@/lib/trader-progress'
+import { CompanyLabels } from './company-labels'
 import { Difficulty, QuestionNumber, SaveButton } from './problem-meta'
 
 const trackLabels = { development: 'Development', trading: 'Trading' }
@@ -56,7 +58,10 @@ function BankRow({ question, query, progress, toggleTraderSaved }: {
           {trading ? <ChartCandlestick size={17} /> : <CodeXml size={17} />}
         </span>
         <QuestionNumber track={track} position={question.position} />
-        <Link prefetch={false} href={href}>{title}</Link>
+        <div className="grid min-w-0 justify-items-start gap-1">
+          <Link prefetch={false} href={href}>{title}</Link>
+          <CompanyLabels slug={slug} />
+        </div>
       </div>
       <div className="bank-mobile-details">
         <span>{trading ? trackLabels.trading : 'C++'}</span>
@@ -151,6 +156,7 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] | null })
           value={filters.topic} change={topic => update({ topic })} />
         <Choice label="Difficulty" options={difficulties} value={filters.difficulty}
           change={difficulty => update({ difficulty })} />
+        <Choice label="Company" options={companies} value={filters.company} change={company => update({ company })} />
         <Choice label="Status" options={filters.track === 'trading' ? tradingStatuses : statuses} value={filters.status}
           change={status => update({ status })} />
         <button type="button" className="bank-saved" aria-pressed={filters.saved} onClick={() => update({ saved: !filters.saved })}>

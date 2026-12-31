@@ -20,13 +20,16 @@ export function traderQuestionContext(query: Record<string, string | string[] | 
     const view = roadmapView(params.get('view') ?? 'list')
     const track = params.has('track') ? roadmapTrack(params.get('track')) : undefined
     const stage = roadmapStage(params.get('stage'))
-    return { backHref: roadmapViewHref(view, track, stage), backLabel: 'Roadmap', query: roadmapQuestionQuery(view, track, stage) }
+    return {
+      backHref: roadmapViewHref(view, track, stage), backLabel: 'Roadmap',
+      query: roadmapQuestionQuery(view, track, stage), fundamentals: true,
+    }
   }
   if (source === 'playlist') {
-    return { backHref: tradingFundamentalsPlaylist.href, backLabel: 'Trading Fundamentals', query: '?from=playlist' }
+    return { backHref: tradingFundamentalsPlaylist.href, backLabel: 'Trading Fundamentals', query: '?from=playlist', fundamentals: true }
   }
   if (source === 'path') {
-    return { backHref: quantTraderHref, backLabel: 'Quant Trader Path', query: '?from=path' }
+    return { backHref: quantTraderHref, backLabel: 'Quant Trader Path', query: '?from=path', fundamentals: true }
   }
   return { backHref: '/problems?track=trading', backLabel: 'Question bank', query: '' }
 }

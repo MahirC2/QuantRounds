@@ -6,7 +6,7 @@ import { useEffect } from 'react'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import { marketRounds } from '@/lib/market-making'
 import { tradingFundamentalsPlaylist } from '@/lib/practice-playlists'
-import { marketMakingHref, traderDrills, traderModules, traderQuestionHref } from '@/lib/quant-trader'
+import { marketMakingHref, traderFundamentals, traderModules, traderQuestionHref } from '@/lib/quant-trader'
 import { useTraderProgress } from '@/lib/trader-progress'
 import { Difficulty, QuestionNumber } from './problem-meta'
 import { Button } from './ui/button'
@@ -14,12 +14,12 @@ import { Button } from './ui/button'
 export function QuantTraderPath({ query }: { query: string }) {
   const router = useRouter()
   const { solved } = useTraderProgress()
-  const count = traderDrills.filter(drill => solved.has(drill.id)).length
+  const count = traderFundamentals.filter(drill => solved.has(drill.id)).length
 
   // Older bank and playlist links used the drill heading's fragment.
   useEffect(() => {
     const id = window.location.hash.slice(1)
-    if (traderDrills.some(drill => drill.id === id)) router.replace(traderQuestionHref(id, query))
+    if (traderFundamentals.some(drill => drill.id === id)) router.replace(traderQuestionHref(id, query))
   }, [router, query])
 
   return <>
@@ -27,15 +27,20 @@ export function QuantTraderPath({ query }: { query: string }) {
       <div>
         <h1 id="quant-trader-title">Quant Trader Path</h1>
         <p>Practice calculating odds, valuing a fill, and sizing a trade. Then quote a two-sided market through a sell-off and a rebound.</p>
-        <Link href={tradingFundamentalsPlaylist.href} className="path-related">
-          Trading Fundamentals playlist <ArrowRight size={15} aria-hidden="true" />
-        </Link>
+        <div className="flex flex-wrap gap-x-5">
+          <Link href={tradingFundamentalsPlaylist.href} className="path-related">
+            Trading Fundamentals playlist <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+          <Link href="/problems?track=trading" className="path-related">
+            Browse all Trading questions <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
       <div className="path-progress">
         <div className="path-progress-heading">
-          <h2>Drill progress</h2><span>{count} / {traderDrills.length} correct</span>
+          <h2>Drill progress</h2><span>{count} / {traderFundamentals.length} correct</span>
         </div>
-        <progress value={count} max={traderDrills.length} aria-label="Trader drills answered correctly" />
+        <progress value={count} max={traderFundamentals.length} aria-label="Trader drills answered correctly" />
         <p>Set your prices and sizes in a {marketRounds}-round synthetic market. Review the fills and exposure each choice creates.</p>
         <Button asChild className="justify-self-start"><Link href={marketMakingHref}>
           Open market-making simulator <ArrowRight size={16} aria-hidden="true" />

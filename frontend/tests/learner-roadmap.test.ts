@@ -44,6 +44,7 @@ test('the flowchart splits and rejoins tracks and connects around unpublished st
     ['exchange-mechanics', 2, 3],
     ['recovery', 3, 1],
     ['performance-lab', 4, 2],
+    ['additional-practice', 5, 2],
   ])
   const withoutRecovery = roadmapFlow({ ...development, stages: development.stages.filter(stage => stage.id !== 'recovery') })
   assert.deepEqual(withoutRecovery.edges.filter(([, to]) => to === 'performance-lab'), [

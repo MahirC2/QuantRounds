@@ -1,3 +1,4 @@
+import { companies, companyTags } from './company-tags'
 import { questionNumber } from './question-number'
 import { difficulties, type ProblemSummary } from './problems'
 
@@ -9,6 +10,7 @@ export type Filters = {
   q: string
   topic: string
   difficulty: string
+  company: string
   status: string
   saved: boolean
   sort: string
@@ -40,6 +42,7 @@ export function readFilters(params: Pick<URLSearchParams, 'get'>, topics: string
     q: params.get('q')?.slice(0, 120) ?? '',
     topic: choice('topic', topics),
     difficulty: choice('difficulty', difficulties),
+    company: choice('company', companies),
     status: trading && params.get('status') === 'Practiced' ? '' : choice('status', statuses),
     saved: params.get('saved') === '1',
     sort: choice('sort', ['Difficulty', 'Title']),
@@ -67,12 +70,15 @@ export function filterProblems<T extends FilterableProblem>(problems: readonly T
     if (filters.track && filters.track !== track) return false
     if (filters.topic && filters.topic !== topic) return false
     if (filters.difficulty && filters.difficulty !== difficulty) return false
+    const tags = companyTags(slug)
+    if (filters.company && !tags.some(tag => tag.company === filters.company)) return false
     if (filters.saved && !progress.saved.has(slug)) return false
     if (filters.status === 'Unsolved' ? progress.solved.has(slug)
       : filters.status && filters.status !== statusOf(slug, progress)) return false
     const number = questionNumber(track, position)
     if (code) return number?.toLowerCase() === code[1] + '-' + String(Number(code[2])).padStart(3, '0')
-    const text = [slug, title, summary, topic, difficulty, track, number, track === 'development' ? 'C++' : 'numerical'].join(' ').toLowerCase()
+    const text = [slug, title, summary, topic, difficulty, track, number, track === 'development' ? 'C++' : 'numerical',
+      ...tags.map(tag => tag.company)].join(' ').toLowerCase()
     return terms.every(term => text.includes(term))
   })
   if (filters.sort === 'Difficulty') matches.sort((a, b) =>

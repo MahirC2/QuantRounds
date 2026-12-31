@@ -2,7 +2,7 @@ import { learnHref, pathHref } from './learning-path'
 import { debuggingIncidents, marketDataDebuggingSlug, marketDataRecoveryDebuggingSlug } from './market-data-debugging'
 import { marketDataCapstoneHref, marketDataCapstoneSlug } from './market-data-replay'
 import type { ProblemSummary } from './problems'
-import { marketMakingHref, marketMakingId, quantTraderHref, traderDrills, traderQuestionHref } from './quant-trader'
+import { marketMakingHref, marketMakingId, quantTraderHref, traderFundamentals, traderQuestionHref } from './quant-trader'
 
 export const marketDataRecoveryId = 'market-data-recovery'
 export const marketDataRecoveryPlaylist = {
@@ -44,7 +44,7 @@ export type PlaylistStep = {
 }
 
 export const tradingFundamentalsExercises: readonly PlaylistStep[] = [
-  ...traderDrills.map(({ id, title, topic, position }) => ({
+  ...traderFundamentals.map(({ id, title, topic, position }) => ({
     slug: id, title, description: topic, position, track: 'trading' as const, href: traderQuestionHref(id, '?from=playlist'),
   })),
   {

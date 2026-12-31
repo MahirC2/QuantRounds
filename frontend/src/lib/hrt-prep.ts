@@ -12,6 +12,8 @@ const sections = [
 
 export type HrtSectionId = typeof sections[number]['id']
 
+export const hrtPrepSlugs = sections.flatMap(({ slugs }): readonly string[] => slugs)
+
 export function hrtPrepSections(catalog: readonly ProblemSummary[]) {
   return sections.map(({ slugs, ...section }) => ({
     ...section,

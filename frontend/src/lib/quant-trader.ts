@@ -1,4 +1,5 @@
 import type { ProblemSummary } from './problems'
+import { tradingPractice } from './trading-practice'
 
 export const quantTraderHref = '/learn/quant-trader'
 export const marketMakingHref = quantTraderHref + '/market-making'
@@ -79,9 +80,10 @@ export const traderModules = [
   },
 ] satisfies { id: string; title: string; lesson: string; drills: TraderDrill[] }[]
 
-export const traderDrills = traderModules.flatMap(({ title: topic, drills }) =>
+export const traderFundamentals = traderModules.flatMap(({ title: topic, drills }) =>
   drills.map(drill => ({ ...drill, topic })),
 )
+export const traderDrills = [...traderFundamentals, ...tradingPractice]
 
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/
 

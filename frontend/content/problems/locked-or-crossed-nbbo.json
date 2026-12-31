@@ -1,0 +1,52 @@
+{
+  "position": 26,
+  "slug": "locked-or-crossed-nbbo",
+  "title": "Locked or Crossed NBBO",
+  "summary": "Track the consolidated best quotes as venues replace and withdraw their prices.",
+  "topic": "Market Data",
+  "difficulty": "Hard",
+  "description": [
+    "Every venue begins with no quote. An update replaces both sides for venue[i] using bid[i] and ask[i], where zero withdraws that side.",
+    "After each update, compute the highest nonzero bid and lowest nonzero ask across all venues. Count the updates after which both sides exist and the best bid is at least the best ask. Count each update with that condition, including repeated updates. A single venue always has bid below ask when it quotes both sides."
+  ],
+  "constraints": [
+    "1 ≤ venueCount ≤ 200,000. Venue IDs are integers from 0 through venueCount − 1.",
+    "The input vectors have the same length, from 0 to 200,000. Prices are integers between 0 and 10⁹.",
+    "Aim for O(venueCount + n log(venueCount + 1)) time."
+  ],
+  "hint": "Track each venue’s previous prices so a replacement can remove one copy of each price from two multisets.",
+  "starter": "#include <set>\n#include <vector>\n\nint lockedUpdates(int venueCount, const std::vector<int>& venue,\n                  const std::vector<int>& bid, const std::vector<int>& ask) {\n    // TODO: Implement this function.\n    return 0;\n}",
+  "reference": "#include <set>\n#include <vector>\n\nint lockedUpdates(int venueCount, const std::vector<int>& venue,\n                  const std::vector<int>& bid, const std::vector<int>& ask) {\n    std::vector<int> currentBid(venueCount), currentAsk(venueCount);\n    std::multiset<int> bids, asks;\n    int locked = 0;\n    for (std::size_t i = 0; i < venue.size(); ++i) {\n        const int id = venue[i];\n        if (currentBid[id] != 0) {\n            bids.erase(bids.find(currentBid[id]));\n        }\n        if (currentAsk[id] != 0) {\n            asks.erase(asks.find(currentAsk[id]));\n        }\n        currentBid[id] = bid[i];\n        currentAsk[id] = ask[i];\n        if (bid[i] != 0) {\n            bids.insert(bid[i]);\n        }\n        if (ask[i] != 0) {\n            asks.insert(ask[i]);\n        }\n        if (!bids.empty() && !asks.empty() && *bids.rbegin() >= *asks.begin()) {\n            ++locked;\n        }\n    }\n    return locked;\n}",
+  "explanation": "Replacing a venue’s quote first removes its old contribution. A multiset keeps identical prices from distinct venues, so withdrawing one order does not remove other venues at the same price. Compare the largest bid with the smallest ask after the replacement. Updates take O(log(venueCount + 1)) time and the venue state takes O(venueCount) space.",
+  "functionName": "lockedUpdates",
+  "cases": [
+    {
+      "input": "2, [0, 1, 1, 0], [99, 101, 102, 0], [101, 103, 104, 0]",
+      "expected": "2"
+    },
+    {
+      "input": "3, [0, 1, 2, 0, 1], [10, 10, 0, 0, 0], [11, 12, 10, 0, 0]",
+      "expected": "2"
+    },
+    {
+      "input": "2, [0, 1, 0], [40, 0, 41], [0, 40, 0]",
+      "expected": "2"
+    },
+    {
+      "input": "1, [0, 0, 0], [100, 0, 102], [102, 102, 103]",
+      "expected": "0"
+    },
+    {
+      "input": "1, [], [], []",
+      "expected": "0"
+    },
+    {
+      "input": "2, [0, 1, 1], [100, 0, 0], [0, 99, 0]",
+      "expected": "1"
+    },
+    {
+      "input": "2, [1, 0, 0, 0], [5, 0, 0, 0], [9, 4, 4, 4]",
+      "expected": "3"
+    }
+  ]
+}

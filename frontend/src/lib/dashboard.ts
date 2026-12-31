@@ -1,5 +1,5 @@
 import { debuggingIncidents } from './market-data-debugging'
-import { marketMakingId, traderDrills, traderModules } from './quant-trader'
+import { marketMakingId, traderDrills } from './quant-trader'
 import type { ActivityDay, ProgressCount } from './progress-data'
 import { statusOf, topicsOf, type Progress } from './problem-filter'
 import type { ProblemSummary } from './problems'
@@ -46,8 +46,8 @@ export function traderRating(firstCorrectAt: ReadonlyMap<string, string>, now: D
 
 export function skillProfile(problems: readonly ProblemSummary[], codingSolved: ReadonlySet<string>, tradingDone: ReadonlySet<string>) {
   const systems = new Set(['Market Data', 'Networking', 'Trading Systems', 'Order Books'])
-  const mathematics = traderModules.filter(module => module.id === 'probability' || module.id === 'expected-value')
-    .flatMap(module => module.drills.map(drill => drill.id))
+  const mathematics = traderDrills.filter(drill =>
+    drill.topic === 'Probability' || drill.topic === 'Expected value' || drill.topic === 'Statistics').map(drill => drill.id)
   function count(label: string, ids: readonly string[], completed: ReadonlySet<string>) {
     return { label, total: ids.length, completed: ids.filter(id => completed.has(id)).length }
   }

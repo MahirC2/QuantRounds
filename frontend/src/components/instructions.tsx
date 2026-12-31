@@ -7,6 +7,7 @@ import { marketDataCapstoneHref, marketDataCapstoneSlug } from '@/lib/market-dat
 import { orderBookPerformanceSlug, performanceLabHref } from '@/lib/performance-lab'
 import { recoveryPathHref } from '@/lib/practice-playlists'
 import { useProblemFlags } from '@/lib/storage'
+import { CompanyLabels } from './company-labels'
 import { Difficulty, QuestionNumber, SaveButton } from './problem-meta'
 import { Button } from './ui/button'
 
@@ -39,6 +40,7 @@ export function Instructions({ problem, onLoad, busy, recoveryPlaylist }: Props)
         <QuestionNumber position={problem.position} />
         <Difficulty level={problem.difficulty} />
         <span>{problem.topic}</span>
+        <CompanyLabels slug={problem.slug} linkToSource />
         {flags.solved && <span className="flex items-center gap-1.5 text-primary"><CheckCircle2 size={14} /> Solved</span>}
         {!flags.solved && (flags.attempted ? <span className="text-amber-300">Attempted</span>
           : flags.practiced && <span className="text-sky-300" title="Public tests passed. Submit to solve.">Practiced</span>)}

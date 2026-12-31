@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getCatalog, getProblem, readBundledProblems } from '../src/lib/problem-source'
-import { toProblem, toSummary } from '../src/lib/problems'
+import { difficulties, toProblem, toSummary } from '../src/lib/problems'
 import { filterProblems, filterQuery, readFilters, topicsOf } from '../src/lib/problem-filter'
+import { hrtPrepSlugs } from '../src/lib/hrt-prep'
 import { questionBank, traderQuestions } from '../src/lib/question-bank'
 
 test('the public bundle preserves original links and supplies a unique, runnable catalog', async () => {
@@ -74,8 +75,8 @@ test('shared bank filters and sorting use Trading difficulty and preserve C++ na
   assert.deepEqual(readFilters(new URLSearchParams(filterQuery(trader)), topics), trader)
   const sortedTrading = readFilters(new URLSearchParams('track=trading&sort=Difficulty'), topics)
   assert.equal(sortedTrading.sort, 'Difficulty')
-  assert.deepEqual(filterProblems(traderQuestions, sortedTrading, progress).map(item => item.id),
-    ['without-replacement', 'at-least-one', 'order-capacity', 'cost-adjusted', 'value-of-a-fill', 'short-exposure'])
+  assert.deepEqual(filterProblems(traderQuestions, sortedTrading, progress).map(item => item.difficulty),
+    difficulties.flatMap(level => traderQuestions.filter(item => item.difficulty === level).map(() => level)))
   const all = readFilters(new URLSearchParams('sort=Difficulty'), topics)
   const sorted = filterProblems(catalog, all, progress)
   assert.equal(sorted.at(-1)?.difficulty, 'Hard')
@@ -85,6 +86,19 @@ test('shared bank filters and sorting use Trading difficulty and preserve C++ na
     filterProblems(catalog, developer, progress).map(({ slug }) => slug),
     filterProblems(coding, developer, progress).map(({ slug }) => slug),
   )
+})
+
+test('company queries match the company’s sourced prep exercises and combine with track and difficulty', async () => {
+  const catalog = questionBank((await readBundledProblems()).map(toSummary))
+  const progress = { saved: new Set<string>(), solved: new Set<string>() }
+  const filters = readFilters(new URLSearchParams('company=Hudson+River+Trading'), topicsOf(catalog))
+  const matches = filterProblems(catalog, filters, progress)
+  assert.deepEqual(matches.map(({ slug }) => slug).sort(), hrtPrepSlugs.toSorted())
+  assert.equal(filterQuery(filters), '?company=Hudson+River+Trading')
+  assert.deepEqual(filterProblems(catalog, { ...filters, track: 'trading' }, progress), [])
+  assert.deepEqual(filterProblems(catalog, { ...filters, difficulty: 'Easy' }, progress),
+    matches.filter(question => question.difficulty === 'Easy'))
+  assert.deepEqual(filterProblems(catalog, { ...filters, company: '', q: 'hudson river trading' }, progress), matches)
 })
 
 test('a managed deployment respects missing, unpublished and unavailable API results', async t => {

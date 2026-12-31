@@ -4,14 +4,18 @@ import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react'
 import { filterProblems } from '@/lib/problem-filter'
-import { marketMakingHref, traderQuestionHref, type TraderDrill } from '@/lib/quant-trader'
+import { marketMakingHref, traderFundamentals, traderQuestionHref, type TraderDrill } from '@/lib/quant-trader'
 import { traderQuestionProgress, traderQuestions } from '@/lib/question-bank'
 import { useAccountProgress } from '@/lib/storage'
 import { traderGrade, type TraderGrade } from '@/lib/trader-grade'
 import { useTraderBookmarks, useTraderProgress } from '@/lib/trader-progress'
 import type { traderQuestionContext } from '@/lib/trader-question-navigation'
+import { CompanyLabels } from './company-labels'
 import { Difficulty, QuestionNumber, SaveButton } from './problem-meta'
 import { Button } from './ui/button'
+
+const fundamentalsIds = new Set<string>(traderFundamentals.map(drill => drill.id))
+const fundamentals = traderQuestions.filter(question => fundamentalsIds.has(question.id))
 
 export function TraderQuestion({ drill, context }: {
   drill: TraderDrill & { topic: string }; context: ReturnType<typeof traderQuestionContext>
@@ -26,7 +30,8 @@ export function TraderQuestion({ drill, context }: {
   const currentSlug = 'trader:' + drill.id
   const scope = context.filters
   const sequenceUnavailable = !!(scope?.status || scope?.saved) && (!ready || error)
-  const questions = scope ? filterProblems(traderQuestions, scope, traderQuestionProgress(solved, attempted, saved), currentSlug) : traderQuestions
+  const questions = scope ? filterProblems(traderQuestions, scope, traderQuestionProgress(solved, attempted, saved), currentSlug)
+    : context.fundamentals && fundamentalsIds.has(drill.id) ? fundamentals : traderQuestions
   const index = questions.findIndex(question => question.id === drill.id)
   const previous = questions[index - 1]
   const next = questions[index + 1]
@@ -86,6 +91,7 @@ export function TraderQuestion({ drill, context }: {
           <QuestionNumber track="trading" position={drill.position} />
           <span className="trading-question-topic">{drill.topic}</span>
           <Difficulty level={drill.difficulty} />
+          <CompanyLabels slug={currentSlug} linkToSource />
           {isSolved ? <span className="trading-question-solved"><Check size={14} aria-hidden="true" /> Solved</span>
             : attempted.has(drill.id) && <span className="trading-question-attempted">Attempted</span>}
           <SaveButton title={drill.title} saved={saved.has(drill.id)} toggleSaved={() => toggleSaved(drill.id)} />

@@ -1,0 +1,52 @@
+{
+  "position": 25,
+  "slug": "tradable-quote-time",
+  "title": "Tradable Quote Time",
+  "summary": "Measure the time a feed offers a fresh, two-sided, uncrossed quote.",
+  "topic": "Market Data",
+  "difficulty": "Medium",
+  "description": [
+    "Each snapshot replaces the previous best bid and ask at its timestamp. A side with price zero is absent. A snapshot is tradable only while both sides are present and bid is strictly less than ask.",
+    "A tradable snapshot starts contributing immediately and stops at the next snapshot, at timestamp plus maxAge, or at endTime, whichever comes first. Consecutive snapshots with equal timestamps apply in input order. Measure the total duration in these half-open intervals. Time before the first snapshot does not count."
+  ],
+  "constraints": [
+    "All three vectors have the same length, from 0 to 200,000.",
+    "Timestamps are nondecreasing. Timestamps, maxAge, and endTime are between 0 and 10¹². Snapshots arrive no later than endTime.",
+    "Bid and ask prices are integers from 0 to 10⁹. Return a 64-bit duration."
+  ],
+  "hint": "Each snapshot owns a disjoint interval. Compute its endpoint before checking the next quote.",
+  "starter": "#include <algorithm>\n#include <vector>\n\nlong long tradableQuoteTime(const std::vector<long long>& timestamp, const std::vector<int>& bid,\n                            const std::vector<int>& ask, long long maxAge, long long endTime) {\n    // TODO: Implement this function.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <vector>\n\nlong long tradableQuoteTime(const std::vector<long long>& timestamp, const std::vector<int>& bid,\n                            const std::vector<int>& ask, long long maxAge, long long endTime) {\n    long long duration = 0;\n    for (std::size_t i = 0; i < timestamp.size(); ++i) {\n        if (bid[i] == 0 || bid[i] >= ask[i]) {\n            continue;\n        }\n        const long long replaced = i + 1 < timestamp.size() ? timestamp[i + 1] : endTime;\n        const long long until = std::min(replaced, timestamp[i] + maxAge);\n        duration += until - timestamp[i];\n    }\n    return duration;\n}",
+  "explanation": "For timestamps 2, 9, and 11 with a max age of 5, the first snapshot can contribute at most 5 ticks. The second can contribute at most 2 before the third replaces it. Check each quote independently since these intervals cannot overlap. The algorithm uses O(n) time and O(1) extra space.",
+  "functionName": "tradableQuoteTime",
+  "cases": [
+    {
+      "input": "[2, 9, 11], [99, 102, 101], [101, 102, 103], 5, 20",
+      "expected": "10"
+    },
+    {
+      "input": "[7, 7, 12], [99, 100, 100], [102, 0, 101], 10, 13",
+      "expected": "1"
+    },
+    {
+      "input": "[], [], [], 99, 100",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 10], [5, 5], [6, 7], 0, 11",
+      "expected": "0"
+    },
+    {
+      "input": "[0, 3, 5], [5, 0, 6], [7, 8, 7], 100, 10",
+      "expected": "8"
+    },
+    {
+      "input": "[0, 15, 18], [9, 8, 1], [8, 9, 2], 4, 20",
+      "expected": "5"
+    },
+    {
+      "input": "[10], [8], [9], 500000000000, 800000000010",
+      "expected": "500000000000"
+    }
+  ]
+}

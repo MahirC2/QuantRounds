@@ -1,0 +1,51 @@
+{
+  "position": 27,
+  "slug": "peak-unacknowledged-orders",
+  "title": "Peak Unacknowledged Orders",
+  "summary": "Correlate order sends and asynchronous acknowledgements to find the peak in-flight count.",
+  "topic": "Trading Systems",
+  "difficulty": "Medium",
+  "description": [
+    "A positive event ID is an order send. A negative value is the acknowledgement for the order with the corresponding positive ID. Process events in arrival order.",
+    "A repeated send for an ID already in flight is a retry and does not add a second pending order. An acknowledgement removes its ID if present. Ignore unmatched acknowledgements. A send after that ID has been removed starts a new order. Return the maximum number of IDs simultaneously in flight."
+  ],
+  "constraints": [
+    "The event list contains 0 to 200,000 nonzero integers.",
+    "Absolute event IDs are from 1 to 10⁹."
+  ],
+  "hint": "Track pending IDs rather than the difference between total sends and total acknowledgements.",
+  "starter": "#include <algorithm>\n#include <unordered_set>\n#include <vector>\n\nint peakUnacknowledged(const std::vector<int>& events) {\n    // TODO: Implement this function.\n    return 0;\n}",
+  "reference": "#include <algorithm>\n#include <unordered_set>\n#include <vector>\n\nint peakUnacknowledged(const std::vector<int>& events) {\n    std::unordered_set<int> pending;\n    int peak = 0;\n    for (int event : events) {\n        if (event < 0) {\n            pending.erase(-event);\n        } else {\n            pending.insert(event);\n            peak = std::max(peak, static_cast<int>(pending.size()));\n        }\n    }\n    return peak;\n}",
+  "explanation": "Pending IDs form a set. Inserting an existing ID does not change its size, and erasing an unmatched ID leaves it alone. Update the maximum after each send because acknowledgements can only decrease the count. This uses expected O(n) time and O(k) space for k simultaneously pending orders.",
+  "functionName": "peakUnacknowledged",
+  "cases": [
+    {
+      "input": "[10, 10, 12, -10, 13, 14, -12, -13]",
+      "expected": "3"
+    },
+    {
+      "input": "[-8, 8, -8, 8, 9, -9]",
+      "expected": "2"
+    },
+    {
+      "input": "[]",
+      "expected": "0"
+    },
+    {
+      "input": "[-1, -2, -3]",
+      "expected": "0"
+    },
+    {
+      "input": "[1, 2, 3, 4, 5]",
+      "expected": "5"
+    },
+    {
+      "input": "[2, -2, -2, 3, -3, 4, -4]",
+      "expected": "1"
+    },
+    {
+      "input": "[1000000000, 999999999, -1000000000, 10, 10, 7]",
+      "expected": "3"
+    }
+  ]
+}
