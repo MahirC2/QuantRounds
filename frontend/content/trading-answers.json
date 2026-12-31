@@ -1,0 +1,8 @@
+{
+  "without-replacement": { "answer": 30, "unit": "%" },
+  "at-least-one": { "answer": 64, "unit": "%" },
+  "cost-adjusted": { "answer": 1, "unit": "$" },
+  "value-of-a-fill": { "answer": 1.2, "unit": "¢" },
+  "order-capacity": { "answer": 5, "unit": "shares" },
+  "short-exposure": { "answer": -36, "unit": "¢" }
+}

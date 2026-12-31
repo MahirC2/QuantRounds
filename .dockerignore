@@ -4,3 +4,4 @@
 !backend/pom.xml
 !backend/src/
 !frontend/content/problems/*.json
+!frontend/content/trading-answers.json

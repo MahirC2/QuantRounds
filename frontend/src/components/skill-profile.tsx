@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import type { developerRating, skillProfile } from '@/lib/dashboard'
+import type { developerRating, skillProfile, traderRating } from '@/lib/dashboard'
 
 const size = 320
 const radius = 90
@@ -15,8 +15,21 @@ function point(index: number, fraction: number) {
   }
 }
 
-export function SkillProfile({ skills, rating, guest }: {
-  skills: ReturnType<typeof skillProfile>; rating: ReturnType<typeof developerRating>; guest: boolean
+function Rating({ label, rating }: { label: string; rating: ReturnType<typeof developerRating> }) {
+  return <div>
+    <dt>{label}</dt>
+    <dd className="dash-rating-value">{formatPoints.format(rating.rating)}</dd>
+    <dd className="dash-rating-gain" data-positive={rating.gainedThisMonth > 0}>
+      +{formatPoints.format(rating.gainedThisMonth)} this month
+    </dd>
+  </div>
+}
+
+export function SkillProfile({ skills, developer, trader, guest }: {
+  skills: ReturnType<typeof skillProfile>
+  developer: ReturnType<typeof developerRating>
+  trader: ReturnType<typeof traderRating>
+  guest: boolean
 }) {
   const surface = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
@@ -65,16 +78,8 @@ export function SkillProfile({ skills, rating, guest }: {
   return <section className="dash-panel dash-profile" aria-labelledby="skill-profile-heading">
     <h2 id="skill-profile-heading">Skill profile</h2>
     <dl className="dash-rating">
-      <div>
-        <dt>Quant Developer rating</dt>
-        <dd className="dash-rating-value">{formatPoints.format(rating.rating)}</dd>
-      </div>
-      <div>
-        <dt className="sr-only">Rating gain</dt>
-        <dd className="dash-rating-gain" data-positive={rating.gainedThisMonth > 0}>
-          +{formatPoints.format(rating.gainedThisMonth)} this month
-        </dd>
-      </div>
+      <Rating label="Quant Developer rating" rating={developer} />
+      <Rating label="Quant Trader rating" rating={trader} />
     </dl>
     <figure className="skill-radar" aria-label="Exercise completion by skill">
       <canvas ref={surface} width={size * 2} height={size * 2} aria-hidden="true" />
@@ -90,9 +95,10 @@ export function SkillProfile({ skills, rating, guest }: {
     </figure>
     <p className="dash-profile-caption">Each axis shows the share of published exercises completed. Some exercises count toward multiple skills.</p>
     <details className="dash-rating-details">
-      <summary>How the rating works</summary>
-      <p>Start at 1,000. Your first accepted solution to each published C++ problem earns 25 points for Easy, 40 for Medium, or 60 for Hard.</p>
-      <p>Monthly gains use first acceptance dates in UTC.{guest && ' Guest acceptance dates are saved in this browser.'}</p>
+      <summary>How ratings work</summary>
+      <p>Both ratings start at 1,000. Your first accepted solution to each published C++ problem earns 25 Developer points for Easy, 40 for Medium, or 60 for Hard.</p>
+      <p>Each Trading question earns 25 Trader points the first time your answer is graded correct.</p>
+      <p>Monthly gains use grading dates in UTC.{guest && ' Guest results are saved in this browser.'}</p>
     </details>
   </section>
 }

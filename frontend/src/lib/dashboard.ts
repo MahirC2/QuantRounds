@@ -30,6 +30,20 @@ export function developerRating(problems: readonly ProblemSummary[], solved: Rea
   return { rating, gainedThisMonth }
 }
 
+export function traderRating(firstCorrectAt: ReadonlyMap<string, string>, now: Date) {
+  const points = 25
+  const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
+  let rating = 1000
+  let gainedThisMonth = 0
+  for (const { id } of traderDrills) {
+    const accepted = Date.parse(firstCorrectAt.get(id) ?? '')
+    if (!Number.isFinite(accepted)) continue
+    rating += points
+    if (accepted >= monthStart && accepted <= now.getTime()) gainedThisMonth += points
+  }
+  return { rating, gainedThisMonth }
+}
+
 export function skillProfile(problems: readonly ProblemSummary[], codingSolved: ReadonlySet<string>, tradingDone: ReadonlySet<string>) {
   const systems = new Set(['Market Data', 'Networking', 'Trading Systems', 'Order Books'])
   const mathematics = traderModules.filter(module => module.id === 'probability' || module.id === 'expected-value')

@@ -27,6 +27,7 @@ import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -40,6 +41,7 @@ class ProgressTest {
     private static final String SLUG = "market-data-gap";
     private static final String SAVE = "/api/progress/" + SLUG;
     private static final String HISTORY = "/api/history";
+    private static final String GRADE = "/api/trading/grade";
     private static final OffsetDateTime FIRST = OffsetDateTime.parse("2026-01-01T20:00:00-05:00");
     private final UUID owner = UUID.randomUUID();
     private final UUID other = UUID.randomUUID();
@@ -60,6 +62,48 @@ class ProgressTest {
         return put(SAVE).session(session).header("X-CSRF-TOKEN",
                         json.readTree(response.getContentAsByteArray()).get("csrfToken").asString())
                 .contentType("application/json").content("{\"accountId\":\"" + owner + "\"," + changes + "}");
+    }
+
+    private MockHttpServletRequestBuilder grade(MockHttpSession viewer, String expectedOwner, String answer) throws Exception {
+        var response = mvc.perform(get("/api/session").session(viewer)).andReturn().getResponse();
+        return post(GRADE).session(viewer).header("X-Progress-Owner", expectedOwner).header("X-CSRF-TOKEN",
+                        json.readTree(response.getContentAsByteArray()).get("csrfToken").asString())
+                .contentType("application/json")
+                .content(json.writeValueAsBytes(Map.of("id", "without-replacement", "answer", answer)));
+    }
+
+    @Test
+    void tradingGradesPersistOnlyValidAttemptsAndKeepTheFirstCorrectDateAcrossSessions() throws Exception {
+        mvc.perform(grade(session, owner.toString(), "1/0")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.verdict").value("invalid"));
+        mvc.perform(get("/api/progress").session(signedIn(owner))).andExpect(jsonPath("$.trading").isEmpty());
+        mvc.perform(grade(session, owner.toString(), "0.30")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.verdict").value("incorrect"));
+        mvc.perform(get("/api/progress").session(signedIn(owner))).andExpect(jsonPath("$.trading", hasSize(1)))
+                .andExpect(jsonPath("$.trading[0].firstCorrectAt").value(nullValue()));
+        var response = mvc.perform(grade(session, owner.toString(), " 3 / 10 ")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.verdict").value("correct")).andReturn().getResponse();
+        String first = json.readTree(response.getContentAsByteArray()).get("firstCorrectAt").asString();
+        var otherDevice = signedIn(owner);
+        mvc.perform(grade(otherDevice, owner.toString(), "30%"))
+                .andExpect(jsonPath("$.firstCorrectAt").value(first));
+        mvc.perform(grade(otherDevice, owner.toString(), "31%"))
+                .andExpect(jsonPath("$.verdict").value("incorrect"));
+        mvc.perform(get("/api/progress").session(otherDevice))
+                .andExpect(jsonPath("$.trading", hasSize(1)))
+                .andExpect(jsonPath("$.trading[0].id").value("without-replacement"))
+                .andExpect(jsonPath("$.trading[0].firstCorrectAt").value(first));
+        mvc.perform(get("/api/progress").session(signedIn(other))).andExpect(jsonPath("$.trading").isEmpty());
+    }
+
+    @Test
+    void tradingGuestsCanCheckAnswersAndAccountWritesRequireTheCurrentOwnerAndCsrf() throws Exception {
+        mvc.perform(grade(new MockHttpSession(), "guest", "30")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.verdict").value("correct"));
+        mvc.perform(grade(session, "guest", "30")).andExpect(status().isForbidden());
+        mvc.perform(post(GRADE).session(session).header("X-Progress-Owner", owner.toString())
+                .contentType("application/json").content("{}")).andExpect(status().isForbidden());
+        mvc.perform(get("/api/progress").session(session)).andExpect(jsonPath("$.trading").isEmpty());
     }
 
     @Test

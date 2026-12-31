@@ -1,20 +1,56 @@
 'use client'
 
-import { marketMakingId } from './quant-trader'
-import { useLocalValue } from './storage'
+import { marketMakingId, traderDrills } from './quant-trader'
+import { useAccountProgress, useLocalValue } from './storage'
+import type { TraderGrade } from './trader-grade'
+
+function guestResults(raw: string) {
+  const results = new Map<string, string | null>()
+  try {
+    const value: unknown = JSON.parse(raw)
+    if (!value || typeof value !== 'object') return results
+    for (const { id } of traderDrills) {
+      const date: unknown = Object.hasOwn(value, id) && (value as Record<string, unknown>)[id]
+      if (date === null || (typeof date === 'string' && Number.isFinite(Date.parse(date)))) results.set(id, date)
+    }
+  } catch {
+    // An unreadable local record can be replaced by the next graded answer.
+  }
+  return results
+}
 
 export function useTraderProgress() {
-  const [drills, setDrills] = useLocalValue('quant-trader:drills', '')
-  const [attempts, setAttempts] = useLocalValue('quant-trader:attempted-drills', '')
+  const { user, trading, refresh } = useAccountProgress()
+  const [drills] = useLocalValue('quant-trader:drills', '')
+  const [attempts] = useLocalValue('quant-trader:attempted-drills', '')
+  const [grades, saveGrades] = useLocalValue('quant-trader:grades', '{}')
   const [simulator, setSimulator] = useLocalValue('quant-trader:market-making:completed', '')
   const solved = new Set(drills.split(',').filter(Boolean))
+  const attempted = new Set(attempts.split(',').filter(Boolean))
+  const firstCorrectAt = new Map<string, string>()
+  const results = user ? (trading ?? []).map(row => [row.id, row.firstCorrectAt] as const) : guestResults(grades)
+  for (const [id, date] of results) {
+    attempted.add(id)
+    if (date) {
+      solved.add(id)
+      firstCorrectAt.set(id, date)
+    }
+  }
   if (simulator === 'yes') solved.add(marketMakingId)
 
   return {
     solved,
-    attempted: new Set(attempts.split(',').filter(Boolean)),
-    markDrillAttempted: (id: string) => setAttempts(previous => [...new Set(previous.split(',').filter(Boolean).concat(id))].join(',')),
-    markDrillSolved: (id: string) => setDrills(previous => [...new Set(previous.split(',').filter(Boolean).concat(id))].join(',')),
+    attempted,
+    firstCorrectAt,
+    recordGrade: (id: string, grade: TraderGrade) => {
+      if (grade.verdict === 'invalid') return
+      if (user) return refresh()
+      saveGrades(previous => {
+        const results = guestResults(previous)
+        results.set(id, results.get(id) ?? grade.firstCorrectAt)
+        return JSON.stringify(Object.fromEntries(results))
+      })
+    },
     markMarketMakingComplete: () => setSimulator('yes'),
   }
 }

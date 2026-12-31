@@ -5,6 +5,7 @@ COPY backend/.mvn .mvn
 COPY backend/mvnw backend/pom.xml ./
 COPY backend/src src
 COPY frontend/content/problems /build/frontend/content/problems
+COPY frontend/content/trading-answers.json /build/frontend/content/
 # The integration suite runs against PostgreSQL in CI, outside the image build.
 RUN --mount=type=cache,target=/root/.m2 sh ./mvnw --batch-mode --no-transfer-progress -DskipTests package
 

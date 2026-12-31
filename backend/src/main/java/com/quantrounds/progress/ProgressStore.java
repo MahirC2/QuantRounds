@@ -19,7 +19,9 @@ class ProgressStore {
     record Counts(String slug, long attempted, long accepted, OffsetDateTime lastSubmittedAt,
                   OffsetDateTime firstAcceptedAt) {}
     record Day(LocalDate date, long count) {}
-    record Progress(UUID accountId, List<Item> items, List<Counts> counts, List<Day> activity) {}
+    record TradingResult(String id, OffsetDateTime firstCorrectAt) {}
+    record Progress(UUID accountId, List<Item> items, List<Counts> counts, List<Day> activity,
+                    List<TradingResult> trading) {}
     record Changes(long revision, boolean hasDraft, String draft, Boolean bookmarked, Boolean practiced) {}
 
     private final JdbcClient jdbc;
@@ -52,7 +54,20 @@ class ProgressStore {
                 WHERE account_id = ? AND finished_at IS NOT NULL AND status <> 'GRADER_ERROR'
                 GROUP BY 1 ORDER BY 1
                 """).param(account).query(Day.class).list();
-        return new Progress(account, items, counts, activity);
+        var trading = jdbc.sql("""
+                SELECT id, first_correct_at FROM trading_progress WHERE account_id = ? ORDER BY id
+                """).param(account).query(TradingResult.class).list();
+        return new Progress(account, items, counts, activity, trading);
+    }
+
+    TradingResult recordTradingGrade(UUID account, String id, boolean correct) {
+        return jdbc.sql("""
+                INSERT INTO trading_progress(account_id, id, first_correct_at)
+                VALUES (?, ?, CASE WHEN ? THEN clock_timestamp() END)
+                ON CONFLICT (account_id, id) DO UPDATE
+                SET first_correct_at = coalesce(trading_progress.first_correct_at, excluded.first_correct_at)
+                RETURNING id, first_correct_at
+                """).params(account, id, correct).query(TradingResult.class).single();
     }
 
     static final class UnknownProblem extends RuntimeException {}

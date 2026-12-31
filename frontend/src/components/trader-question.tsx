@@ -4,9 +4,10 @@ import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react'
 import { filterProblems } from '@/lib/problem-filter'
-import { checkTraderAnswer, marketMakingHref, traderQuestionHref, type TraderDrill } from '@/lib/quant-trader'
+import { marketMakingHref, traderQuestionHref, type TraderDrill } from '@/lib/quant-trader'
 import { traderQuestionProgress, traderQuestions } from '@/lib/question-bank'
 import { useAccountProgress } from '@/lib/storage'
+import { traderGrade, type TraderGrade } from '@/lib/trader-grade'
 import { useTraderBookmarks, useTraderProgress } from '@/lib/trader-progress'
 import type { traderQuestionContext } from '@/lib/trader-question-navigation'
 import { QuestionNumber, SaveButton } from './problem-meta'
@@ -15,11 +16,13 @@ import { Button } from './ui/button'
 export function TraderQuestion({ drill, context }: {
   drill: TraderDrill & { topic: string }; context: ReturnType<typeof traderQuestionContext>
 }) {
-  const { ready, error, refresh } = useAccountProgress()
-  const { solved, attempted, markDrillSolved, markDrillAttempted } = useTraderProgress()
+  const { ready, error, refresh, user, csrfToken } = useAccountProgress()
+  const { solved, attempted, recordGrade } = useTraderProgress()
   const { saved, toggleSaved } = useTraderBookmarks()
   const [answer, setAnswer] = useState('')
-  const [result, setResult] = useState<ReturnType<typeof checkTraderAnswer>>()
+  const [result, setResult] = useState<TraderGrade['verdict']>()
+  const [busy, setBusy] = useState(false)
+  const [gradeFailed, setGradeFailed] = useState(false)
   const currentSlug = 'trader:' + drill.id
   const scope = context.filters
   const sequenceUnavailable = !!(scope?.status || scope?.saved) && (!ready || error)
@@ -33,13 +36,28 @@ export function TraderQuestion({ drill, context }: {
   const isSolved = result === 'correct' || solved.has(drill.id)
   const followUp = sequenceUnavailable ? undefined : nextHref
 
-  function check(event: FormEvent<HTMLFormElement>) {
+  async function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!ready || error) return
-    const verdict = checkTraderAnswer(answer, drill.answer, drill.unit)
-    setResult(verdict)
-    if (verdict === 'correct') markDrillSolved(drill.id)
-    else if (verdict === 'incorrect') markDrillAttempted(drill.id)
+    if (!ready || error || busy) return
+    setBusy(true)
+    setResult(undefined)
+    setGradeFailed(false)
+    try {
+      const response = await fetch('/api/trading/grade', {
+        method: 'POST', body: JSON.stringify({ id: drill.id, answer }), cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken, 'X-Progress-Owner': user?.id ?? 'guest' },
+        signal: AbortSignal.timeout(12_000),
+      })
+      if (response.status === 401 || response.status === 403) void refresh()
+      const grade = response.ok && traderGrade(await response.json())
+      if (!grade) throw new Error('Trading grade unavailable')
+      setResult(grade.verdict)
+      await recordGrade(drill.id, grade)
+    } catch {
+      setGradeFailed(true)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return <main className="wrap trading-question">
@@ -83,7 +101,8 @@ export function TraderQuestion({ drill, context }: {
         <form onSubmit={check}>
           <label id="trading-answer-label" htmlFor="trading-answer">Your answer</label>
           <div className="trading-answer-field">
-            <input id="trading-answer" value={answer} onChange={event => { setAnswer(event.target.value); setResult(undefined) }}
+            <input id="trading-answer" value={answer} readOnly={busy}
+              onChange={event => { setAnswer(event.target.value); setResult(undefined); setGradeFailed(false) }}
               aria-label={'Your answer (' + drill.unit + ')'} aria-describedby="trading-answer-help"
               aria-invalid={result === 'invalid'} placeholder="Enter a number" autoComplete="off" maxLength={32} />
             <span aria-hidden="true">{drill.unit}</span>
@@ -93,13 +112,14 @@ export function TraderQuestion({ drill, context }: {
               : 'Use a decimal or fraction in the unit shown.'}
           </p>
           <div className="trading-answer-actions">
-            <Button type="submit" disabled={!ready || error}>Check answer</Button>
+            <Button type="submit" disabled={!ready || error || busy}>{busy ? 'Checking…' : 'Check answer'}</Button>
             <span className="trading-answer-shortcut"><kbd>Enter</kbd> to check</span>
           </div>
         </form>
         {error && <p className="trading-answer-error" role="alert">Progress is unavailable.
           {' '}<button type="button" onClick={() => void refresh()}>Retry connection</button>
         </p>}
+        {gradeFailed && <p className="trading-answer-error" role="alert">Couldn’t check your answer. Try again.</p>}
         {result && <div className="trading-answer-result" data-result={result} role="status">
           <strong>{result === 'correct' ? 'Correct' : result === 'incorrect' ? 'Try again' : 'Enter a valid number'}</strong>
           <p>{result === 'correct' ? drill.explanation : result === 'incorrect' ? drill.hint

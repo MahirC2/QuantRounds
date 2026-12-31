@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { calendar, developerRating, gradingStats, overview, skillProfile } from '../src/lib/dashboard'
+import { calendar, developerRating, gradingStats, overview, skillProfile, traderRating } from '../src/lib/dashboard'
 import { filterProblems, filterQuery, readFilters } from '../src/lib/problem-filter'
 import type { ProblemSummary } from '../src/lib/problems'
 
@@ -102,4 +102,16 @@ test('the developer rating credits first accepts once and uses the UTC calendar 
     { rating: 1125, gainedThisMonth: 40 })
   assert.deepEqual(developerRating(problems, solved, firstAcceptedAt, new Date('2026-04-01T00:00:00Z')),
     { rating: 1125, gainedThisMonth: 0 })
+})
+
+test('Trader rating counts graded Trading questions and uses the first correct UTC month', () => {
+  const firstCorrectAt = new Map([
+    ['without-replacement', '2026-02-28T23:45:00Z'],
+    ['at-least-one', '2026-02-28T20:00:00-05:00'],
+    ['market-making', '2026-03-05T13:00:00Z'],
+  ])
+  assert.deepEqual(traderRating(firstCorrectAt, new Date('2026-03-05T13:00:00Z')),
+    { rating: 1050, gainedThisMonth: 25 })
+  assert.deepEqual(traderRating(new Map(), new Date('2026-03-05T13:00:00Z')),
+    { rating: 1000, gainedThisMonth: 0 })
 })

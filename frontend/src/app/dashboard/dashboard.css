@@ -130,13 +130,14 @@
 
 .dash-profile { background: radial-gradient(ellipse at center, #142735, transparent 68%), var(--panel); }
 .dash-rating {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 8px 14px;
-  padding-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
 }
+.dash-rating > div { display: grid; align-content: start; justify-items: start; gap: 5px; }
+.dash-rating > div + div { border-left: 1px solid var(--line); padding-left: clamp(10px, 2vw, 24px); }
 .dash-rating dt { color: #b6c7d2; font-size: 14px; }
 .dash-rating-value { color: #f0f7fa; font-size: clamp(31px, 4vw, 48px); font-weight: 620; letter-spacing: -.045em; line-height: 1.07; }
 .dash-rating-gain { display: inline-block; padding: 4px 9px; border-radius: 6px; background: #203039; color: #bbccd4; font-size: 13px; font-weight: 550; }

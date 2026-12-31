@@ -80,6 +80,12 @@
                     <include>*.json</include>
                 </includes>
             </resource>
+            <resource>
+                <directory>${project.basedir}/../frontend/content</directory>
+                <includes>
+                    <include>trading-answers.json</include>
+                </includes>
+            </resource>
         </resources>
         <plugins>
             <plugin>

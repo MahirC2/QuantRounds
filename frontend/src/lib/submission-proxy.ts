@@ -12,8 +12,8 @@ export function reject(status: number) {
 }
 
 // Bound streamed bodies too. Content-Length is optional for a POST.
-export async function readJsonBody(request: Request): Promise<Record<string, unknown> | Response> {
-  if (Number(request.headers.get('Content-Length')) > maxRequestBytes) return reject(413)
+export async function readJsonBody(request: Request, limit = maxRequestBytes): Promise<Record<string, unknown> | Response> {
+  if (Number(request.headers.get('Content-Length')) > limit) return reject(413)
   const reader = request.body?.getReader()
   if (!reader) return reject(400)
   try {
@@ -24,7 +24,7 @@ export async function readJsonBody(request: Request): Promise<Record<string, unk
       const { value, done } = await reader.read()
       if (done) break
       size += value.byteLength
-      if (size > maxRequestBytes) {
+      if (size > limit) {
         void reader.cancel().catch(() => {})
         return reject(413)
       }

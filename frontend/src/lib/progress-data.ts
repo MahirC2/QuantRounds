@@ -19,11 +19,14 @@ export type ProgressCount = {
 
 export type ActivityDay = { date: string; count: number }
 
+export type TradingResult = { id: string; firstCorrectAt: string | null }
+
 export type ProgressPayload = {
   accountId: string
   items: ProgressItem[]
   counts: ProgressCount[]
   activity: ActivityDay[]
+  trading?: TradingResult[]
 }
 
 function timestamp(value: unknown): value is string {
@@ -75,5 +78,15 @@ export function progressPayload(value: unknown): ProgressPayload | undefined {
     if (!Number.isSafeInteger(row.count) || row.count < 1) return
     activity.push({ date: row.date, count: row.count })
   }
-  return { accountId: raw.accountId, items, counts, activity }
+  const payload: ProgressPayload = { accountId: raw.accountId, items, counts, activity }
+  if (raw.trading !== undefined) {
+    if (!Array.isArray(raw.trading)) return
+    const trading: TradingResult[] = []
+    for (const row of raw.trading) {
+      if (!row || !slugValue(row.id) || (row.firstCorrectAt !== null && !timestamp(row.firstCorrectAt))) return
+      trading.push({ id: row.id, firstCorrectAt: row.firstCorrectAt })
+    }
+    payload.trading = trading
+  }
+  return payload
 }

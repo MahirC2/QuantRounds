@@ -27,7 +27,7 @@ type Snapshot = Session & Omit<ProgressPayload, 'accountId'> & {
 
 const empty: Snapshot = {
   ready: false, sessionUnavailable: false, error: false, syncFailed: false,
-  user: null, providers: [], csrfToken: '', items: [], counts: [], activity: [], status: new Map(),
+  user: null, providers: [], csrfToken: '', items: [], counts: [], activity: [], trading: [], status: new Map(),
 }
 
 function changed(row: Row) {
@@ -96,7 +96,7 @@ export class ProgressStore {
     this.state = { ...this.state, ...patch, items, syncFailed, status }
     // Keep pending edits in memory during an outage, but only expose account
     // data again after a successful session and progress check for that owner.
-    if (this.state.error) this.state = { ...this.state, items: [], counts: [], activity: [], status: new Map() }
+    if (this.state.error) this.state = { ...this.state, items: [], counts: [], activity: [], trading: [], status: new Map() }
     for (const notify of this.listeners) notify()
   }
 
@@ -135,7 +135,7 @@ export class ProgressStore {
         else if (!row.inFlight) reconcile(row, item)
       }
       this.update({ ...session, ready: true, sessionUnavailable: false, error: false,
-        counts: payload.counts, activity: payload.activity })
+        counts: payload.counts, activity: payload.activity, trading: payload.trading ?? [] })
       // A debounce timer may have fired while the session was unverified.
       for (const row of this.rows.values()) {
         if (!row.timer && !row.inFlight && changed(row) && !row.failure) void this.save(row)

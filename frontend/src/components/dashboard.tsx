@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Bookmark, ChevronDown, ChevronRight, CloudUpload, Flame, LoaderCircle, Monitor } from 'lucide-react'
-import { calendar, developerRating, gradingStats, overview, skillProfile } from '@/lib/dashboard'
+import { calendar, developerRating, gradingStats, overview, skillProfile, traderRating } from '@/lib/dashboard'
 import { pathHref, pathModules, pathProblemHref, quantDeveloperProgress } from '@/lib/learning-path'
 import { marketDataCapstoneSlug } from '@/lib/market-data-replay'
 import { filterQuery } from '@/lib/problem-filter'
@@ -171,8 +171,9 @@ function Personal({ problems }: Props) {
     return () => clearInterval(timer)
   }, [])
   const progress = useProgress(problems)
-  const rating = developerRating(problems, progress.solved, progress.firstAcceptedAt, now)
+  const developer = developerRating(problems, progress.solved, progress.firstAcceptedAt, now)
   const trading = useTraderProgress()
+  const trader = traderRating(trading.firstCorrectAt, now)
   const skills = skillProfile(problems, progress.solved, trading.solved)
   const [last] = useLocalValue('last', '')
   const { totals, topics } = overview(problems, progress)
@@ -214,7 +215,7 @@ function Personal({ problems }: Props) {
     </section>}
     <div className="dash-overview">
       <Breakdown totals={totals} total={problems.length}/>
-      <SkillProfile skills={skills} rating={rating} guest={!user} />
+      <SkillProfile skills={skills} developer={developer} trader={trader} guest={!user} />
       {user ? <Activity now={now} /> : <GuestPractice next={next} returning={!!resume} />}
     </div>
     <section aria-labelledby="topic-heading">

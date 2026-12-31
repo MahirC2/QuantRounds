@@ -29,7 +29,7 @@ class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/api/health", "/api/session").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/problems", "/api/problems/{slug}").permitAll()
                         // The controller checks account or guest-session ownership. POST still requires CSRF.
-                        .requestMatchers(HttpMethod.POST, "/api/submissions").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/submissions", "/api/trading/grade").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/submissions/{id}").permitAll()
                         .anyRequest().authenticated())
                 .requestCache(cache -> cache.disable())

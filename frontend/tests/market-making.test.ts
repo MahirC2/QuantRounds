@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { advanceMarket, marketPnl, marketRounds, marketView, startMarketSession, type MarketSession, type Quote } from '../src/lib/market-making'
-import { checkTraderAnswer } from '../src/lib/quant-trader'
+import { checkTraderAnswer, traderDrills } from '../src/lib/quant-trader'
+import tradingAnswers from '../content/trading-answers.json'
+
+test('each published Trading question has a grading key in the displayed unit', () => {
+  assert.deepEqual(Object.keys(tradingAnswers).sort(), traderDrills.map(drill => drill.id).sort())
+  for (const drill of traderDrills) {
+    const key = tradingAnswers[drill.id as keyof typeof tradingAnswers]
+    assert.equal(key.unit, drill.unit)
+    assert.equal(checkTraderAnswer(String(key.answer), key.answer, key.unit), 'correct')
+  }
+})
 
 const sitOut: Quote = { bidOffset: 0, askOffset: 0, bidSize: 0, askSize: 0 }
 const atTouch: Quote = { bidOffset: -2, askOffset: 2, bidSize: 3, askSize: 3 }
