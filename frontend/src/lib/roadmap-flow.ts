@@ -7,32 +7,51 @@ const development: readonly Placement[] = [
   ['cpp-performance', 2, 1],
   ['market-data-networking', 1, 2],
   ['exchange-mechanics', 3, 2],
-  ['recovery', 1, 3],
-  ['performance-lab', 2, 4],
-  ['additional-practice', 2, 5],
+  ['algorithms', 2, 3],
+  ['recovery', 1, 4],
+  ['concurrency', 2, 4],
+  ['execution-risk', 3, 4],
+  ['performance-lab', 2, 5],
+  ['additional-practice', 2, 6],
 ]
 
 const developmentEdges: readonly Edge[] = [
   ['cpp-performance', 'market-data-networking'],
   ['cpp-performance', 'exchange-mechanics'],
+  ['cpp-performance', 'algorithms'],
   ['market-data-networking', 'recovery'],
+  ['algorithms', 'concurrency'],
+  ['exchange-mechanics', 'execution-risk'],
   ['recovery', 'performance-lab'],
-  ['exchange-mechanics', 'performance-lab'],
+  ['concurrency', 'performance-lab'],
+  ['execution-risk', 'performance-lab'],
   ['performance-lab', 'additional-practice'],
 ]
 
 const trading: readonly Placement[] = [
   ['probability', 2, 1],
   ['expected-value', 1, 2],
-  ['inventory-risk', 3, 2],
-  ['market-making', 2, 3],
+  ['statistics', 3, 2],
+  ['market-microstructure', 1, 3],
+  ['inventory-risk', 3, 3],
+  ['order-execution', 1, 4],
+  ['derivatives', 3, 4],
+  ['rates-and-fx', 3, 5],
+  ['more-trading-practice', 2, 6],
+  ['market-making', 2, 7],
 ]
 
 const tradingEdges: readonly Edge[] = [
   ['probability', 'expected-value'],
-  ['probability', 'inventory-risk'],
-  ['expected-value', 'market-making'],
-  ['inventory-risk', 'market-making'],
+  ['probability', 'statistics'],
+  ['expected-value', 'market-microstructure'],
+  ['statistics', 'inventory-risk'],
+  ['market-microstructure', 'order-execution'],
+  ['inventory-risk', 'derivatives'],
+  ['derivatives', 'rates-and-fx'],
+  ['order-execution', 'more-trading-practice'],
+  ['rates-and-fx', 'more-trading-practice'],
+  ['more-trading-practice', 'market-making'],
 ]
 
 export function roadmapFlow(track: RoadmapTrack) {

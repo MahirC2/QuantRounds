@@ -32,12 +32,13 @@ export function TraderQuestion({ drill, context }: {
   const sequenceUnavailable = !!(scope?.status || scope?.saved) && (!ready || error)
   const questions = scope ? filterProblems(traderQuestions, scope, traderQuestionProgress(solved, attempted, saved), currentSlug)
     : context.fundamentals && fundamentalsIds.has(drill.id) ? fundamentals : traderQuestions
-  const index = questions.findIndex(question => question.id === drill.id)
+  const index = context.roadmap?.index ?? questions.findIndex(question => question.id === drill.id)
   const previous = questions[index - 1]
   const next = questions[index + 1]
-  const nextHref = next ? traderQuestionHref(next.id, context.query) : undefined
-  const continueToMarket = context.query === '?from=playlist' || context.query.startsWith('?from=roadmap')
-  const simulatorHref = context.query.startsWith('?from=roadmap') ? marketMakingHref + context.query : marketMakingHref
+  const previousHref = context.roadmap ? context.roadmap.previous : previous && traderQuestionHref(previous.id, context.query)
+  const nextHref = context.roadmap ? context.roadmap.next : next && traderQuestionHref(next.id, context.query)
+  const continueToMarket = context.query === '?from=playlist' || !!context.roadmap
+  const simulatorHref = marketMakingHref + (context.roadmap?.simulatorQuery ?? '')
   const isSolved = result === 'correct' || solved.has(drill.id)
   const followUp = sequenceUnavailable ? undefined : nextHref
 
@@ -71,9 +72,9 @@ export function TraderQuestion({ drill, context }: {
         <ArrowLeft size={16} aria-hidden="true" /> {context.backLabel}
       </Link>
       <div className="trading-question-sequence">
-        <span>{sequenceUnavailable ? (error ? 'Question list unavailable' : 'Loading questions…') : `Question ${index + 1} of ${questions.length}`}</span>
-        {previous && !sequenceUnavailable
-          ? <Button asChild variant="outline" size="icon"><Link href={traderQuestionHref(previous.id, context.query)} aria-label="Previous question">
+        <span>{sequenceUnavailable ? (error ? 'Question list unavailable' : 'Loading questions…') : `Question ${index + 1} of ${context.roadmap?.total ?? questions.length}`}</span>
+        {previousHref && !sequenceUnavailable
+          ? <Button asChild variant="outline" size="icon"><Link href={previousHref} aria-label="Previous question">
             <ChevronLeft size={18} aria-hidden="true" />
           </Link></Button>
           : <Button variant="outline" size="icon" aria-label="Previous question" disabled><ChevronLeft size={18} aria-hidden="true" /></Button>}

@@ -34,6 +34,6 @@ export default async function TraderQuestionPage({ params, searchParams }: Quest
         <AccountMenu compact />
       </div>
     </header>
-    <TraderQuestion key={drill.id} drill={drill} context={traderQuestionContext(query)} />
+    <TraderQuestion key={drill.id} drill={drill} context={traderQuestionContext(query, id)} />
   </>
 }

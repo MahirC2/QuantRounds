@@ -85,8 +85,20 @@
 .roadmap-exercises a > svg, .roadmap-completed { flex-shrink: 0; color: var(--roadmap-accent); }
 .roadmap-empty { padding-block: 14px; color: #aebcc8; font-size: 14px; }
 
-.roadmap-paths { margin-bottom: 17px; }
+.roadmap-paths { max-width: 100%; flex-wrap: wrap; margin-bottom: 17px; }
 .roadmap-paths button { padding-inline: 13px; }
+.roadmap-path-count { color: #a9beca; font: 11px var(--font-mono); }
+.roadmap-page { display: block; margin: 9px 15px 9px 31px; }
+.roadmap-page select {
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #344553;
+  border-radius: 6px;
+  background: #161f28;
+  color: #cfdae4;
+  font-size: 12px;
+}
+.roadmap-topic .roadmap-page { margin-inline: 0; }
 .roadmap-flow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 31%);
@@ -190,4 +202,7 @@
   .roadmap-node { min-height: 76px; padding: 8px 4px; }
   .roadmap-node strong { font-size: clamp(11px, 2.8vw, 14px); }
   .roadmap-node-count { font-size: 10px; }
+}
+@media (max-width: 400px) {
+  .roadmap-paths button { gap: 4px; padding-inline: 7px; font-size: 13px; }
 }
