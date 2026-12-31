@@ -56,7 +56,7 @@ test('invalid filters are dropped and sorting never mutates the source', async (
   assert.equal(catalog[0].slug, 'market-data-gap')
 })
 
-test('shared bank filters support unrated trading drills without changing C++ navigation', async () => {
+test('shared bank filters and sorting use Trading difficulty and preserve C++ navigation', async () => {
   const coding = (await readBundledProblems()).map(toSummary)
   const catalog = questionBank(coding)
   assert.deepEqual(catalog.slice(0, 4).map(item => item.track), ['development', 'trading', 'development', 'trading'])
@@ -68,11 +68,18 @@ test('shared bank filters support unrated trading drills without changing C++ na
     attempted: new Set(['trader:without-replacement']),
   }
   const trader = readFilters(new URLSearchParams('track=trading&q=orders&status=Attempted&saved=1&difficulty=Easy'), topics)
-  assert.equal(trader.difficulty, '')
+  assert.equal(trader.difficulty, 'Easy')
   assert.deepEqual(filterProblems(catalog, trader, progress).map(item => item.slug), ['trader:without-replacement'])
+  assert.deepEqual(filterProblems(catalog, { ...trader, difficulty: 'Medium' }, progress), [])
   assert.deepEqual(readFilters(new URLSearchParams(filterQuery(trader)), topics), trader)
+  const sortedTrading = readFilters(new URLSearchParams('track=trading&sort=Difficulty'), topics)
+  assert.equal(sortedTrading.sort, 'Difficulty')
+  assert.deepEqual(filterProblems(traderQuestions, sortedTrading, progress).map(item => item.id),
+    ['without-replacement', 'at-least-one', 'order-capacity', 'cost-adjusted', 'value-of-a-fill', 'short-exposure'])
   const all = readFilters(new URLSearchParams('sort=Difficulty'), topics)
-  assert.deepEqual(filterProblems(catalog, all, progress).slice(-traderQuestions.length), traderQuestions)
+  const sorted = filterProblems(catalog, all, progress)
+  assert.equal(sorted.at(-1)?.difficulty, 'Hard')
+  assert.deepEqual(sorted.filter(item => item.track === 'trading'), filterProblems(traderQuestions, sortedTrading, progress))
   const developer = readFilters(new URLSearchParams('track=development&q=gap'), topics)
   assert.deepEqual(
     filterProblems(catalog, developer, progress).map(({ slug }) => slug),

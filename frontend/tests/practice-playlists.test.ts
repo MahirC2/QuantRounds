@@ -37,10 +37,12 @@ test('existing drill answers advance the trader playlist and a finished market s
 })
 
 test('question navigation preserves bank filters and returns to its entry point', () => {
-  const bank = traderQuestionContext({ from: 'bank', track: 'trading', topic: 'Probability', q: 'order flow', status: 'Unsolved' })
-  assert.equal(bank.backHref, '/problems?track=trading&q=order+flow&topic=Probability&status=Unsolved')
+  const bank = traderQuestionContext({
+    from: 'bank', track: 'trading', topic: 'Probability', q: 'order flow', difficulty: 'Easy', status: 'Unsolved', sort: 'Difficulty',
+  })
+  assert.equal(bank.backHref, '/problems?track=trading&q=order+flow&topic=Probability&difficulty=Easy&status=Unsolved&sort=Difficulty')
   assert.equal(traderQuestionHref('at-least-one', bank.query),
-    '/learn/quant-trader/questions/at-least-one?track=trading&q=order+flow&topic=Probability&status=Unsolved&from=bank')
+    '/learn/quant-trader/questions/at-least-one?track=trading&q=order+flow&topic=Probability&difficulty=Easy&status=Unsolved&sort=Difficulty&from=bank')
   assert.equal(traderQuestionContext({ from: 'playlist' }).backHref, '/learn/playlists/trading-fundamentals')
   assert.equal(traderQuestionContext({ from: 'path' }).backHref, '/learn/quant-trader')
   assert.equal(traderQuestionContext({ from: '//example.com' }).backHref, '/problems?track=trading')

@@ -61,13 +61,13 @@ function BankRow({ question, query, progress, toggleTraderSaved }: {
       <div className="bank-mobile-details">
         <span>{trading ? trackLabels.trading : 'C++'}</span>
         <span>{topic}</span>
-        {!trading && <Difficulty level={question.difficulty} />}
+        <Difficulty level={question.difficulty} />
         <Status value={status} />
       </div>
     </th>
     <td className="bank-detail"><span className="bank-topic">{topic}</span></td>
     <td className="bank-detail"><span className="bank-track" data-track={track}>{trackLabels[track]}</span></td>
-    <td className="bank-detail">{trading ? <span className="bank-unrated">Unrated</span> : <Difficulty level={question.difficulty} />}</td>
+    <td className="bank-detail"><Difficulty level={question.difficulty} /></td>
     <td className="bank-detail"><Status value={status} /></td>
     <td className="bank-bookmark">
       {trading ? <SaveButton title={title} saved={progress.saved.has(slug)} toggleSaved={() => toggleTraderSaved(question.id)} />
@@ -113,9 +113,7 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] | null })
     update({
       track,
       topic: trackTopics.includes(filters.topic) ? filters.topic : '',
-      difficulty: track === 'trading' ? '' : filters.difficulty,
       status: track === 'trading' && filters.status === 'Practiced' ? '' : filters.status,
-      sort: track === 'trading' && filters.sort === 'Difficulty' ? '' : filters.sort,
     })
   }
 
@@ -151,8 +149,8 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] | null })
         </div>
         <Choice label="All topics" options={topics.includes(filters.topic) || !filters.topic ? topics : [...topics, filters.topic]}
           value={filters.topic} change={topic => update({ topic })} />
-        {filters.track !== 'trading' && <Choice label="Difficulty" options={difficulties} value={filters.difficulty}
-          change={difficulty => update({ difficulty })} />}
+        <Choice label="Difficulty" options={difficulties} value={filters.difficulty}
+          change={difficulty => update({ difficulty })} />
         <Choice label="Status" options={filters.track === 'trading' ? tradingStatuses : statuses} value={filters.status}
           change={status => update({ status })} />
         <button type="button" className="bank-saved" aria-pressed={filters.saved} onClick={() => update({ saved: !filters.saved })}>
@@ -168,7 +166,7 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] | null })
     <div className="bank-results">
       <span role="status">{matches.length} of {counts[filters.track]} {counts[filters.track] === 1 ? 'question' : 'questions'}</span>
       {hasFilters && <button type="button" onClick={() => update(null)}><RotateCcw size={13} aria-hidden="true" /> Clear filters</button>}
-      <Choice label="Sort by" options={filters.track === 'trading' ? ['Title'] : ['Title', 'Difficulty']}
+      <Choice label="Sort by" options={['Title', 'Difficulty']}
         value={filters.sort} change={sort => update({ sort })} />
     </div>
 

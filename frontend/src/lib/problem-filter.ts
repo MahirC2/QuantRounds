@@ -14,8 +14,8 @@ export type Filters = {
   sort: string
 }
 
-type FilterableProblem = Pick<ProblemSummary, 'slug' | 'title' | 'summary' | 'topic' | 'position'>
-  & { difficulty?: ProblemSummary['difficulty']; track?: Track }
+type FilterableProblem = Pick<ProblemSummary, 'slug' | 'title' | 'summary' | 'topic' | 'position' | 'difficulty'>
+  & { track?: Track }
 
 export type Progress = { saved: Set<string>; solved: Set<string>; attempted?: Set<string>; practiced?: Set<string> }
 
@@ -39,10 +39,10 @@ export function readFilters(params: Pick<URLSearchParams, 'get'>, topics: string
     track: track === 'development' || track === 'trading' ? track : '',
     q: params.get('q')?.slice(0, 120) ?? '',
     topic: choice('topic', topics),
-    difficulty: trading ? '' : choice('difficulty', difficulties),
+    difficulty: choice('difficulty', difficulties),
     status: trading && params.get('status') === 'Practiced' ? '' : choice('status', statuses),
     saved: params.get('saved') === '1',
-    sort: choice('sort', trading ? ['Title'] : ['Difficulty', 'Title']),
+    sort: choice('sort', ['Difficulty', 'Title']),
   }
 }
 
@@ -76,8 +76,7 @@ export function filterProblems<T extends FilterableProblem>(problems: readonly T
     return terms.every(term => text.includes(term))
   })
   if (filters.sort === 'Difficulty') matches.sort((a, b) =>
-    (a.difficulty ? difficulties.indexOf(a.difficulty) : difficulties.length)
-    - (b.difficulty ? difficulties.indexOf(b.difficulty) : difficulties.length))
+    difficulties.indexOf(a.difficulty) - difficulties.indexOf(b.difficulty))
   if (filters.sort === 'Title') matches.sort((a, b) => a.title.localeCompare(b.title, 'en'))
   return matches
 }

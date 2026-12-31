@@ -8,7 +8,7 @@ import { marketRounds } from '@/lib/market-making'
 import { tradingFundamentalsPlaylist } from '@/lib/practice-playlists'
 import { marketMakingHref, traderDrills, traderModules, traderQuestionHref } from '@/lib/quant-trader'
 import { useTraderProgress } from '@/lib/trader-progress'
-import { QuestionNumber } from './problem-meta'
+import { Difficulty, QuestionNumber } from './problem-meta'
 import { Button } from './ui/button'
 
 export function QuantTraderPath({ query }: { query: string }) {
@@ -51,6 +51,7 @@ export function QuantTraderPath({ query }: { query: string }) {
             <div className="trader-title-row">
               <QuestionNumber track="trading" position={drill.position} />
               <h3>{drill.title}</h3>
+              <Difficulty level={drill.difficulty} />
               {solved.has(drill.id) && <span className="trader-solved"><CheckCircle2 size={15} aria-hidden="true" /> Correct</span>}
             </div>
             <ArrowRight size={17} aria-hidden="true" />

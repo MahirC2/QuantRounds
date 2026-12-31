@@ -10,7 +10,7 @@ import { useAccountProgress } from '@/lib/storage'
 import { traderGrade, type TraderGrade } from '@/lib/trader-grade'
 import { useTraderBookmarks, useTraderProgress } from '@/lib/trader-progress'
 import type { traderQuestionContext } from '@/lib/trader-question-navigation'
-import { QuestionNumber, SaveButton } from './problem-meta'
+import { Difficulty, QuestionNumber, SaveButton } from './problem-meta'
 import { Button } from './ui/button'
 
 export function TraderQuestion({ drill, context }: {
@@ -85,6 +85,7 @@ export function TraderQuestion({ drill, context }: {
         <div className="trading-prompt-meta">
           <QuestionNumber track="trading" position={drill.position} />
           <span className="trading-question-topic">{drill.topic}</span>
+          <Difficulty level={drill.difficulty} />
           {isSolved ? <span className="trading-question-solved"><Check size={14} aria-hidden="true" /> Solved</span>
             : attempted.has(drill.id) && <span className="trading-question-attempted">Attempted</span>}
           <SaveButton title={drill.title} saved={saved.has(drill.id)} toggleSaved={() => toggleSaved(drill.id)} />

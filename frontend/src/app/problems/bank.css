@@ -145,7 +145,6 @@
 }
 .bank-track { background: #142823; color: #a1deca; }
 .bank-track[data-track=trading] { background: #23283a; color: #c1cdff; }
-.bank-unrated { color: #9cabb9; font-size: 13px; }
 .bank-status { display: inline-flex; align-items: center; gap: 5px; color: #a6b4c1; font-size: 12px; white-space: nowrap; }
 .bank-status > span { flex: 0 0 auto; width: 7px; height: 7px; border: 1px solid currentColor; border-radius: 50%; }
 .bank-status[data-status=Solved] { color: #70e5b8; }
