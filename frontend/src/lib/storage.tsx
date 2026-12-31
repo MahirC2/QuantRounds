@@ -156,6 +156,7 @@ export function useProgress(problems: Pick<ProblemSummary, 'slug'>[]) {
     () => state.ready && !state.user ? problems.map(({ slug }) => guestFlags(slug)).join('') : '', () => '')
   const saved = new Set<string>()
   const solved = new Set<string>()
+  const firstAcceptedAt = new Map<string, string>()
   const attempted = new Set<string>()
   const practiced = new Set<string>()
   problems.forEach(({ slug }, i) => {
@@ -163,11 +164,15 @@ export function useProgress(problems: Pick<ProblemSummary, 'slug'>[]) {
     const item = state.items.find(item => item.slug === slug)
     const counts = state.counts.find(item => item.slug === slug)
     if (value & 1 || item?.bookmarked) saved.add(slug)
-    if (value & 2 || counts?.accepted) solved.add(slug)
+    if (value & 2 || counts?.accepted) {
+      solved.add(slug)
+      const time = state.user ? counts?.firstAcceptedAt : read('first-accepted-at:' + slug)
+      if (time) firstAcceptedAt.set(slug, time)
+    }
     if (value & 4 || counts?.attempted) attempted.add(slug)
     if (value & 8 || item?.practiced) practiced.add(slug)
   })
-  return { saved, solved, attempted, practiced }
+  return { saved, solved, attempted, practiced, firstAcceptedAt }
 }
 
 export function useProblemFlags(slug: string) {
@@ -175,7 +180,7 @@ export function useProblemFlags(slug: string) {
   const id = state.user?.id
   const flags = useProgress([{ slug }])
   const saved = flags.saved.has(slug)
-  const change = useCallback((key: 'saved' | 'solved' | 'accepted' | 'attempted', yes: boolean) => {
+  const change = useCallback((key: 'saved' | 'solved' | 'attempted', yes: boolean) => {
     if (!store.snapshot().ready || id !== store.snapshot().user?.id) return
     if (!id) write(key + ':' + slug, yes ? 'yes' : '')
     else if (key === 'saved') store.edit(id, slug, { bookmarked: yes })
@@ -185,7 +190,17 @@ export function useProblemFlags(slug: string) {
   }, [store, id, slug])
   const markPracticed = useCallback(() => change('solved', true), [change])
   const markAttempted = useCallback(() => change('attempted', true), [change])
-  const markAccepted = useCallback(() => change('accepted', true), [change])
+  const markAccepted = useCallback((finishedAt?: string) => {
+    if (!store.snapshot().ready || id !== store.snapshot().user?.id) return
+    if (id) {
+      void store.refresh()
+      return
+    }
+    // A solved flag from an older browser has no date. Repeated solves must not add a monthly gain.
+    if (read('accepted:' + slug) === 'yes') return
+    if (finishedAt) write('first-accepted-at:' + slug, finishedAt)
+    write('accepted:' + slug, 'yes')
+  }, [store, id, slug])
   return {
     saved,
     toggleSaved: () => change('saved', !saved),

@@ -49,7 +49,7 @@ function TrackReceipt({ id, slug, save, onError }: {
           ? changeAnswer(attempt, slug, { submission: { ...previous, view } })
           : attempt
       })
-      if (view.status === 'ACCEPTED') markAccepted()
+      if (view.status === 'ACCEPTED') markAccepted(view.finishedAt)
       else if (!pending(view) && view.status !== 'GRADER_ERROR') markAttempted()
     }).catch(error => {
       if (!task.signal.aborted) onError(id, failureStatus(error))

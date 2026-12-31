@@ -2,12 +2,10 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { Activity, ChartNoAxesColumn, CodeXml, Layers, Network, Radio, Repeat2, X } from 'lucide-react'
+import { Activity, ChartNoAxesColumn, Layers, Network, Radio, Repeat2, X } from 'lucide-react'
 import { learnHref } from '@/lib/learning-path'
 import { roadmapHref } from '@/lib/roadmap-navigation'
-import type { ProblemSummary } from '@/lib/problems'
-import { useAccountProgress, useLocalValue } from '@/lib/storage'
-import { Button } from './ui/button'
+import { useAccountProgress } from '@/lib/storage'
 import { Brand } from './brand'
 import { AccountMenu } from './account-menu'
 
@@ -26,12 +24,10 @@ export function TopicIcon({ topic }: { topic: string }) {
   return <span className="topic-icon" data-color={color} aria-hidden="true"><Icon size={22} strokeWidth={1.8} /></span>
 }
 
-export function Header({ problems, bank = false, dashboard = false, learn = false, roadmap = false }:
-  { problems: ProblemSummary[]; bank?: boolean; dashboard?: boolean; learn?: boolean; roadmap?: boolean }) {
+export function Header({ bank = false, dashboard = false, learn = false, roadmap = false }:
+  { bank?: boolean; dashboard?: boolean; learn?: boolean; roadmap?: boolean }) {
   const { user, syncFailed, retrySync, error, refresh } = useAccountProgress()
   const [expanded, setExpanded] = useState(false)
-  const [last] = useLocalValue('last', '')
-  const selected = problems.find(p => p.slug === last) || problems[0]
   return <><header className="site-header">
     <div className="wrap relative flex h-full items-center justify-between">
       <Brand />
@@ -45,9 +41,6 @@ export function Header({ problems, bank = false, dashboard = false, learn = fals
       </nav>
       <div className="header-actions">
         <AccountMenu />
-        {selected && <Button asChild variant="outline" className="editor-link"><Link href={'/problems/' + selected.slug}>
-          <CodeXml size={17} /> Open editor
-        </Link></Button>}
       </div>
       <button className="menu-toggle" aria-expanded={expanded} aria-controls="site-nav" aria-label={expanded ? 'Close menu' : 'Open menu'} onClick={() => setExpanded(!expanded)}>
         {expanded ? <X size={23} /> : <svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" strokeWidth="1.7"><path d="M2 7h18M2 15h18"/></svg>}

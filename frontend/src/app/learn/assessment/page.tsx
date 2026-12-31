@@ -26,7 +26,7 @@ export default async function AssessmentPage() {
     .filter(problem => problem !== undefined)
 
   return <>
-    <Header problems={catalog ?? []} learn />
+    <Header learn />
     <main>
       {problems.length === assessmentSlugs.length ? <CodingAssessment problems={problems} /> : <BankNotice unavailable />}
     </main>

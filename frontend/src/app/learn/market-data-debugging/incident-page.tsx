@@ -34,7 +34,7 @@ export async function DebuggingIncidentPage({ slug, searchParams }: {
       ? { href: debuggingIncidents[marketDataRecoveryDebuggingSlug].href, title: recovery.title } : undefined
 
   return <>
-    <Header problems={problems ?? []} learn />
+    <Header learn />
     <main>{problems && problem
       ? <MarketDataDebugging key={slug} slug={slug} title={problem.title} starter={problem.starter}
         reference={problem.reference} previous={previous} next={next} recoveryPlaylist={recoveryPlaylist} />

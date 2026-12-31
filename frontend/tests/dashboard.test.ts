@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { calendar, gradingStats, overview, skillProfile } from '../src/lib/dashboard'
+import { calendar, developerRating, gradingStats, overview, skillProfile } from '../src/lib/dashboard'
 import { filterProblems, filterQuery, readFilters } from '../src/lib/problem-filter'
 import type { ProblemSummary } from '../src/lib/problems'
 
@@ -82,4 +82,24 @@ test('the skill profile counts published coding solutions and completed trading 
     { label: 'Debugging', total: 1, completed: 1 },
     { label: 'Performance', total: 1, completed: 0 },
   ])
+})
+
+test('the developer rating credits first accepts once and uses the UTC calendar month', () => {
+  const problems: ProblemSummary[] = [
+    bank[0],
+    { ...bank[1], difficulty: 'Medium' },
+    { ...bank[2], difficulty: 'Hard' },
+    bank[3],
+  ]
+  const solved = new Set(['first', 'second', 'third', 'unpublished'])
+  const firstAcceptedAt = new Map([
+    ['first', '2026-02-28T23:45:00Z'],
+    ['second', '2026-03-01T00:15:00Z'],
+    ['unpublished', '2026-03-05T12:00:00Z'],
+    ['fourth', '2026-03-05T12:00:00Z'],
+  ])
+  assert.deepEqual(developerRating(problems, solved, firstAcceptedAt, new Date('2026-03-05T13:00:00Z')),
+    { rating: 1125, gainedThisMonth: 40 })
+  assert.deepEqual(developerRating(problems, solved, firstAcceptedAt, new Date('2026-04-01T00:00:00Z')),
+    { rating: 1125, gainedThisMonth: 0 })
 })

@@ -14,7 +14,7 @@ export default async function LearnPage() {
   await connection()
   const problems = await getCatalog()
   return <>
-    <Header problems={problems ?? []} learn />
+    <Header learn />
     <main className="wrap learning-path"><LearnHub catalog={problems} /></main>
   </>
 }

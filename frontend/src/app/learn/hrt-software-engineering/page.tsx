@@ -15,7 +15,7 @@ export default async function HrtPrepPage() {
   await connection()
   const problems = await getCatalog()
   return <>
-    <Header problems={problems ?? []} learn />
+    <Header learn />
     <main>
       {problems ? <HrtPrepGuide sections={hrtPrepSections(problems)} /> : <BankNotice unavailable />}
     </main>

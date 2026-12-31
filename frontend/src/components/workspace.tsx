@@ -121,7 +121,7 @@ function EditorSession({ problem, problems, owner }: WorkspaceProps & { owner: s
     const view = submission.attempt?.view
     if (!view || pending(view) || view.id === recorded.current || view.status === 'GRADER_ERROR') return
     recorded.current = view.id
-    if (view.status === 'ACCEPTED') markAccepted()
+    if (view.status === 'ACCEPTED') markAccepted(view.finishedAt)
     else markAttempted()
   }, [submission.attempt, markAccepted, markAttempted])
 

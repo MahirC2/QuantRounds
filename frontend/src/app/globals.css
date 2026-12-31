@@ -26,7 +26,7 @@
 .site-header nav { display: flex; gap: clamp(14px, 2.35vw, 32px); color: #b5bdc6; font-size: 14px; font-weight: 500; }
 .site-header nav a { transition: color .2s; }
 .site-header nav a:hover, .site-header nav a[aria-current] { color: var(--color-primary); }
-.header-actions { display: flex; align-items: center; gap: 12px; }
+.header-actions { display: flex; align-items: center; }
 .account-button { color: #c7cfd7; padding-inline: 10px; }
 .menu-toggle { display: none; }
 
@@ -50,7 +50,6 @@ section#problems { padding-top: 43px; }
   .wrap { width: 91%; }
 }
 @media (max-width: 890px) {
-  .header-actions { gap: 6px; }
   .account-button > span:nth-child(2) { display: none; }
   .account-button { width: 34px; padding-inline: 0; }
   .site-header nav { gap: 14px; }
@@ -65,7 +64,6 @@ section#problems { padding-top: 43px; }
   }
   .site-header nav a { padding-block: 13px; }
   .header-actions { margin-left: auto; }
-  .editor-link { height: 35px; font-size: 13px; padding-inline: 12px; }
   .menu-toggle { display: grid; place-items: center; width: 32px; height: 40px; margin-left: 12px; }
   .wrap { width: 89%; }
   .section-pad { padding-block: 38px 48px; }
@@ -76,13 +74,7 @@ section#problems { padding-top: 43px; }
   .site-header img { width: 28px; }
 }
 @media (max-width: 405px) {
-  .header-actions { gap: 2px; }
-  .editor-link { padding-inline: 8px; font-size: 12px; }
-  .editor-link svg { display: none; }
   .menu-toggle { margin-left: 6px; }
-}
-@media (max-width: 355px) {
-  .header-actions .editor-link { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

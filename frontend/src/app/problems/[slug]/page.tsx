@@ -18,7 +18,7 @@ export default async function ProblemPage({ params }: Props) {
   const [problems, problem] = await Promise.all([getCatalog(), getProblem(slug)])
   if (problem === undefined) notFound()
   if (!problems || !problem) return <>
-    <Header problems={problems ?? []} />
+    <Header />
     <main><BankNotice unavailable /></main>
   </>
   if (!problems.some(item => item.slug === slug)) notFound()

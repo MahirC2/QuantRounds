@@ -22,7 +22,7 @@ export default async function QuantDeveloperPage() {
     return problem ? [{ ...problem, href: debuggingIncidents[slug].href }] : []
   })
   return <>
-    <Header problems={problems ?? []} learn />
+    <Header learn />
     <main>
       {problems ? <QuantDeveloperPath modules={pathModules(problems)}
         capstone={problems.find(problem => problem.slug === marketDataCapstoneSlug)}

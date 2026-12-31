@@ -14,6 +14,7 @@ export type ProgressCount = {
   attempted: number
   accepted: number
   lastSubmittedAt: string
+  firstAcceptedAt?: string
 }
 
 export type ActivityDay = { date: string; count: number }
@@ -63,9 +64,11 @@ export function progressPayload(value: unknown): ProgressPayload | undefined {
   }
   for (const row of raw.counts) {
     if (!row || !slugValue(row.slug) || !timestamp(row.lastSubmittedAt)) return
-    const { slug, attempted, accepted, lastSubmittedAt } = row
+    const { slug, attempted, accepted, lastSubmittedAt, firstAcceptedAt } = row
     if (!Number.isSafeInteger(attempted) || !Number.isSafeInteger(accepted) || accepted < 0 || attempted < accepted) return
-    counts.push({ slug, attempted, accepted, lastSubmittedAt })
+    const count: ProgressCount = { slug, attempted, accepted, lastSubmittedAt }
+    if (accepted > 0 && timestamp(firstAcceptedAt)) count.firstAcceptedAt = firstAcceptedAt
+    counts.push(count)
   }
   for (const row of raw.activity) {
     if (!row || !timestamp(row.date) || !/^\d{4}-\d\d-\d\d$/.test(row.date)) return

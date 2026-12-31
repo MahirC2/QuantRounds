@@ -16,7 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 class ProgressStore {
     record Item(String slug, String draft, boolean bookmarked, boolean practiced, long revision,
                 OffsetDateTime updatedAt) {}
-    record Counts(String slug, long attempted, long accepted, OffsetDateTime lastSubmittedAt) {}
+    record Counts(String slug, long attempted, long accepted, OffsetDateTime lastSubmittedAt,
+                  OffsetDateTime firstAcceptedAt) {}
     record Day(LocalDate date, long count) {}
     record Progress(UUID accountId, List<Item> items, List<Counts> counts, List<Day> activity) {}
     record Changes(long revision, boolean hasDraft, String draft, Boolean bookmarked, Boolean practiced) {}
@@ -39,7 +40,8 @@ class ProgressStore {
         var counts = jdbc.sql("""
                 SELECT slug, count(*) AS attempted,
                        count(*) FILTER (WHERE status = 'ACCEPTED') AS accepted,
-                       max(created_at) AS last_submitted_at
+                       max(created_at) AS last_submitted_at,
+                       min(finished_at) FILTER (WHERE status = 'ACCEPTED') AS first_accepted_at
                 FROM submissions
                 WHERE account_id = ? AND finished_at IS NOT NULL AND status <> 'GRADER_ERROR'
                 GROUP BY slug ORDER BY slug

@@ -17,6 +17,7 @@ export type Submission = {
   total: number
   timeMs?: number
   memoryKiB?: number
+  finishedAt?: string
   benchmark?: Benchmark
 }
 
@@ -28,7 +29,7 @@ export function hasMetrics(view: Submission) {
 // grader responses, diagnostics, or private test data through this endpoint.
 export function submissionView(payload: unknown): Submission | undefined {
   if (!payload || typeof payload !== 'object') return
-  const { id, slug, status, passed, total, timeMs, memoryKiB, benchmark } = payload as Submission
+  const { id, slug, status, passed, total, timeMs, memoryKiB, benchmark, finishedAt } = payload as Submission
   if (typeof id !== 'string' || !submissionId.test(id) || typeof slug !== 'string' || !problemSlug.test(slug)) return
   if (!statuses.includes(status) || !Number.isSafeInteger(passed) || !Number.isSafeInteger(total)
     || passed < 0 || total <= 0 || passed > total || (status === 'ACCEPTED' && passed !== total)) return
@@ -41,6 +42,9 @@ export function submissionView(payload: unknown): Submission | undefined {
   }
   if (typeof memoryKiB === 'number' && Number.isInteger(memoryKiB) && memoryKiB >= 0 && memoryKiB <= 1_048_576) {
     result.memoryKiB = memoryKiB
+  }
+  if (status === 'ACCEPTED' && typeof finishedAt === 'string' && Number.isFinite(Date.parse(finishedAt))) {
+    result.finishedAt = finishedAt
   }
   if (status === 'ACCEPTED' && slug === orderBookPerformanceSlug && total === 13) {
     const comparison = benchmarkView(benchmark)

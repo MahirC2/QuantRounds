@@ -2,6 +2,7 @@ package com.quantrounds.submission;
 
 import java.math.BigDecimal;
 import java.sql.Types;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,7 +25,7 @@ class SubmissionQueue {
     }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record View(UUID id, String slug, Status status, int passed, int total, BigDecimal timeMs, Integer memoryKiB,
-                @JsonIgnore String benchmarkSamples) {
+                OffsetDateTime finishedAt, @JsonIgnore String benchmarkSamples) {
         @JsonProperty("benchmark")
         public BenchmarkResult benchmark() {
             return benchmarkSamples == null ? null : BenchmarkResult.parse(benchmarkSamples.lines().toList());
@@ -62,7 +63,7 @@ class SubmissionQueue {
         return jdbc.sql("""
                 INSERT INTO submissions(id, slug, account_id, guest_id, source, program, expected, total, benchmark_requested)
                 VALUES (:id, :slug, :account, :guest, :source, :program, :expected, :total, :benchmark)
-                RETURNING id, slug, status, passed, total, time_ms, memory_kib AS "memoryKiB", benchmark_samples
+                RETURNING id, slug, status, passed, total, time_ms, memory_kib AS "memoryKiB", finished_at, benchmark_samples
                 """).param("id", UUID.randomUUID()).param("slug", slug)
                 .param("account", owner.accountId(), Types.OTHER).param("guest", owner.guestId(), Types.OTHER)
                 .param("source", owner.accountId() == null ? null : source, Types.VARCHAR)
@@ -72,7 +73,9 @@ class SubmissionQueue {
 
     Optional<View> find(UUID id, Owner owner) {
         return jdbc.sql("""
-                SELECT id, slug, status, passed, total, time_ms, memory_kib AS "memoryKiB", benchmark_samples FROM submissions
+                SELECT id, slug, status, passed, total, time_ms, memory_kib AS "memoryKiB",
+                       CASE WHEN status = 'ACCEPTED' THEN finished_at END AS finished_at, benchmark_samples
+                FROM submissions
                 WHERE id = :id AND COALESCE(account_id, guest_id) = :owner
                   AND (account_id IS NOT NULL) = :signedIn
                 """).param("id", id).param("owner", owner.id()).param("signedIn", owner.accountId() != null)

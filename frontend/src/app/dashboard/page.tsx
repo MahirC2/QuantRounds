@@ -11,7 +11,7 @@ export default async function DashboardPage() {
   await connection()
   const problems = await getCatalog()
   return <>
-    <Header problems={problems ?? []} dashboard />
+    <Header dashboard />
     <main>
       {problems?.length ? <Dashboard problems={problems} /> : <BankNotice unavailable={problems === null} />}
     </main>

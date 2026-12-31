@@ -13,7 +13,7 @@ export default async function BankPage() {
   await connection()
   const problems = await getCatalog()
   return <>
-    <Header problems={problems ?? []} bank />
+    <Header bank />
     <main>
       <ProblemBank problems={problems} />
     </main>

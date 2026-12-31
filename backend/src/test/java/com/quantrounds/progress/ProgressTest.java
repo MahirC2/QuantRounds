@@ -160,6 +160,8 @@ class ProgressTest {
     @Test
     void statsUseOnlyGradedResultsAndUtcCreationDays() throws Exception {
         UUID legacy = recordResult(owner, SLUG, "ACCEPTED", FIRST);
+        jdbc.sql("UPDATE submissions SET finished_at = created_at + interval '2 minutes' WHERE id = ?")
+                .param(legacy).update();
         recordResult(owner, SLUG, "COMPILATION_ERROR", FIRST.plusHours(1));
         recordResult(owner, SLUG, "ACCEPTED", FIRST.plusDays(1));
         recordResult(owner, SLUG, "GRADER_ERROR", FIRST.plusDays(2));
@@ -174,6 +176,7 @@ class ProgressTest {
                 .andExpect(jsonPath("$.counts[0].attempted").value(3))
                 .andExpect(jsonPath("$.counts[0].accepted").value(2))
                 .andExpect(jsonPath("$.counts[0].lastSubmittedAt").value("2026-01-03T01:00:00Z"))
+                .andExpect(jsonPath("$.counts[0].firstAcceptedAt").value("2026-01-02T01:02:00Z"))
                 .andExpect(jsonPath("$.activity", hasSize(2)))
                 .andExpect(jsonPath("$.activity[0].date").value("2026-01-02"))
                 .andExpect(jsonPath("$.activity[0].count").value(2))

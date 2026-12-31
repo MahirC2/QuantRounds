@@ -1,10 +1,11 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import type { skillProfile } from '@/lib/dashboard'
+import type { developerRating, skillProfile } from '@/lib/dashboard'
 
 const size = 320
 const radius = 90
+const formatPoints = new Intl.NumberFormat('en-US')
 
 function point(index: number, fraction: number) {
   const angle = (index * Math.PI) / 3 - Math.PI / 2
@@ -14,7 +15,9 @@ function point(index: number, fraction: number) {
   }
 }
 
-export function SkillProfile({ skills }: { skills: ReturnType<typeof skillProfile> }) {
+export function SkillProfile({ skills, rating, guest }: {
+  skills: ReturnType<typeof skillProfile>; rating: ReturnType<typeof developerRating>; guest: boolean
+}) {
   const surface = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const context = surface.current?.getContext('2d')
@@ -61,7 +64,18 @@ export function SkillProfile({ skills }: { skills: ReturnType<typeof skillProfil
 
   return <section className="dash-panel dash-profile" aria-labelledby="skill-profile-heading">
     <h2 id="skill-profile-heading">Skill profile</h2>
-    <p>See your progress across C++ and Trading practice.</p>
+    <dl className="dash-rating">
+      <div>
+        <dt>Quant Developer rating</dt>
+        <dd className="dash-rating-value">{formatPoints.format(rating.rating)}</dd>
+      </div>
+      <div>
+        <dt className="sr-only">Rating gain</dt>
+        <dd className="dash-rating-gain" data-positive={rating.gainedThisMonth > 0}>
+          +{formatPoints.format(rating.gainedThisMonth)} this month
+        </dd>
+      </div>
+    </dl>
     <figure className="skill-radar" aria-label="Exercise completion by skill">
       <canvas ref={surface} width={size * 2} height={size * 2} aria-hidden="true" />
       <dl>
@@ -75,5 +89,10 @@ export function SkillProfile({ skills }: { skills: ReturnType<typeof skillProfil
       </dl>
     </figure>
     <p className="dash-profile-caption">Each axis shows the share of published exercises completed. Some exercises count toward multiple skills.</p>
+    <details className="dash-rating-details">
+      <summary>How the rating works</summary>
+      <p>Start at 1,000. Your first accepted solution to each published C++ problem earns 25 points for Easy, 40 for Medium, or 60 for Hard.</p>
+      <p>Monthly gains use first acceptance dates in UTC.{guest && ' Guest acceptance dates are saved in this browser.'}</p>
+    </details>
   </section>
 }

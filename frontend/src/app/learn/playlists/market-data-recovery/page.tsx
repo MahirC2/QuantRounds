@@ -12,7 +12,7 @@ export default async function MarketDataRecoveryPage() {
   await connection()
   const problems = await getCatalog()
   return <>
-    <Header problems={problems ?? []} learn />
+    <Header learn />
     <main className="wrap learning-path"><MarketDataRecoveryPlaylist catalog={problems} /></main>
   </>
 }

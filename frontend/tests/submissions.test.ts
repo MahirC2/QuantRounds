@@ -173,3 +173,11 @@ test('personal best uses the paired baseline and ignores unrankable and invalid 
   assert.equal(bestPairedLatency('invalid', { baselineNs: 0, candidateNs: 0 }), undefined)
   assert.deepEqual(bestPairedLatency('{"baselineNs":10,"candidateNs":-1}', previous), previous)
 })
+
+test('the submission response keeps a valid finish time for accepted work', () => {
+  const verdict = { ...queued, status: 'ACCEPTED', passed: queued.total }
+  const finishedAt = '2026-03-01T00:00:00Z'
+  assert.equal(submissionView({ ...verdict, finishedAt })?.finishedAt, finishedAt)
+  assert.equal(submissionView({ ...verdict, finishedAt: 'invalid' })?.finishedAt, undefined)
+  assert.equal(submissionView({ ...verdict, status: 'WRONG_ANSWER', finishedAt })?.finishedAt, undefined)
+})

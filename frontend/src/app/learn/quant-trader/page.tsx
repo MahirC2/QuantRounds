@@ -5,7 +5,6 @@ import { Header } from '@/components/catalog'
 import { QuantTraderPath } from '@/components/trader-drills'
 import { learnHref } from '@/lib/learning-path'
 import { traderQuestionContext } from '@/lib/trader-question-navigation'
-import { getCatalog } from '@/lib/problem-source'
 import '../path.css'
 import './trader.css'
 
@@ -18,11 +17,11 @@ export default async function QuantTraderPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   await connection()
-  const [problems, query] = await Promise.all([getCatalog(), searchParams])
+  const query = await searchParams
   const context = traderQuestionContext(query)
   const bankHref = context.filters ? context.backHref : undefined
   return <>
-    <Header problems={problems ?? []} learn />
+    <Header learn />
     <main className="wrap learning-path trader-page">
       <Link href={bankHref ?? learnHref} className="path-related path-back">
         <ArrowLeft size={15} aria-hidden="true" /> {bankHref ? 'Question bank' : 'Learn'}

@@ -38,7 +38,7 @@ export default async function PerformanceLabPage() {
   if (problems && !exercise) notFound()
 
   return <>
-    <Header problems={problems ?? []} learn />
+    <Header learn />
     <main>{exercise ? <div className="wrap learning-path">
       <Link href={pathHref} className="path-related path-back">
         <ArrowLeft size={15} aria-hidden="true" /> Quant Developer Path

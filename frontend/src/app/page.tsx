@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { connection } from 'next/server'
 import { ArrowRight, ChartCandlestick, ChevronDown, CodeXml, Compass, RotateCcw } from 'lucide-react'
 import { Brand } from '@/components/brand'
 import { Header } from '@/components/catalog'
@@ -7,7 +6,6 @@ import { learnHref, pathHref } from '@/lib/learning-path'
 import { marketRounds } from '@/lib/market-making'
 import { performanceLabHref } from '@/lib/performance-lab'
 import { marketDataRecoveryPlaylist, tradingFundamentalsPlaylist } from '@/lib/practice-playlists'
-import { getCatalog } from '@/lib/problem-source'
 import { marketMakingHref, quantTraderHref } from '@/lib/quant-trader'
 import styles from './home.module.css'
 
@@ -96,12 +94,10 @@ function RoleChoices() {
   </div>
 }
 
-export default async function Home() {
-  await connection()
-  const problems = await getCatalog()
+export default function Home() {
 
   return <>
-    <Header problems={problems ?? []} />
+    <Header />
     <main>
       <section className={styles.hero} aria-labelledby="home-title">
         <div className={`wrap ${styles.heroLayout}`}>

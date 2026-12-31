@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Bookmark, ChevronDown, ChevronRight, CloudUpload, Flame, LoaderCircle, Monitor } from 'lucide-react'
-import { calendar, gradingStats, overview, skillProfile } from '@/lib/dashboard'
+import { calendar, developerRating, gradingStats, overview, skillProfile } from '@/lib/dashboard'
 import { pathHref, pathModules, pathProblemHref, quantDeveloperProgress } from '@/lib/learning-path'
 import { marketDataCapstoneSlug } from '@/lib/market-data-replay'
 import { filterQuery } from '@/lib/problem-filter'
@@ -45,13 +45,8 @@ function Breakdown({ totals, total }: { totals: Totals; total: number }) {
   </section>
 }
 
-function Activity() {
+function Activity({ now }: { now: Date }) {
   const { counts, activity } = useAccountProgress()
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 60_000)
-    return () => clearInterval(timer)
-  }, [])
   const { submissions, accepted, rate } = gradingStats(counts)
   const { days, streak } = calendar(activity, now)
   const [focus, setFocus] = useState<number>()
@@ -170,7 +165,13 @@ function ImportDrafts({ problems }: Props) {
 
 function Personal({ problems }: Props) {
   const { user, items, status, counts, refresh } = useAccountProgress()
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60_000)
+    return () => clearInterval(timer)
+  }, [])
   const progress = useProgress(problems)
+  const rating = developerRating(problems, progress.solved, progress.firstAcceptedAt, now)
   const trading = useTraderProgress()
   const skills = skillProfile(problems, progress.solved, trading.solved)
   const [last] = useLocalValue('last', '')
@@ -213,29 +214,27 @@ function Personal({ problems }: Props) {
     </section>}
     <div className="dash-overview">
       <Breakdown totals={totals} total={problems.length}/>
-      {user ? <Activity/> : <GuestPractice next={next} returning={!!resume}/>}
+      <SkillProfile skills={skills} rating={rating} guest={!user} />
+      {user ? <Activity now={now} /> : <GuestPractice next={next} returning={!!resume} />}
     </div>
-    <div className="dash-skills">
-      <SkillProfile skills={skills} />
-      <section aria-labelledby="topic-heading">
-        <div className="dash-section-heading">
-          <h2 id="topic-heading">Progress by topic</h2>
-          <Link className="dash-shortcut" href="/problems">Problem bank <ArrowUpRight size={16}/></Link>
-        </div>
-        <div className="dash-topics">
-          {topics.map(({ topic, total, solved }) => <Link key={topic} href={'/problems' + filterQuery({ topic, track: 'development' })}>
-            <TopicIcon topic={topic}/>
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <h3>{topic}</h3>
-                <span>{solved} / {total} <span className="sr-only">solved</span></span>
-              </div>
-              <span className="topic-bar"><span style={{ width: solved / total * 100 + '%' }}/></span>
+    <section aria-labelledby="topic-heading">
+      <div className="dash-section-heading">
+        <h2 id="topic-heading">Progress by topic</h2>
+        <Link className="dash-shortcut" href="/problems">Problem bank <ArrowUpRight size={16}/></Link>
+      </div>
+      <div className="dash-topics">
+        {topics.map(({ topic, total, solved }) => <Link key={topic} href={'/problems' + filterQuery({ topic, track: 'development' })}>
+          <TopicIcon topic={topic}/>
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <h3>{topic}</h3>
+              <span>{solved} / {total} <span className="sr-only">solved</span></span>
             </div>
-          </Link>)}
-        </div>
-      </section>
-    </div>
+            <span className="topic-bar"><span style={{ width: solved / total * 100 + '%' }}/></span>
+          </div>
+        </Link>)}
+      </div>
+    </section>
     {user && !!drafts.length && <section aria-labelledby="draft-heading">
       <div className="dash-section-heading"><h2 id="draft-heading">Your drafts</h2></div>
       <div className="dash-drafts">

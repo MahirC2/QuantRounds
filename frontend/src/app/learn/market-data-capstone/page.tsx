@@ -20,7 +20,7 @@ export default async function MarketDataCapstonePage({ searchParams }: { searchP
   const [problems, params] = await Promise.all([getCatalog(), searchParams])
   if (problems && !problems.some(problem => problem.slug === marketDataCapstoneSlug)) notFound()
   return <>
-    <Header problems={problems ?? []} learn />
+    <Header learn />
     <main>{problems ? <MarketDataCapstone debuggingAvailable={problems.some(problem => problem.slug === marketDataDebuggingSlug)}
       recoveryPlaylist={params.path === marketDataRecoveryId} />
       : <BankNotice unavailable />}</main>

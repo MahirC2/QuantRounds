@@ -13,7 +13,7 @@ export default async function RoadmapPage() {
   await connection()
   const catalog = await getCatalog()
   return <>
-    <Header problems={catalog ?? []} roadmap />
+    <Header roadmap />
     <main className="wrap roadmap"><LearnerRoadmap catalog={catalog} /></main>
   </>
 }

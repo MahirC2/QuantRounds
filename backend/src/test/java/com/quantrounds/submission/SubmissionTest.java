@@ -266,6 +266,7 @@ class SubmissionTest {
             assertThat(polls.get()).isEqualTo(2);
             assertThat(query.get()).isEqualTo("base64_encoded=true&fields=status,stdout,time,memory");
             mvc.perform(get(URL + "/" + id).session(session)).andExpect(jsonPath("$.status").value("ACCEPTED"))
+                    .andExpect(jsonPath("$.finishedAt").isString())
                     .andExpect(jsonPath("$.passed").value(12)).andExpect(jsonPath("$.timeMs").value(3.125))
                     .andExpect(jsonPath("$.memoryKiB").value(4560)).andExpect(jsonPath("$.stderr").doesNotExist())
                     .andExpect(jsonPath("$.stdout").doesNotExist()).andExpect(jsonPath("$.token").doesNotExist());
