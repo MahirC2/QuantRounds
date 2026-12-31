@@ -11,21 +11,23 @@ import { performanceLabHref } from '@/lib/performance-lab'
 import { marketDataRecoveryPlaylist } from '@/lib/practice-playlists'
 import { statusOf, type Progress } from '@/lib/problem-filter'
 import type { ProblemSummary } from '@/lib/problems'
+import { roadmapViewHref } from '@/lib/roadmap-navigation'
 import { useAccountProgress, useProgress } from '@/lib/storage'
 import { TopicIcon } from './catalog'
 import { Difficulty, QuestionNumber } from './problem-meta'
 import { Button } from './ui/button'
 
-export function PracticeProgress({ summary, ready, error, sequence, completion = 'Path complete' }: {
+export function PracticeProgress({ summary, ready, error, sequence, heading = 'Your progress', completion = 'Path complete' }: {
   summary: ReturnType<typeof pathProgress>
   ready: boolean
   error: boolean
   sequence?: string
+  heading?: string
   completion?: string
 }) {
   return <div className="path-progress">
     <div className="path-progress-heading">
-      <h2>Your progress</h2>
+      <h2>{heading}</h2>
       {ready && !error && summary.total > 0 && <span>{summary.solved} / {summary.total} solved</span>}
     </div>
     {!ready ? <p role="status">Loading progress…</p>
@@ -107,6 +109,9 @@ export function QuantDeveloperPath({ modules, capstone, debugging, performanceAv
         <h1 id="path-title">Quant Developer Path</h1>
         <p>Learn how trading systems handle data, manage orders, and respond under tight latency constraints. Apply each lesson in the C++ editor.</p>
         <div className="flex flex-wrap gap-x-5">
+          <Link href={roadmapViewHref('tree', 'development')} className="path-related">
+            Full Developer roadmap <ArrowRight size={15} aria-hidden="true" />
+          </Link>
           <Link href={assessmentHref} className="path-related">
             Timed coding assessment <ArrowRight size={15} aria-hidden="true" />
           </Link>
@@ -121,7 +126,7 @@ export function QuantDeveloperPath({ modules, capstone, debugging, performanceAv
           </Link>
         </div>
       </div>
-      <PracticeProgress summary={quantDeveloperProgress(modules, capstone, progress.solved)} ready={ready} error={error} />
+      <PracticeProgress heading="Lesson progress" summary={quantDeveloperProgress(modules, capstone, progress.solved)} ready={ready} error={error} />
     </section>
     <PracticeJumpLinks modules={capstone ? [...modules, { id: 'path-capstone', title: capstone.title }] : modules} />
     {modules.map(({ lesson, ...section }) => <PracticeModule key={section.id} {...section}

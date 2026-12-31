@@ -96,7 +96,7 @@ export function SkillProfile({ skills, developer, trader, guest }: {
     <p className="dash-profile-caption">Each axis shows the share of published exercises completed. Some exercises count toward multiple skills.</p>
     <details className="dash-rating-details">
       <summary>How ratings work</summary>
-      <p>Both ratings start at 1,000. Your first accepted solution to each published C++ problem earns 25 Developer points for Easy, 40 for Medium, or 60 for Hard.</p>
+      <p>Both ratings start at zero. Your first accepted solution to each published C++ problem earns 25 Developer points for Easy, 40 for Medium, or 60 for Hard.</p>
       <p>Each Trading question earns 25 Trader points the first time your answer is graded correct.</p>
       <p>Monthly gains use grading dates in UTC.{guest && ' Guest results are saved in this browser.'}</p>
     </details>

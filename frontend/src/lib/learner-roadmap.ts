@@ -93,3 +93,7 @@ export function roadmapSequence(track: RoadmapTrack) {
   return track.stages.flatMap(stage => stage.exercises.map((exercise, index) =>
     ({ ...exercise, stage: stage.id, page: 1 + Math.floor(index / roadmapPageSize) })))
 }
+
+export function roadmapQuestions(track: RoadmapTrack) {
+  return roadmapSequence(track).filter(exercise => exercise.slug !== marketMakingId)
+}

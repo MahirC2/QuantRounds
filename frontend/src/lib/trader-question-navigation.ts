@@ -1,5 +1,5 @@
 import { filterQuery, readFilters, topicsOf } from './problem-filter'
-import { roadmapSequence, tradingRoadmap } from './learner-roadmap'
+import { roadmapQuestions, tradingRoadmap } from './learner-roadmap'
 import { tradingFundamentalsPlaylist } from './practice-playlists'
 import { traderQuestions } from './question-bank'
 import { roadmapPage, roadmapQuestionQuery, roadmapStage, roadmapTrack, roadmapView, roadmapViewHref } from './roadmap-navigation'
@@ -9,7 +9,7 @@ export function traderBankQuery(query: string) {
   return query + (query ? '&' : '?') + 'from=bank'
 }
 
-const roadmapDrills = roadmapSequence(tradingRoadmap).filter(exercise => exercise.position !== undefined)
+const roadmapDrills = roadmapQuestions(tradingRoadmap)
 
 export function traderQuestionContext(query: Record<string, string | string[] | undefined>, id?: string) {
   const params = new URLSearchParams(Object.entries(query).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))

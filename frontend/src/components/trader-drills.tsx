@@ -7,6 +7,7 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import { marketRounds } from '@/lib/market-making'
 import { tradingFundamentalsPlaylist } from '@/lib/practice-playlists'
 import { marketMakingHref, traderFundamentals, traderModules, traderQuestionHref } from '@/lib/quant-trader'
+import { roadmapViewHref } from '@/lib/roadmap-navigation'
 import { useTraderProgress } from '@/lib/trader-progress'
 import { Difficulty, QuestionNumber } from './problem-meta'
 import { Button } from './ui/button'
@@ -28,6 +29,9 @@ export function QuantTraderPath({ query }: { query: string }) {
         <h1 id="quant-trader-title">Quant Trader Path</h1>
         <p>Practice calculating odds, valuing a fill, and sizing a trade. Then quote a two-sided market through a sell-off and a rebound.</p>
         <div className="flex flex-wrap gap-x-5">
+          <Link href={roadmapViewHref('tree', 'trading')} className="path-related">
+            Full Trading roadmap <ArrowRight size={15} aria-hidden="true" />
+          </Link>
           <Link href={tradingFundamentalsPlaylist.href} className="path-related">
             Trading Fundamentals playlist <ArrowRight size={15} aria-hidden="true" />
           </Link>
@@ -38,7 +42,7 @@ export function QuantTraderPath({ query }: { query: string }) {
       </div>
       <div className="path-progress">
         <div className="path-progress-heading">
-          <h2>Drill progress</h2><span>{count} / {traderFundamentals.length} correct</span>
+          <h2>Fundamentals progress</h2><span>{count} / {traderFundamentals.length} correct</span>
         </div>
         <progress value={count} max={traderFundamentals.length} aria-label="Trader drills answered correctly" />
         <p>Set your prices and sizes in a {marketRounds}-round synthetic market. Review the fills and exposure each choice creates.</p>

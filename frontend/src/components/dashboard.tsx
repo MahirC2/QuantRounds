@@ -3,13 +3,15 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Bookmark, ChevronDown, ChevronRight, CloudUpload, Flame, LoaderCircle, Monitor } from 'lucide-react'
-import { calendar, developerRating, gradingStats, overview, skillProfile, traderRating } from '@/lib/dashboard'
-import { pathHref, pathModules, pathProblemHref, quantDeveloperProgress } from '@/lib/learning-path'
-import { marketDataCapstoneSlug } from '@/lib/market-data-replay'
-import { filterQuery } from '@/lib/problem-filter'
+import { bankOverview, calendar, developerRating, gradingStats, skillProfile, traderRating } from '@/lib/dashboard'
+import { exerciseProgress } from '@/lib/learning-path'
+import { developmentRoadmap, roadmapQuestions } from '@/lib/learner-roadmap'
+import { filterQuery, type Track } from '@/lib/problem-filter'
 import type { ProblemSummary } from '@/lib/problems'
+import { traderQuestionProgress } from '@/lib/question-bank'
+import { roadmapQuestionQuery, roadmapViewHref } from '@/lib/roadmap-navigation'
 import { useAccountProgress, useLocalValue, useProgress } from '@/lib/storage'
-import { useTraderProgress } from '@/lib/trader-progress'
+import { useTraderBookmarks, useTraderProgress } from '@/lib/trader-progress'
 import { AccountMenu } from './account-menu'
 import { TopicIcon } from './catalog'
 import { saveLabels } from './draft-tools'
@@ -19,29 +21,40 @@ import { Difficulty } from './problem-meta'
 import { Button } from './ui/button'
 
 type Props = { problems: ProblemSummary[] }
-type Totals = ReturnType<typeof overview>['totals']
+type BankOverview = ReturnType<typeof bankOverview>
+type Totals = BankOverview['totals']
 const labels: (keyof Totals)[] = ['Solved', 'Attempted', 'Practiced', 'Not started']
 const colors = ['#58f6c2', '#f9b969', '#76b9ff', '#29323c']
 const month = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' })
+const number = new Intl.NumberFormat('en-US')
 
-function Breakdown({ totals, total }: { totals: Totals; total: number }) {
+function Breakdown({ summary, codingUnavailable }: { summary: BankOverview; codingUnavailable: boolean }) {
+  const { totals, total, development, trading } = summary
   const solved = totals.Solved / total * 100
   const attempted = solved + totals.Attempted / total * 100
   const practiced = attempted + totals.Practiced / total * 100
-  return <section className="dash-panel breakdown">
-    <h2>Problem progress</h2>
+  return <section className="dash-panel breakdown" aria-labelledby="breakdown-title">
+    <h2 id="breakdown-title">Problem progress</h2>
     <div className="breakdown-body">
       <div className="breakdown-ring" style={{ background: `conic-gradient(${colors[0]} ${solved}%,
         ${colors[1]} ${solved}% ${attempted}%, ${colors[2]} ${attempted}% ${practiced}%, ${colors[3]} ${practiced}%)` }}>
-        <div><strong>{totals.Solved}<span> / {total}</span></strong>Solved</div>
+        <div><strong>{number.format(totals.Solved)}<span> / {number.format(total)}</span></strong>Solved</div>
       </div>
       <div className="breakdown-list">
-        {labels.map((status, i) => <Link href={'/problems' + filterQuery({ status, track: 'development' })} key={status}>
-          <span style={{ backgroundColor: colors[i] }} />{status}<strong>{totals[status]}</strong>
+        {labels.map((status, i) => <Link href={'/problems' + filterQuery({ status })} key={status}>
+          <span style={{ backgroundColor: colors[i] }} />{status}<strong>{number.format(totals[status])}</strong>
         </Link>)}
       </div>
     </div>
-    <p>Passing public tests counts as practice. Submit your code and pass every case to solve a problem.</p>
+    <div className="breakdown-tracks" aria-label="Solved by track">
+      <Link href="/problems?track=development">
+        <span>C++</span><strong>{codingUnavailable ? 'Unavailable' : `${number.format(development.totals.Solved)} / ${number.format(development.total)}`}</strong>
+      </Link>
+      <Link href="/problems?track=trading">
+        <span>Trading</span><strong>{number.format(trading.totals.Solved)} / {number.format(trading.total)}</strong>
+      </Link>
+    </div>
+    <p>Solve a C++ challenge by passing all graded tests. Solve a Trading question by submitting a correct answer.</p>
   </section>
 }
 
@@ -163,7 +176,36 @@ function ImportDrafts({ problems }: Props) {
   </aside>
 }
 
-function Personal({ problems }: Props) {
+function TopicProgress({ summary }: { summary: BankOverview }) {
+  const [track, setTrack] = useState<Track>(summary.development.total ? 'development' : 'trading')
+  const { topics } = summary[track]
+  return <section aria-labelledby="topic-heading">
+    <div className="dash-section-heading">
+      <h2 id="topic-heading">Progress by topic</h2>
+      <div className="dash-topic-controls">
+        <div className="dash-topic-tracks" role="group" aria-label="Topic track">
+          <button type="button" aria-pressed={track === 'development'} onClick={() => setTrack('development')}>C++</button>
+          <button type="button" aria-pressed={track === 'trading'} onClick={() => setTrack('trading')}>Trading</button>
+        </div>
+        <Link className="dash-shortcut" href={'/problems' + filterQuery({ track })}>Question bank <ArrowUpRight size={16}/></Link>
+      </div>
+    </div>
+    {topics.length ? <div className="dash-topics">
+      {topics.map(({ topic, total, solved }) => <Link key={topic} href={'/problems' + filterQuery({ topic, track })}>
+        <TopicIcon topic={topic}/>
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <h3>{topic}</h3>
+            <span>{solved} / {total} <span className="sr-only">solved</span></span>
+          </div>
+          <span className="topic-bar"><span style={{ width: solved / total * 100 + '%' }}/></span>
+        </div>
+      </Link>)}
+    </div> : <p className="text-muted-foreground">No questions available in this track.</p>}
+  </section>
+}
+
+function Personal({ problems, codingUnavailable }: Props & { codingUnavailable: boolean }) {
   const { user, items, status, counts, refresh } = useAccountProgress()
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
@@ -173,11 +215,13 @@ function Personal({ problems }: Props) {
   const progress = useProgress(problems)
   const developer = developerRating(problems, progress.solved, progress.firstAcceptedAt, now)
   const trading = useTraderProgress()
+  const { saved: traderSaved } = useTraderBookmarks()
+  const traderProgress = traderQuestionProgress(trading.solved, trading.attempted, traderSaved)
   const trader = traderRating(trading.firstCorrectAt, now)
   const skills = skillProfile(problems, progress.solved, trading.solved)
   const [last] = useLocalValue('last', '')
-  const { totals, topics } = overview(problems, progress)
-  const path = quantDeveloperProgress(pathModules(problems), problems.find(problem => problem.slug === marketDataCapstoneSlug), progress.solved)
+  const summary = bankOverview(problems, progress, traderProgress)
+  const path = exerciseProgress(roadmapQuestions(developmentRoadmap(problems)), progress.solved)
   const find = (slug: string) => problems.find(problem => problem.slug === slug)
   const drafts = items.filter(item => item.draft !== null && find(item.slug))
     .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
@@ -194,8 +238,8 @@ function Personal({ problems }: Props) {
         <p>{user ? <>Signed in as <strong>{user.displayName}</strong></> : <><Monitor size={16}/> Guest progress in this browser</>}</p>
       </div>
       <div className="flex flex-wrap gap-3">
-        <Button variant="outline" asChild><Link href="/problems?saved=1"><Bookmark size={16}/> Saved ({progress.saved.size})</Link></Button>
-        {user && <Button asChild><Link href={'/problems/' + next.slug} title={next.title}>
+        <Button variant="outline" asChild><Link href="/problems?saved=1"><Bookmark size={16}/> Saved ({progress.saved.size + traderProgress.saved.size})</Link></Button>
+        {user && next && <Button asChild><Link href={'/problems/' + next.slug} title={next.title}>
           {resume ? 'Resume' : 'Practice'} <ArrowRight size={16}/>
         </Link></Button>}
       </div>
@@ -204,38 +248,22 @@ function Personal({ problems }: Props) {
     {path.total > 0 && <section className="dash-panel dash-path" aria-labelledby="dash-path-title">
       <div>
         <h2 id="dash-path-title">Quant Developer Path</h2>
-        <p>{path.solved} / {path.total} solved{path.next ? ' · Up next is ' + path.next.title : ' · Path complete'}</p>
+        <p>{path.next ? 'Up next is ' + path.next.title : 'Path complete'}</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="outline" asChild><Link href={pathHref}>View path</Link></Button>
-        {path.next && <Button asChild><Link href={pathProblemHref(path.next.slug)} prefetch={false}>
+        <Button variant="outline" asChild><Link href={roadmapViewHref('tree', 'development')}>View roadmap</Link></Button>
+        {path.next && <Button asChild><Link
+          href={path.next.href + roadmapQuestionQuery('tree', 'development', path.next.stage, path.next.page)} prefetch={false}>
           Continue <ArrowRight size={16} aria-hidden="true" />
         </Link></Button>}
       </div>
     </section>}
     <div className="dash-overview">
-      <Breakdown totals={totals} total={problems.length}/>
+      <Breakdown summary={summary} codingUnavailable={codingUnavailable} />
       <SkillProfile skills={skills} developer={developer} trader={trader} guest={!user} />
-      {user ? <Activity now={now} /> : <GuestPractice next={next} returning={!!resume} />}
+      {user ? <Activity now={now} /> : next && <GuestPractice next={next} returning={!!resume} />}
     </div>
-    <section aria-labelledby="topic-heading">
-      <div className="dash-section-heading">
-        <h2 id="topic-heading">Progress by topic</h2>
-        <Link className="dash-shortcut" href="/problems">Problem bank <ArrowUpRight size={16}/></Link>
-      </div>
-      <div className="dash-topics">
-        {topics.map(({ topic, total, solved }) => <Link key={topic} href={'/problems' + filterQuery({ topic, track: 'development' })}>
-          <TopicIcon topic={topic}/>
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <h3>{topic}</h3>
-              <span>{solved} / {total} <span className="sr-only">solved</span></span>
-            </div>
-            <span className="topic-bar"><span style={{ width: solved / total * 100 + '%' }}/></span>
-          </div>
-        </Link>)}
-      </div>
-    </section>
+    <TopicProgress summary={summary} />
     {user && !!drafts.length && <section aria-labelledby="draft-heading">
       <div className="dash-section-heading"><h2 id="draft-heading">Your drafts</h2></div>
       <div className="dash-drafts">
@@ -252,7 +280,7 @@ function Personal({ problems }: Props) {
   </div>
 }
 
-export function Dashboard({ problems }: Props) {
+export function Dashboard({ problems }: { problems: ProblemSummary[] | null }) {
   const { ready, error, user, refresh } = useAccountProgress()
   if (!ready) return <div className="wrap flex items-center gap-3 py-16 text-muted-foreground" role="status">
     <LoaderCircle size={18} className="animate-spin text-primary"/> Loading progress…
@@ -261,5 +289,5 @@ export function Dashboard({ problems }: Props) {
     <h1 className="text-2xl font-semibold">Couldn’t load your dashboard</h1>
     <Button onClick={() => void refresh()}>Try again</Button>
   </div>
-  return <Personal key={user?.id ?? 'guest'} problems={problems}/>
+  return <Personal key={user?.id ?? 'guest'} problems={problems ?? []} codingUnavailable={problems === null} />
 }

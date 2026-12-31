@@ -1,5 +1,4 @@
 import { connection } from 'next/server'
-import { BankNotice } from '@/components/bank-notice'
 import { Header } from '@/components/catalog'
 import { Dashboard } from '@/components/dashboard'
 import { getCatalog } from '@/lib/problem-source'
@@ -13,7 +12,7 @@ export default async function DashboardPage() {
   return <>
     <Header dashboard />
     <main>
-      {problems?.length ? <Dashboard problems={problems} /> : <BankNotice unavailable={problems === null} />}
+      <Dashboard problems={problems} />
     </main>
   </>
 }

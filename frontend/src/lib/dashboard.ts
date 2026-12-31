@@ -1,24 +1,41 @@
 import { debuggingIncidents } from './market-data-debugging'
-import { marketMakingId, traderDrills } from './quant-trader'
+import { traderDrills } from './quant-trader'
 import type { ActivityDay, ProgressCount } from './progress-data'
 import { statusOf, topicsOf, type Progress } from './problem-filter'
 import type { ProblemSummary } from './problems'
+import { traderQuestions } from './question-bank'
 
-export function overview(problems: ProblemSummary[], progress: Progress) {
+export function overview(problems: readonly Pick<ProblemSummary, 'slug' | 'topic'>[], progress: Progress) {
   const totals = { Solved: 0, Attempted: 0, Practiced: 0, 'Not started': 0 }
   for (const problem of problems) totals[statusOf(problem.slug, progress)]++
   const topics = topicsOf(problems).map(topic => {
     const group = problems.filter(problem => problem.topic === topic)
     return { topic, total: group.length, solved: group.filter(problem => progress.solved.has(problem.slug)).length }
   })
-  return { totals, topics }
+  return { total: problems.length, totals, topics }
+}
+
+export function bankOverview(problems: readonly ProblemSummary[], coding: Progress, trading: Progress) {
+  const development = overview(problems, coding)
+  const trader = overview(traderQuestions, trading)
+  return {
+    development,
+    trading: trader,
+    total: development.total + trader.total,
+    totals: {
+      Solved: development.totals.Solved + trader.totals.Solved,
+      Attempted: development.totals.Attempted + trader.totals.Attempted,
+      Practiced: development.totals.Practiced + trader.totals.Practiced,
+      'Not started': development.totals['Not started'] + trader.totals['Not started'],
+    },
+  }
 }
 
 export function developerRating(problems: readonly ProblemSummary[], solved: ReadonlySet<string>,
   firstAcceptedAt: ReadonlyMap<string, string>, now: Date) {
   const points = { Easy: 25, Medium: 40, Hard: 60 }
   const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
-  let rating = 1000
+  let rating = 0
   let gainedThisMonth = 0
   for (const problem of problems) {
     if (!solved.has(problem.slug)) continue
@@ -33,7 +50,7 @@ export function developerRating(problems: readonly ProblemSummary[], solved: Rea
 export function traderRating(firstCorrectAt: ReadonlyMap<string, string>, now: Date) {
   const points = 25
   const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
-  let rating = 1000
+  let rating = 0
   let gainedThisMonth = 0
   for (const { id } of traderDrills) {
     const accepted = Date.parse(firstCorrectAt.get(id) ?? '')
@@ -55,7 +72,7 @@ export function skillProfile(problems: readonly ProblemSummary[], codingSolved: 
   return [
     count('C++', problems.map(problem => problem.slug), codingSolved),
     count('Systems', problems.filter(problem => systems.has(problem.topic)).map(problem => problem.slug), codingSolved),
-    count('Trading', traderDrills.map(drill => drill.id).concat(marketMakingId), tradingDone),
+    count('Trading', traderDrills.map(drill => drill.id), tradingDone),
     count('Mathematics', mathematics, tradingDone),
     count('Debugging', problems.filter(problem => Object.hasOwn(debuggingIncidents, problem.slug)).map(problem => problem.slug), codingSolved),
     count('Performance', problems.filter(problem => problem.topic === 'Performance').map(problem => problem.slug), codingSolved),

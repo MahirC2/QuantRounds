@@ -50,6 +50,17 @@
 .breakdown-list a:hover { color: var(--color-primary); }
 .breakdown-list a span { width: 9px; height: 9px; border-radius: 50%; }
 .breakdown-list a strong { margin-left: auto; font-weight: 550; color: white; }
+.breakdown-tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.breakdown-tracks a {
+  display: grid; gap: 3px; padding: 9px 11px; border: 1px solid var(--line);
+  border-radius: 8px; background: #121a22; font-size: 13px; color: #b9c8d5;
+}
+.breakdown-tracks a:hover { border-color: #427664; }
+.breakdown-tracks strong { color: #edf4f8; font-weight: 550; }
+.dash-topic-controls, .dash-topic-tracks { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.dash-topic-tracks { border: 1px solid var(--line); border-radius: 8px; padding: 3px; gap: 2px; }
+.dash-topic-tracks button { padding: 5px 9px; border-radius: 5px; font-size: 13px; color: #b9c8d5; }
+.dash-topic-tracks button[aria-pressed=true] { background: #1a302d; color: #b3f4df; }
 .dash-next { gap: 15px; }
 .dash-next h2 { margin-bottom: 4px; }
 .dash-next h3 { font-size: 19px; line-height: 1.4; font-weight: 550; letter-spacing: -.035em; margin-bottom: 3px; }
@@ -123,7 +134,7 @@
   .dashboard.wrap { width: 93%; }
   .dash-panel { padding: 15px; }
   .breakdown-ring strong { font-size: 25px; }
-  .breakdown-ring strong span { font-size: 14px; }
+  .breakdown-ring strong span { display: block; font-size: 14px; }
   .grade-stats dt { font-size: 11px; }
   .grade-stats svg { display: none; }
 }

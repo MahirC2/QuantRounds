@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { calendar, developerRating, gradingStats, overview, skillProfile, traderRating } from '../src/lib/dashboard'
+import { bankOverview, calendar, developerRating, gradingStats, overview, skillProfile, traderRating } from '../src/lib/dashboard'
 import { filterProblems, filterQuery, readFilters } from '../src/lib/problem-filter'
 import type { ProblemSummary } from '../src/lib/problems'
+import { traderQuestionProgress } from '../src/lib/question-bank'
 
 const bank: ProblemSummary[] = ['first', 'second', 'third', 'fourth'].map((slug, i) => ({
   slug, title: slug, summary: '', topic: i < 2 ? 'Networking' : 'Market Data', caseCount: 7, difficulty: 'Easy',
@@ -36,6 +37,20 @@ test('acceptance counts graded submissions, including repeated attempts', () => 
     { slug: 'first', attempted: 2, accepted: 2, lastSubmittedAt },
     { slug: 'second', attempted: 1, accepted: 0, lastSubmittedAt },
   ]), { submissions: 3, accepted: 2, rate: 66.7 })
+})
+
+test('problem progress combines published questions and leaves the simulator separate', () => {
+  const coding = { saved: new Set<string>(), solved: new Set(['first', 'unpublished']), practiced: new Set(['second']) }
+  const trading = traderQuestionProgress(new Set(['without-replacement', 'desk-closeout', 'market-making']),
+    new Set(['without-replacement', 'at-least-one']), new Set(['desk-closeout']))
+  const result = bankOverview(bank, coding, trading)
+  assert.equal(result.total, 2004)
+  assert.equal(result.development.total, 4)
+  assert.equal(result.development.totals.Solved, 1)
+  assert.equal(result.trading.total, 2000)
+  assert.equal(result.trading.totals.Solved, 2)
+  assert.deepEqual(result.totals, { Solved: 3, Attempted: 1, Practiced: 1, 'Not started': 1999 })
+  assert.equal(bankOverview([], coding, trading).totals.Solved, 2)
 })
 
 test('calendar spans Monday through today in UTC, including leap days, and carries yesterday’s streak', () => {
@@ -77,7 +92,7 @@ test('the skill profile counts published coding solutions and completed trading 
   assert.deepEqual(result, [
     { label: 'C++', total: 6, completed: 2 },
     { label: 'Systems', total: 5, completed: 2 },
-    { label: 'Trading', total: 2001, completed: 2 },
+    { label: 'Trading', total: 2000, completed: 1 },
     { label: 'Mathematics', total: 1001, completed: 1 },
     { label: 'Debugging', total: 1, completed: 1 },
     { label: 'Performance', total: 1, completed: 0 },
@@ -99,9 +114,11 @@ test('the developer rating credits first accepts once and uses the UTC calendar 
     ['fourth', '2026-03-05T12:00:00Z'],
   ])
   assert.deepEqual(developerRating(problems, solved, firstAcceptedAt, new Date('2026-03-05T13:00:00Z')),
-    { rating: 1125, gainedThisMonth: 40 })
+    { rating: 125, gainedThisMonth: 40 })
   assert.deepEqual(developerRating(problems, solved, firstAcceptedAt, new Date('2026-04-01T00:00:00Z')),
-    { rating: 1125, gainedThisMonth: 0 })
+    { rating: 125, gainedThisMonth: 0 })
+  assert.deepEqual(developerRating(problems, new Set(), new Map(), new Date('2026-04-01T00:00:00Z')),
+    { rating: 0, gainedThisMonth: 0 })
 })
 
 test('Trader rating counts graded Trading questions and uses the first correct UTC month', () => {
@@ -111,7 +128,7 @@ test('Trader rating counts graded Trading questions and uses the first correct U
     ['market-making', '2026-03-05T13:00:00Z'],
   ])
   assert.deepEqual(traderRating(firstCorrectAt, new Date('2026-03-05T13:00:00Z')),
-    { rating: 1050, gainedThisMonth: 25 })
+    { rating: 50, gainedThisMonth: 25 })
   assert.deepEqual(traderRating(new Map(), new Date('2026-03-05T13:00:00Z')),
-    { rating: 1000, gainedThisMonth: 0 })
+    { rating: 0, gainedThisMonth: 0 })
 })
