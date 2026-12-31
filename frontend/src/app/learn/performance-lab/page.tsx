@@ -3,16 +3,32 @@ import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { BankNotice } from '@/components/bank-notice'
+import { PerformanceComparison } from '@/components/performance-comparison'
+import { QuestionNumber } from '@/components/problem-meta'
 import { Header } from '@/components/catalog'
 import { Button } from '@/components/ui/button'
 import { pathHref } from '@/lib/learning-path'
-import { orderBookPerformanceSlug } from '@/lib/performance-lab'
+import { orderBookPerformanceSlug, type Benchmark } from '@/lib/performance-lab'
 import { getCatalog } from '@/lib/problem-source'
 import '../path.css'
 
 export const metadata = {
   title: 'C++ Performance Lab',
   description: 'Optimize order book updates and compare throughput and p99 latency against a fixed C++ baseline.',
+}
+
+const exampleBenchmark: Benchmark = {
+  workload: 'order-book-v1',
+  baseline: [
+    { updatesPerSecond: 611_000, p99Ns: 1670 },
+    { updatesPerSecond: 587_000, p99Ns: 1760 },
+    { updatesPerSecond: 602_000, p99Ns: 1700 },
+  ],
+  candidate: [
+    { updatesPerSecond: 1_220_000, p99Ns: 770 },
+    { updatesPerSecond: 1_310_000, p99Ns: 710 },
+    { updatesPerSecond: 1_280_000, p99Ns: 730 },
+  ],
 }
 
 export default async function PerformanceLabPage() {
@@ -34,6 +50,7 @@ export default async function PerformanceLabPage() {
             map-based baseline and explain the trade-off you made.</p>
         </div>
         <div className="path-progress justify-items-start">
+          <QuestionNumber position={exercise.position} />
           <h2>{exercise.title}</h2>
           <p>Both books receive 32,768 updates per pass. Native Judge0 checks correctness and then runs three paired trials.</p>
           <Button asChild><Link href={'/problems/' + exercise.slug}>
@@ -41,6 +58,8 @@ export default async function PerformanceLabPage() {
           </Link></Button>
         </div>
       </section>
+      <PerformanceComparison benchmark={exampleBenchmark} passed={13} total={13} memoryKiB={9216}
+        best={{ baselineNs: 1660, candidateNs: 410 }} example />
       <section className="path-module path-lesson" aria-labelledby="measurements-title">
         <h2 id="measurements-title" className="text-xl font-semibold">Read the benchmark</h2>
         <p><strong>Throughput</strong> is the number of updates processed per second in a bulk pass.</p>

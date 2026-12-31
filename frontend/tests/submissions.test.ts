@@ -1,3 +1,4 @@
+import { bestPairedLatency } from '../src/lib/performance-lab'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { setImmediate } from 'node:timers/promises'
@@ -161,4 +162,14 @@ test('stale IDs, unrelated or malformed results and aborted polls cannot update 
   const task = run(id)
   controller.abort()
   await assert.rejects(task, { name: 'AbortError' })
+})
+
+test('personal best uses the paired baseline and ignores unrankable and invalid records', () => {
+  const previous = { baselineNs: 160, candidateNs: 80 }
+  const newRun = { baselineNs: 500, candidateNs: 200 }
+  assert.deepEqual(bestPairedLatency(JSON.stringify(previous), newRun), newRun)
+  assert.deepEqual(bestPairedLatency(JSON.stringify(newRun), previous), newRun)
+  assert.deepEqual(bestPairedLatency(JSON.stringify(newRun), { baselineNs: 0, candidateNs: 0 }), newRun)
+  assert.equal(bestPairedLatency('invalid', { baselineNs: 0, candidateNs: 0 }), undefined)
+  assert.deepEqual(bestPairedLatency('{"baselineNs":10,"candidateNs":-1}', previous), previous)
 })

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CircleAlert, CircleCheck, CloudUpload, LoaderCircle, RefreshCw } from 'lucide-react'
 import { enqueue, pollSubmission, SubmissionFailure } from '@/lib/submit-client'
-import { orderBookPerformanceSlug } from '@/lib/performance-lab'
+import { bestPairedLatency, orderBookPerformanceSlug, pairedLatency, type PairedLatency } from '@/lib/performance-lab'
+import { useLocalValue } from '@/lib/storage'
 import { pending, submissionId, type Submission } from '@/lib/submissions'
 import { ExecutionMetrics } from './execution-metrics'
 import { PerformanceComparison } from './performance-comparison'
@@ -18,6 +19,15 @@ type Attempt = {
 // the earlier verdict but cannot claim it belongs to the current editor text.
 export function useSubmission(slug: string, owner: string) {
   const [attempt, setAttempt] = useState<Attempt>()
+  const [savedBenchmark, saveBenchmark] = useLocalValue('performance-lab:order-book-v1:best-p99', '')
+  const benchmark = attempt?.view?.benchmark
+
+  useEffect(() => {
+    if (!benchmark) return
+    const latency = pairedLatency(benchmark)
+    if (latency.baselineNs > 0) saveBenchmark(previous => JSON.stringify(bestPairedLatency(previous, latency)))
+  }, [benchmark, saveBenchmark])
+
   const active = useRef<AbortController | null>(null)
   const key = 'quantrounds:v1:pending:' + (owner === 'guest' ? '' : owner + ':') + slug
 
@@ -76,6 +86,7 @@ export function useSubmission(slug: string, owner: string) {
 
   return {
     attempt,
+    bestBenchmark: benchmark && bestPairedLatency(savedBenchmark, pairedLatency(benchmark)),
     busy: !!attempt && !attempt.error && (!attempt.view || pending(attempt.view)),
     submit: (source: string) => track(source),
     retry: () => attempt?.retryId && track(attempt.source, attempt.retryId),
@@ -108,8 +119,8 @@ export function submissionErrorMessage(status: number) {
   return problems[status] ?? problems[503]
 }
 
-export function SubmissionPanel({ attempt, code, retry }: {
-  attempt?: Attempt; code: string; retry: () => void
+export function SubmissionPanel({ attempt, bestBenchmark, code, retry }: {
+  attempt?: Attempt; bestBenchmark?: PairedLatency; code: string; retry: () => void
 }) {
   if (!attempt) return <div className="case-body verdict">
     <h3><CloudUpload size={20} /> Server grading</h3>
@@ -137,8 +148,9 @@ export function SubmissionPanel({ attempt, code, retry }: {
     {performance && success && !view?.benchmark && <p>Use the native Judge0 setup to collect order-book benchmark results.</p>}
     {performance && view?.status === 'WRONG_ANSWER' && view.total === 13 && view.passed === 12 &&
       <p>The routine cases passed. Check how your book handles replacements and removals on the full benchmark workload.</p>}
-    {view && <ExecutionMetrics view={view} />}
-    {view?.benchmark && <PerformanceComparison benchmark={view.benchmark} />}
+    {view && <ExecutionMetrics view={view.benchmark ? { ...view, memoryKiB: undefined } : view} />}
+    {view?.benchmark && <PerformanceComparison benchmark={view.benchmark} passed={view.passed} total={view.total}
+      memoryKiB={view.memoryKiB} best={bestBenchmark} />}
     {retryId && <Button size="sm" variant="outline" className="mt-3" onClick={retry}>
       <RefreshCw size={14}/> Check status
     </Button>}

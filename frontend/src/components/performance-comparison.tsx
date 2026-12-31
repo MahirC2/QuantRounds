@@ -1,42 +1,67 @@
-import type { Benchmark, PerformanceSample } from '@/lib/performance-lab'
+import { pairedLatency, performanceMedian, type Benchmark, type PairedLatency, type PerformanceSample } from '@/lib/performance-lab'
+import styles from './performance-comparison.module.css'
 
 const rateFormat = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 2 })
 const latencyFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
+const percentFormat = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
 
 function latency(ns: number) {
   return ns >= 1000 ? latencyFormat.format(ns / 1000) + ' μs' : latencyFormat.format(ns) + ' ns'
-}
-
-function median(samples: PerformanceSample[], key: keyof PerformanceSample) {
-  return samples.map(sample => sample[key]).sort((a, b) => a - b)[1]
 }
 
 function trial(sample: PerformanceSample) {
   return `${rateFormat.format(sample.updatesPerSecond)} /s · ${latency(sample.p99Ns)}`
 }
 
-export function PerformanceComparison({ benchmark: { baseline, candidate } }: { benchmark: Benchmark }) {
-  return <section className="mt-4 border-t border-border pt-4" aria-label="Performance benchmark">
-    <h4 className="text-sm font-semibold text-foreground">Order book benchmark</h4>
-    <p className="mt-1">Median of three trials on the same runner.</p>
-    <table className="my-3 w-full border-collapse text-left text-xs tabular-nums">
-      <thead className="text-muted-foreground"><tr><th scope="col" className="py-1 pr-2">Metric</th>
-        <th scope="col" className="py-1 pr-2">Map baseline</th><th scope="col" className="py-1">Your book</th></tr></thead>
-      <tbody className="text-foreground">
-        <tr className="border-t border-border"><th scope="row" className="py-2 pr-2 font-medium">Updates/s</th>
-          <td className="py-2 pr-2">{rateFormat.format(median(baseline, 'updatesPerSecond'))}</td>
-          <td className="py-2 text-primary">{rateFormat.format(median(candidate, 'updatesPerSecond'))}</td></tr>
-        <tr className="border-t border-border"><th scope="row" className="py-2 pr-2 font-medium">p99 latency</th>
-          <td className="py-2 pr-2">{latency(median(baseline, 'p99Ns'))}</td>
-          <td className="py-2 text-primary">{latency(median(candidate, 'p99Ns'))}</td></tr>
-      </tbody>
-    </table>
-    <details className="text-xs text-muted-foreground">
-      <summary className="cursor-pointer text-primary">Individual trials</summary>
-      <ol className="mt-2 list-decimal space-y-1 pl-5">
+export function PerformanceComparison({ benchmark, passed, total, memoryKiB, best, example = false }: {
+  benchmark: Benchmark; passed: number; total: number; memoryKiB?: number; best?: PairedLatency; example?: boolean
+}) {
+  const { baseline, candidate } = benchmark
+  const { baselineNs, candidateNs } = pairedLatency(benchmark)
+  const bestRatio = best && baselineNs > 0 ? best.candidateNs / best.baselineNs : undefined
+  const divisor = baselineNs || 1
+  const bars = [
+    { label: 'Map baseline', time: latency(baselineNs), value: baselineNs / divisor, color: 'baseline' },
+    { label: example ? 'Example implementation' : 'Your implementation', time: latency(candidateNs), value: candidateNs / divisor, color: 'candidate' },
+  ]
+  if (bestRatio !== undefined) bars.push({
+    label: example ? 'Example best' : 'Personal best', time: percentFormat.format(bestRatio) + ' of baseline', value: bestRatio, color: 'best',
+  })
+  const maximum = Math.max(1, ...bars.map(bar => bar.value))
+
+  return <section className={styles.card} aria-label={example ? 'Example performance benchmark' : 'Performance benchmark'}>
+    {example
+      ? <h2 className={styles.heading}>Example benchmark</h2>
+      : <h4 className={styles.heading}>Order book benchmark</h4>}
+    <p className={styles.intro}>{example ? 'Illustrative results for an order book submission.' : 'Median of three paired trials.'}</p>
+
+    <figure className={styles.chart} aria-label="p99 update latency comparison">
+      <figcaption>p99 update latency <span>Shorter bars are better</span></figcaption>
+      <ul>
+        {bars.map(bar => <li key={bar.label} data-series={bar.color}>
+          <div className={styles.series}>
+            <span>{bar.label}</span><strong>{bar.time}</strong>
+          </div>
+          <span className={styles.track} aria-hidden="true"><span style={{ width: bar.value / maximum * 100 + '%' }} /></span>
+        </li>)}
+      </ul>
+      {bestRatio !== undefined && <p className={styles.note}>
+        Bars are relative to each run’s paired baseline.{!example && ' Personal best is saved in this browser.'}
+      </p>}
+    </figure>
+
+    <dl className={styles.stats}>
+      <div><dt>Correctness checks</dt><dd>{passed} / {total} passed</dd></div>
+      <div><dt>Throughput</dt><dd>{rateFormat.format(performanceMedian(candidate, 'updatesPerSecond'))} <small>updates/s</small></dd></div>
+      <div><dt>p99 latency</dt><dd>{latency(candidateNs)}</dd></div>
+      <div><dt>Peak run memory</dt><dd>{memoryKiB === undefined ? 'Unavailable' : latencyFormat.format(memoryKiB / 1024) + ' MiB'}</dd></div>
+    </dl>
+    <details className={styles.trials}>
+      <summary>Individual trials</summary>
+      <p>Throughput and p99 latency for each paired trial. Peak memory covers the full grader process.</p>
+      <ol>
         {baseline.map((sample, index) => <li key={index}>Map {trial(sample)} · Yours {trial(candidate[index])}</li>)}
       </ol>
     </details>
-    <p className="mt-3">Explain which change affected the timings and what it cost in memory. Run again to check how much the measurements vary.</p>
   </section>
 }

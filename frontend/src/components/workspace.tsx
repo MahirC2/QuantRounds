@@ -201,7 +201,7 @@ function EditorSession({ problem, problems, owner }: WorkspaceProps & { owner: s
       </section>
       <TestCases cases={problem.cases} status={status} outputs={current?.outputs} error={current?.error}
         selected={selected} select={select} submission={{ visible: showSubmission, select: setPanel,
-          content: <SubmissionPanel attempt={submission.attempt} code={code} retry={submission.retry}/> }} />
+          content: <SubmissionPanel attempt={submission.attempt} bestBenchmark={submission.bestBenchmark} code={code} retry={submission.retry}/> }} />
     </main>
     {restoreId && <RestoreSubmission key={restoreId} id={restoreId} signedIn={owner !== 'guest'} slug={problem.slug} saveCode={saveCode} />}
     <dialog ref={dialog} aria-labelledby="replace-heading" className="m-auto w-[min(90%,390px)] rounded-xl border border-border bg-[#13191e] p-6 text-white backdrop:bg-black/70">

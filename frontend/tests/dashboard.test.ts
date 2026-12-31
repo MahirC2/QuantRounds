@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { calendar, gradingStats, overview } from '../src/lib/dashboard'
+import { calendar, gradingStats, overview, skillProfile } from '../src/lib/dashboard'
 import { filterProblems, filterQuery, readFilters } from '../src/lib/problem-filter'
 import type { ProblemSummary } from '../src/lib/problems'
 
@@ -64,4 +64,22 @@ test('long streaks can extend past the visible calendar', () => {
   const { streak, days } = calendar(activity, now)
   assert.equal(streak, 200)
   assert.equal(days.length, 176)
+})
+
+test('the skill profile counts published coding solutions and completed trading exercises', () => {
+  const problems: ProblemSummary[] = [
+    ...bank,
+    { ...bank[0], slug: 'market-data-debugging', topic: 'Market Data' },
+    { ...bank[1], slug: 'order-book-performance', topic: 'Performance' },
+  ]
+  const result = skillProfile(problems, new Set(['first', 'market-data-debugging', 'unpublished']),
+    new Set(['without-replacement', 'market-making', 'unknown-drill']))
+  assert.deepEqual(result, [
+    { label: 'C++', total: 6, completed: 2 },
+    { label: 'Systems', total: 5, completed: 2 },
+    { label: 'Trading', total: 7, completed: 2 },
+    { label: 'Mathematics', total: 4, completed: 1 },
+    { label: 'Debugging', total: 1, completed: 1 },
+    { label: 'Performance', total: 1, completed: 0 },
+  ])
 })

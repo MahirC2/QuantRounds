@@ -1,3 +1,5 @@
+import { debuggingIncidents } from './market-data-debugging'
+import { marketMakingId, traderDrills, traderModules } from './quant-trader'
 import type { ActivityDay, ProgressCount } from './progress-data'
 import { statusOf, topicsOf, type Progress } from './problem-filter'
 import type { ProblemSummary } from './problems'
@@ -10,6 +12,23 @@ export function overview(problems: ProblemSummary[], progress: Progress) {
     return { topic, total: group.length, solved: group.filter(problem => progress.solved.has(problem.slug)).length }
   })
   return { totals, topics }
+}
+
+export function skillProfile(problems: readonly ProblemSummary[], codingSolved: ReadonlySet<string>, tradingDone: ReadonlySet<string>) {
+  const systems = new Set(['Market Data', 'Networking', 'Trading Systems', 'Order Books'])
+  const mathematics = traderModules.filter(module => module.id === 'probability' || module.id === 'expected-value')
+    .flatMap(module => module.drills.map(drill => drill.id))
+  function count(label: string, ids: readonly string[], completed: ReadonlySet<string>) {
+    return { label, total: ids.length, completed: ids.filter(id => completed.has(id)).length }
+  }
+  return [
+    count('C++', problems.map(problem => problem.slug), codingSolved),
+    count('Systems', problems.filter(problem => systems.has(problem.topic)).map(problem => problem.slug), codingSolved),
+    count('Trading', traderDrills.map(drill => drill.id).concat(marketMakingId), tradingDone),
+    count('Mathematics', mathematics, tradingDone),
+    count('Debugging', problems.filter(problem => Object.hasOwn(debuggingIncidents, problem.slug)).map(problem => problem.slug), codingSolved),
+    count('Performance', problems.filter(problem => problem.topic === 'Performance').map(problem => problem.slug), codingSolved),
+  ]
 }
 
 export function gradingStats(counts: ProgressCount[]) {

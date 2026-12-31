@@ -3,16 +3,18 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Bookmark, ChevronDown, ChevronRight, CloudUpload, Flame, LoaderCircle, Monitor } from 'lucide-react'
-import { calendar, gradingStats, overview } from '@/lib/dashboard'
+import { calendar, gradingStats, overview, skillProfile } from '@/lib/dashboard'
 import { pathHref, pathModules, pathProblemHref, quantDeveloperProgress } from '@/lib/learning-path'
 import { marketDataCapstoneSlug } from '@/lib/market-data-replay'
 import { filterQuery } from '@/lib/problem-filter'
 import type { ProblemSummary } from '@/lib/problems'
 import { useAccountProgress, useLocalValue, useProgress } from '@/lib/storage'
+import { useTraderProgress } from '@/lib/trader-progress'
 import { AccountMenu } from './account-menu'
 import { TopicIcon } from './catalog'
 import { saveLabels } from './draft-tools'
 import { History } from './history'
+import { SkillProfile } from './skill-profile'
 import { Difficulty } from './problem-meta'
 import { Button } from './ui/button'
 
@@ -169,6 +171,8 @@ function ImportDrafts({ problems }: Props) {
 function Personal({ problems }: Props) {
   const { user, items, status, counts, refresh } = useAccountProgress()
   const progress = useProgress(problems)
+  const trading = useTraderProgress()
+  const skills = skillProfile(problems, progress.solved, trading.solved)
   const [last] = useLocalValue('last', '')
   const { totals, topics } = overview(problems, progress)
   const path = quantDeveloperProgress(pathModules(problems), problems.find(problem => problem.slug === marketDataCapstoneSlug), progress.solved)
@@ -211,24 +215,27 @@ function Personal({ problems }: Props) {
       <Breakdown totals={totals} total={problems.length}/>
       {user ? <Activity/> : <GuestPractice next={next} returning={!!resume}/>}
     </div>
-    <section aria-labelledby="topic-heading">
-      <div className="dash-section-heading">
-        <h2 id="topic-heading">Progress by topic</h2>
-        <Link className="dash-shortcut" href="/problems">Problem bank <ArrowUpRight size={16}/></Link>
-      </div>
-      <div className="dash-topics">
-        {topics.map(({ topic, total, solved }) => <Link key={topic} href={'/problems' + filterQuery({ topic, track: 'development' })}>
-          <TopicIcon topic={topic}/>
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <h3>{topic}</h3>
-              <span>{solved} / {total} <span className="sr-only">solved</span></span>
+    <div className="dash-skills">
+      <SkillProfile skills={skills} />
+      <section aria-labelledby="topic-heading">
+        <div className="dash-section-heading">
+          <h2 id="topic-heading">Progress by topic</h2>
+          <Link className="dash-shortcut" href="/problems">Problem bank <ArrowUpRight size={16}/></Link>
+        </div>
+        <div className="dash-topics">
+          {topics.map(({ topic, total, solved }) => <Link key={topic} href={'/problems' + filterQuery({ topic, track: 'development' })}>
+            <TopicIcon topic={topic}/>
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <h3>{topic}</h3>
+                <span>{solved} / {total} <span className="sr-only">solved</span></span>
+              </div>
+              <span className="topic-bar"><span style={{ width: solved / total * 100 + '%' }}/></span>
             </div>
-            <span className="topic-bar"><span style={{ width: solved / total * 100 + '%' }}/></span>
-          </div>
-        </Link>)}
-      </div>
-    </section>
+          </Link>)}
+        </div>
+      </section>
+    </div>
     {user && !!drafts.length && <section aria-labelledby="draft-heading">
       <div className="dash-section-heading"><h2 id="draft-heading">Your drafts</h2></div>
       <div className="dash-drafts">

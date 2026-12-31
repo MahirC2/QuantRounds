@@ -25,3 +25,26 @@ export function benchmarkView(payload: unknown): Benchmark | undefined {
   const candidateTrials = trials(candidate)
   if (referenceTrials && candidateTrials) return { workload, baseline: referenceTrials, candidate: candidateTrials }
 }
+
+export function performanceMedian(samples: readonly PerformanceSample[], metric: keyof PerformanceSample) {
+  return samples.map(sample => sample[metric]).sort((a, b) => a - b)[1]
+}
+
+export type PairedLatency = { baselineNs: number; candidateNs: number }
+
+export function pairedLatency({ baseline, candidate }: Benchmark): PairedLatency {
+  return { baselineNs: performanceMedian(baseline, 'p99Ns'), candidateNs: performanceMedian(candidate, 'p99Ns') }
+}
+
+export function bestPairedLatency(saved: string, current: PairedLatency): PairedLatency | undefined {
+  let previous: PairedLatency | undefined
+  try {
+    const value = JSON.parse(saved) as PairedLatency | null
+    if (value && Number.isSafeInteger(value.baselineNs) && value.baselineNs > 0 && value.baselineNs <= 3_000_000_000 &&
+      Number.isSafeInteger(value.candidateNs) && value.candidateNs >= 0 && value.candidateNs <= 3_000_000_000) previous = value
+  } catch {
+    // Stored progress may be missing or unreadable.
+  }
+  if (current.baselineNs === 0) return previous
+  return !previous || current.candidateNs / current.baselineNs < previous.candidateNs / previous.baselineNs ? current : previous
+}
