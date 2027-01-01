@@ -1,3 +1,4 @@
+import { exchangeLabId } from './exchange-lab'
 import type { RoadmapTrack } from './learner-roadmap'
 
 type Placement = readonly [id: string, column: number, row: number]
@@ -34,8 +35,9 @@ const trading: readonly Placement[] = [
   ['statistics', 3, 2],
   ['market-microstructure', 1, 3],
   ['inventory-risk', 3, 3],
-  ['order-execution', 1, 4],
+  [exchangeLabId, 1, 4],
   ['derivatives', 3, 4],
+  ['order-execution', 1, 5],
   ['rates-and-fx', 3, 5],
   ['more-trading-practice', 2, 6],
   ['market-making', 2, 7],
@@ -46,7 +48,8 @@ const tradingEdges: readonly Edge[] = [
   ['probability', 'statistics'],
   ['expected-value', 'market-microstructure'],
   ['statistics', 'inventory-risk'],
-  ['market-microstructure', 'order-execution'],
+  ['market-microstructure', exchangeLabId],
+  [exchangeLabId, 'order-execution'],
   ['inventory-risk', 'derivatives'],
   ['derivatives', 'rates-and-fx'],
   ['order-execution', 'more-trading-practice'],

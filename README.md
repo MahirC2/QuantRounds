@@ -10,7 +10,7 @@ For the complete stack, copy [.env.example](.env.example) to `.env` at the repos
 
 Open [QuantRounds](http://127.0.0.1:3000), the [problem bank](http://127.0.0.1:3000/problems) or the [first exercise](http://127.0.0.1:3000/problems/market-data-gap). Use the same hostname as `APP_PUBLIC_URL` for the whole sign-in flow.
 
-The [Quant Trader Path](http://127.0.0.1:3000/learn/quant-trader) includes numerical drills and a browser-based market-making simulator. Practice pricing and inventory decisions in a repeatable synthetic market.
+The [Quant Trader Path](http://127.0.0.1:3000/learn/quant-trader) includes numerical drills and a browser-based market-making simulator. The [Coinbase Exchange lab](http://127.0.0.1:3000/learn/quant-trader/exchange-lab) uses practice BTC-USD books to teach price-time priority, fill prices, and partial fills.
 
 ### Native C++20 with Judge0
 

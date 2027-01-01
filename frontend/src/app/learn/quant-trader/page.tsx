@@ -7,10 +7,11 @@ import { learnHref } from '@/lib/learning-path'
 import { traderQuestionContext } from '@/lib/trader-question-navigation'
 import '../path.css'
 import './trader.css'
+import './exchange.css'
 
 export const metadata = {
   title: 'Quant Trader Path',
-  description: 'Practice probability, expected value, and inventory risk, then quote a synthetic market.',
+  description: 'Practice probability and risk, replay orders on Coinbase Exchange rules, and quote a simulated market.',
 }
 
 export default async function QuantTraderPage({ searchParams }: {

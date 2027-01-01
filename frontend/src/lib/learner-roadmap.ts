@@ -1,3 +1,4 @@
+import { exchangeLabHref, exchangeLabId, exchangeLabTitle } from './exchange-lab'
 import { pathHref, pathModules } from './learning-path'
 import { orderBookPerformanceSlug } from './performance-lab'
 import type { ProblemSummary } from './problems'
@@ -33,6 +34,7 @@ const tradingTopics: TopicStage[] = [
   { id: 'statistics', title: 'Statistics & Signals', description: 'Estimate quantities and reason about time series and signals.', topics: ['Statistics', 'Statistical arbitrage', 'Stochastic processes'] },
   { id: 'market-microstructure', title: 'Market Microstructure', description: 'Work with quotes, queues, fills, and auctions.', topics: ['Market microstructure', 'Queue priority', 'Auction mechanics', 'Latency and fills', 'Market making'] },
   { id: 'inventory-risk', title: 'Inventory & Portfolio Risk', description: 'Measure exposure and size hedges.', topics: ['Inventory risk', 'Portfolio risk'] },
+  { id: exchangeLabId, title: 'Exchange Lab', description: 'Predict and replay limit-order fills under Coinbase Exchange rules.', topics: [] },
   { id: 'order-execution', title: 'Order Execution', description: 'Measure execution quality and account for trading costs.', topics: ['Order execution', 'Trading costs', 'Execution benchmarks', 'Performance measurement'] },
   { id: 'derivatives', title: 'Options & Volatility', description: 'Price options and manage sensitivity to market moves.', topics: ['Derivatives', 'Options parity', 'Option Greeks', 'Volatility'] },
   { id: 'rates-and-fx', title: 'Rates, Futures & FX', description: 'Compare instruments using carry, funding, and relative value.', topics: ['Fixed income', 'Futures', 'FX and carry', 'Funding', 'Relative value'] },
@@ -79,6 +81,7 @@ export const tradingRoadmap: RoadmapTrack = {
       tradingTopics,
       traderDrills.map(({ id, title, position, topic }) => ({ slug: id, title, position, topic, href: traderQuestionHref(id) })),
       { id: 'more-trading-practice', title: 'Additional Trading Practice', exercises: [] },
+      new Map([[exchangeLabId, [{ slug: exchangeLabId, title: exchangeLabTitle, href: exchangeLabHref }]]]),
     ),
     { id: 'market-making', title: 'Market Making', description: 'Set bids and asks through a full simulated session.',
       exercises: [{ slug: marketMakingId, title: 'Market-Making Simulator', href: marketMakingHref }] },
@@ -95,5 +98,5 @@ export function roadmapSequence(track: RoadmapTrack) {
 }
 
 export function roadmapQuestions(track: RoadmapTrack) {
-  return roadmapSequence(track).filter(exercise => exercise.slug !== marketMakingId)
+  return roadmapSequence(track).filter(exercise => track.id === 'development' || exercise.position !== undefined)
 }

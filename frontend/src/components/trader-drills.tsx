@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
+import { exchangeLabHref, exchangeLabId, exchangeScenarios } from '@/lib/exchange-lab'
 import { marketRounds } from '@/lib/market-making'
 import { tradingFundamentalsPlaylist } from '@/lib/practice-playlists'
 import { marketMakingHref, traderFundamentals, traderModules, traderQuestionHref } from '@/lib/quant-trader'
@@ -11,6 +12,7 @@ import { roadmapViewHref } from '@/lib/roadmap-navigation'
 import { useTraderProgress } from '@/lib/trader-progress'
 import { Difficulty, QuestionNumber } from './problem-meta'
 import { Button } from './ui/button'
+import { ExchangeBook } from './exchange-book'
 
 export function QuantTraderPath({ query }: { query: string }) {
   const router = useRouter()
@@ -50,6 +52,19 @@ export function QuantTraderPath({ query }: { query: string }) {
           Open market-making simulator <ArrowRight size={16} aria-hidden="true" />
         </Link></Button>
       </div>
+    </section>
+    <section className="exchange-feature" aria-labelledby="trader-exchange-title">
+      <div>
+        <h2 id="trader-exchange-title">Coinbase Exchange order book lab</h2>
+        <p>Read the BTC-USD order book, predict your fills, and replay how each trade changes the queue.</p>
+        <Button asChild variant="outline"><Link href={exchangeLabHref}>
+          {solved.has(exchangeLabId) ? 'Revisit the exchange lab' : 'Open the exchange lab'} <ArrowRight size={16} aria-hidden="true" />
+        </Link></Button>
+      </div>
+      <figure className="exchange-feature-preview">
+        <figcaption>BTC-USD · Practice order book</figcaption>
+        <ExchangeBook book={exchangeScenarios[0].orders} peak={90} />
+      </figure>
     </section>
     {traderModules.map(({ title, lesson, drills }) => <section key={title} className="path-module trader-module">
       <h2>{title}</h2>

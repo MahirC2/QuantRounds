@@ -1,8 +1,24 @@
 'use client'
 
+import { exchangeLabId, exchangeScenarios } from './exchange-lab'
 import { marketMakingId, traderDrills } from './quant-trader'
 import { useAccountProgress, useLocalValue } from './storage'
 import type { TraderGrade } from './trader-grade'
+
+export function useExchangeLabProgress() {
+  const [raw, save] = useLocalValue('quant-trader:exchange-lab', '')
+  const completed = new Set(raw.split(','))
+  const count = exchangeScenarios.filter(scenario => completed.has(scenario.id)).length
+
+  return {
+    completed, count, complete: count === exchangeScenarios.length,
+    markCorrect: (id: string) => save(previous => {
+      const ids = new Set(previous.split(','))
+      if (exchangeScenarios.some(scenario => scenario.id === id)) ids.add(id)
+      return exchangeScenarios.filter(scenario => ids.has(scenario.id)).map(scenario => scenario.id).join(',')
+    }),
+  }
+}
 
 function guestResults(raw: string) {
   const results = new Map<string, string | null>()
@@ -21,6 +37,7 @@ function guestResults(raw: string) {
 
 export function useTraderProgress() {
   const { user, trading, refresh } = useAccountProgress()
+  const exchangeLab = useExchangeLabProgress()
   const [drills] = useLocalValue('quant-trader:drills', '')
   const [attempts] = useLocalValue('quant-trader:attempted-drills', '')
   const [grades, saveGrades] = useLocalValue('quant-trader:grades', '{}')
@@ -37,6 +54,7 @@ export function useTraderProgress() {
     }
   }
   if (simulator === 'yes') solved.add(marketMakingId)
+  if (exchangeLab.complete) solved.add(exchangeLabId)
 
   return {
     solved,

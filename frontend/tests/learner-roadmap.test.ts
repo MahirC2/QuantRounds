@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { learnerRoadmap, roadmapSequence } from '../src/lib/learner-roadmap'
+import { exchangeLabHref, exchangeLabId } from '../src/lib/exchange-lab'
+import { learnerRoadmap, roadmapQuestions, roadmapSequence } from '../src/lib/learner-roadmap'
 import { filterProblems, readFilters, topicsOf } from '../src/lib/problem-filter'
 import { readBundledProblems } from '../src/lib/problem-source'
 import { toSummary } from '../src/lib/problems'
@@ -25,6 +26,8 @@ test('the roadmap groups every published C++ challenge and Trading question exac
   assert.equal(trader.stages.find(stage => stage.id === 'order-execution')?.exercises.at(-1)?.position, 2000)
   assert.equal(drills.at(-1)?.slug, 'market-making')
   assert.equal(drills.at(-1)?.position, undefined)
+  assert.equal(roadmapQuestions(trader).length, 2000)
+  assert.equal(trader.stages.find(stage => stage.id === exchangeLabId)?.exercises[0].href, exchangeLabHref)
 })
 
 test('stable numbers are searchable regardless of list order or missing publications', async () => {

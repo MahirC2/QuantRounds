@@ -3,10 +3,9 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { ArrowRight, ChartCandlestick, Check, ChevronDown, CodeXml, GitFork, List } from 'lucide-react'
-import { learnerRoadmap, roadmapSequence, type RoadmapStage, type RoadmapTrack } from '@/lib/learner-roadmap'
+import { learnerRoadmap, roadmapQuestions, roadmapSequence, type RoadmapStage, type RoadmapTrack } from '@/lib/learner-roadmap'
 import { exerciseProgress } from '@/lib/learning-path'
 import type { ProblemSummary } from '@/lib/problems'
-import { marketMakingId } from '@/lib/quant-trader'
 import { roadmapFlow } from '@/lib/roadmap-flow'
 import { roadmapPage, roadmapPageSize, roadmapQuestionQuery, roadmapStage, roadmapTrack, roadmapView, roadmapViewHref } from '@/lib/roadmap-navigation'
 import { useAccountProgress, useProgress } from '@/lib/storage'
@@ -84,7 +83,7 @@ function ListTrack({ track, solved, stageId, unavailable, page, select }: {
 }) {
   const Icon = track.id === 'development' ? CodeXml : ChartCandlestick
   const sequence = roadmapSequence(track)
-  const summary = exerciseProgress(sequence.filter(exercise => exercise.slug !== marketMakingId), solved ?? new Set<string>())
+  const summary = exerciseProgress(roadmapQuestions(track), solved ?? new Set<string>())
   const expanded = track.stages.find(stage => stage.id === stageId) ?? track.stages[0]
   const next = sequence.find(exercise => !solved?.has(exercise.slug))
   return <section className="roadmap-track" data-track={track.id} aria-labelledby={'roadmap-' + track.id}>
@@ -185,7 +184,7 @@ export function LearnerRoadmap({ catalog }: { catalog: ProblemSummary[] | null }
       {tracks.map(track => {
         const Icon = track.id === 'development' ? CodeXml : ChartCandlestick
         const label = track.id === 'development' ? 'Development' : 'Trading'
-        const total = track.stages.reduce((count, stage) => count + stage.exercises.filter(exercise => exercise.slug !== marketMakingId).length, 0)
+        const total = roadmapQuestions(track).length
         return <button type="button" key={track.id} aria-pressed={activeTrack === track.id}
           onClick={() => {
             if (activeTrack !== track.id) window.history.replaceState(null, '', roadmapViewHref(view, track.id))
