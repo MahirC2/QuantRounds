@@ -12,6 +12,8 @@ Open [QuantRounds](http://127.0.0.1:3000), the [problem bank](http://127.0.0.1:3
 
 The [Quant Trader Path](http://127.0.0.1:3000/learn/quant-trader) includes numerical drills and a browser-based market-making simulator. The [Coinbase Exchange lab](http://127.0.0.1:3000/learn/quant-trader/exchange-lab) uses practice BTC-USD books to teach price-time priority, fill prices, and partial fills.
 
+[Stripe billing](docs/billing.md) is optional. Configure it to offer a Pro subscription for native benchmark runs. The free bank and correctness grading stay available.
+
 ### Native C++20 with Judge0
 
 For native Linux grading on x86-64, start Docker Desktop in Linux container mode. Keep your existing `.env` and run the following command from the repository root.

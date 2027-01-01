@@ -14,6 +14,7 @@ import org.springframework.security.oauth2.client.authentication.OAuth2Authentic
 import org.springframework.security.oauth2.client.web.HttpSessionOAuth2AuthorizedClientRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 @Configuration(proxyBeanMethods = false)
 class SecurityConfiguration {
@@ -26,12 +27,14 @@ class SecurityConfiguration {
     @Bean
     SecurityFilterChain security(HttpSecurity http, LoginProviders providers, AccountService accounts) {
         http.authorizeHttpRequests(access -> access
-                        .requestMatchers(HttpMethod.GET, "/api/health", "/api/session").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/health", "/api/session", "/api/billing").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/problems", "/api/problems/{slug}").permitAll()
                         // The controller checks account or guest-session ownership. POST still requires CSRF.
-                        .requestMatchers(HttpMethod.POST, "/api/submissions", "/api/trading/grade").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/submissions", "/api/trading/grade", "/api/billing/webhook").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/submissions/{id}").permitAll()
                         .anyRequest().authenticated())
+                .csrf(csrf -> csrf.ignoringRequestMatchers(PathPatternRequestMatcher.withDefaults()
+                        .matcher(HttpMethod.POST, "/api/billing/webhook")))
                 .requestCache(cache -> cache.disable())
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint((request, response, exception) -> {

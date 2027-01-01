@@ -1,6 +1,6 @@
 # QuantRounds build order
 
-The [problem bank](problems.md) has 24 C++ challenges. Learners can run their public examples in a browser or [submit a solution](grading.md) for server-side grading.
+The [problem bank](problems.md) has 702 C++ challenges and 2,000 graded Trading questions. Learners can run the public C++ examples in a browser or [submit a solution](grading.md) for server-side grading.
 
 QuantRounds has practice paths for Quant Developers and Quant Traders. Learners verify results, reproduce failures, measure trade-offs, and explain decisions with evidence. Learn offers a role chooser, next exercises, and guided playlists.
 
@@ -19,7 +19,7 @@ QuantRounds has practice paths for Quant Developers and Quant Traders. Learners 
 | 10 | Learn role chooser and guided practice playlists | Implemented |
 | 11 | Quant Research Path and strategy validation lab | Deferred |
 | 12 | Scheduled review for missed questions | Next |
-| 13 | Free and paid plans with Stripe subscriptions | Planned |
+| 13 | Free and paid plans with Stripe subscriptions | Implemented. Live pricing and activation pending |
 | 14 | Repeatable learner acquisition and short-form marketing | Planned |
 
 ## Quant Developer Path
@@ -63,7 +63,7 @@ Start with missed Quant Trader drills. Bring them into a short review queue, ask
 
 ### 13. Subscriptions
 
-Use learner feedback to choose what belongs in free practice and which advanced labs or assessments warrant a paid plan. Validate demand and pricing before implementing Stripe checkout and subscription access.
+Free includes the question bank, simulators, and correctness grading. Pro adds the native Performance Lab benchmarks. The app links to Stripe Checkout and the customer portal and checks plan access on the API server. Validate demand and pricing before enabling live payments. [Billing setup](billing.md)
 
 ### 14. Marketing
 

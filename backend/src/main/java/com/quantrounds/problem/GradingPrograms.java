@@ -19,7 +19,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 @Service
 public class GradingPrograms {
-    private static final String BENCHMARK_SLUG = "order-book-performance";
+    public static final String BENCHMARK_SLUG = "order-book-performance";
     private final ProblemBank bank;
     private final Map<String, Suite> privateCases;
     private final String orderBookHarness;

@@ -24,8 +24,8 @@ export function TopicIcon({ topic }: { topic: string }) {
   return <span className="topic-icon" data-color={color} aria-hidden="true"><Icon size={22} strokeWidth={1.8} /></span>
 }
 
-export function Header({ bank = false, dashboard = false, learn = false, roadmap = false }:
-  { bank?: boolean; dashboard?: boolean; learn?: boolean; roadmap?: boolean }) {
+export function Header({ bank = false, dashboard = false, learn = false, roadmap = false, pricing = false }:
+  { bank?: boolean; dashboard?: boolean; learn?: boolean; roadmap?: boolean; pricing?: boolean }) {
   const { user, syncFailed, retrySync, error, refresh } = useAccountProgress()
   const [expanded, setExpanded] = useState(false)
   return <><header className="site-header">
@@ -36,6 +36,7 @@ export function Header({ bank = false, dashboard = false, learn = false, roadmap
         <Link href={learnHref} aria-current={learn ? 'page' : undefined} onClick={() => setExpanded(false)}>Learn</Link>
         <Link href={roadmapHref} aria-current={roadmap ? 'page' : undefined} onClick={() => setExpanded(false)}>Roadmap</Link>
         <Link href="/dashboard" aria-current={dashboard ? 'page' : undefined} onClick={() => setExpanded(false)}>Dashboard</Link>
+        <Link href="/pricing" aria-current={pricing ? 'page' : undefined} onClick={() => setExpanded(false)}>Pricing</Link>
         <Link href="/#how-it-works" onClick={() => setExpanded(false)}>How it works</Link>
         <Link href="/#faq" onClick={() => setExpanded(false)}>FAQ</Link>
       </nav>

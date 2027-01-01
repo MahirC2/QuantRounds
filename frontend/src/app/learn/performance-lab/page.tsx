@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { BankNotice } from '@/components/bank-notice'
+import { BenchmarkPlanNote } from '@/components/benchmark-plan-note'
 import { PerformanceComparison } from '@/components/performance-comparison'
 import { QuestionNumber } from '@/components/problem-meta'
 import { Header } from '@/components/catalog'
@@ -52,7 +53,8 @@ export default async function PerformanceLabPage() {
         <div className="path-progress justify-items-start">
           <QuestionNumber position={exercise.position} />
           <h2>{exercise.title}</h2>
-          <p>Both books receive 32,768 updates per pass. Native Judge0 checks correctness and then runs three paired trials.</p>
+          <p>Both books receive 32,768 updates per pass. Correctness is checked before the three paired benchmark trials.</p>
+          <BenchmarkPlanNote />
           <Button asChild><Link href={'/problems/' + exercise.slug}>
             Open C++ editor <ArrowRight size={16} aria-hidden="true" />
           </Link></Button>

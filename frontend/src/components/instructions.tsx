@@ -10,6 +10,7 @@ import { useProblemFlags } from '@/lib/storage'
 import { CompanyLabels } from './company-labels'
 import { Difficulty, QuestionNumber, SaveButton } from './problem-meta'
 import { Button } from './ui/button'
+import { BenchmarkPlanNote } from './benchmark-plan-note'
 
 type Props = { problem: Problem; onLoad: () => void; busy: boolean; recoveryPlaylist: boolean }
 
@@ -57,6 +58,7 @@ export function Instructions({ problem, onLoad, busy, recoveryPlaylist }: Props)
         className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
         Open the Performance Lab <ArrowRight size={15} aria-hidden="true" />
       </Link>}
+      {problem.slug === orderBookPerformanceSlug && <BenchmarkPlanNote />}
       {solution ? <>
         <h2>Approach</h2>
         <p>{problem.explanation}</p>

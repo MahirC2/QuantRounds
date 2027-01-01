@@ -3,6 +3,7 @@ package com.quantrounds.submission;
 import java.io.IOException;
 import java.util.UUID;
 
+import com.quantrounds.billing.BillingService;
 import com.quantrounds.problem.GradingPrograms;
 import com.quantrounds.submission.SubmissionQueue.Owner;
 import com.quantrounds.submission.SubmissionQueue.View;
@@ -33,13 +34,15 @@ class SubmissionController {
     private final SubmissionQueue queue;
     private final GradingPrograms programs;
     private final Judge0Client judge;
+    private final BillingService billing;
     private final boolean allowGuests;
 
-    SubmissionController(SubmissionQueue queue, GradingPrograms programs, Judge0Client judge,
+    SubmissionController(SubmissionQueue queue, GradingPrograms programs, Judge0Client judge, BillingService billing,
                          @Value("${SUBMISSIONS_ALLOW_GUESTS:false}") boolean allowGuests) {
         this.queue = queue;
         this.programs = programs;
         this.judge = judge;
+        this.billing = billing;
         this.allowGuests = allowGuests;
     }
 
@@ -73,7 +76,9 @@ class SubmissionController {
                 || !slug.matches("[a-z0-9]+(-[a-z0-9]+)*")) return error(400);
         GradingPrograms.Program program;
         try {
-            program = programs.create(slug, source, judge.benchmarksEnabled()).orElse(null);
+            boolean benchmark = GradingPrograms.BENCHMARK_SLUG.equals(slug) && judge.benchmarksEnabled()
+                    && billing.canBenchmark(owner.accountId());
+            program = programs.create(slug, source, benchmark).orElse(null);
         } catch (IllegalStateException invalidSuite) {
             return error(503);
         }

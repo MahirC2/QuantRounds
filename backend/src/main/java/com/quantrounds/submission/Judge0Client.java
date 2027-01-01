@@ -25,7 +25,7 @@ import static com.quantrounds.submission.SubmissionQueue.Status.*;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 @Component
-class Judge0Client {
+public class Judge0Client {
     private static final Logger log = LoggerFactory.getLogger(Judge0Client.class);
     private final String base;
     private final String token;
@@ -60,7 +60,7 @@ class Judge0Client {
         return !base.isBlank();
     }
 
-    boolean benchmarksEnabled() {
+    public boolean benchmarksEnabled() {
         return configured() && nativeBenchmarks;
     }
 
