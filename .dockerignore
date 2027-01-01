@@ -5,3 +5,4 @@
 !backend/src/
 !frontend/content/problems/*.json
 !frontend/content/trading-answers.json
+!frontend/content/free-questions.json
