@@ -106,6 +106,7 @@ const verdicts: Record<Submission['status'], [string, string]> = {
 
 const problems: Record<number, string> = {
   400: 'Check your code and the required function signature before submitting.',
+  402: 'This challenge requires an active Pro subscription.',
   401: 'Sign in to submit a solution on this server. You can still run public tests as a guest.',
   403: 'Your session changed. Refresh this page before submitting again.',
   404: 'The challenge or submission is unavailable in this session.',

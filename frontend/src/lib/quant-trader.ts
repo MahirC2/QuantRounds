@@ -84,10 +84,15 @@ export const traderModules = [
 export const traderFundamentals = traderModules.flatMap(({ title: topic, drills }) =>
   drills.map(drill => ({ ...drill, topic })),
 )
-export type TraderSummary = Omit<TraderDrill, 'hint' | 'explanation'> & { topic: string }
+export type TraderSummary = Omit<TraderDrill, 'question' | 'hint' | 'explanation'> & { topic: string; summary: string }
 
 export const originalTraderDrills = [...traderFundamentals, ...tradingPractice]
-export const traderDrills: TraderSummary[] = [...originalTraderDrills, ...generatedCatalog as TraderSummary[]]
+export const traderDrills: TraderSummary[] = [
+  ...originalTraderDrills.map(({ id, position, title, topic, difficulty, unit, question }) => ({
+    id, position, title, topic, difficulty, unit, summary: question,
+  })),
+  ...generatedCatalog as TraderSummary[],
+]
 
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/
 

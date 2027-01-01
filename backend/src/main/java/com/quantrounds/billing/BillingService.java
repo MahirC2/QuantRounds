@@ -29,7 +29,7 @@ public class BillingService {
                 .orElseGet(() -> new State(true, false, false, false));
     }
 
-    public boolean canBenchmark(UUID accountId) {
+    public boolean canAccessPro(UUID accountId) {
         return !settings.enabled || state(accountId).pro();
     }
 

@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+import com.quantrounds.billing.QuestionAccess;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
@@ -34,12 +35,14 @@ class TradingGradeController {
             .build();
     private final Map<String, AnswerKey> answers;
     private final ProgressStore store;
+    private final QuestionAccess access;
 
     private record AnswerKey(double answer, String unit) {}
     record Grade(String verdict, OffsetDateTime firstCorrectAt) {}
 
-    TradingGradeController(ProgressStore store) throws IOException {
+    TradingGradeController(ProgressStore store, QuestionAccess access) throws IOException {
         this.store = store;
+        this.access = access;
         try (var input = new ClassPathResource("trading-answers.json").getInputStream()) {
             answers = Map.copyOf(json.readValue(input, new TypeReference<Map<String, AnswerKey>>() {}));
         }
@@ -72,6 +75,7 @@ class TradingGradeController {
         if (id.length() > 128 || !id.matches("[a-z0-9]+(-[a-z0-9]+)*") || answer.length() > 32) return reject(400);
         AnswerKey key = answers.get(id);
         if (key == null) return reject(404);
+        if (!access.canOpenTrading(id, account)) return reject(402);
 
         String verdict = check(answer, key);
         boolean correct = verdict.equals("correct");

@@ -2,10 +2,11 @@
 
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { Bookmark, ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, CodeXml, RotateCcw, Search, SearchX, X } from 'lucide-react'
+import { Bookmark, ChartCandlestick, Check, ChevronDown, ChevronLeft, ChevronRight, CodeXml, LockKeyhole, RotateCcw, Search, SearchX, X } from 'lucide-react'
 import { companies } from '@/lib/company-tags'
 import { difficulties, type ProblemSummary } from '@/lib/problems'
 import { filterProblems, filterQuery, readFilters, statusOf, statuses, topicsOf, tracks, type Filters, type Progress } from '@/lib/problem-filter'
+import { accessTiers, questionTier } from '@/lib/question-access'
 import { traderQuestionHref } from '@/lib/quant-trader'
 import { questionBank, traderQuestionProgress, traderQuestions, type BankQuestion } from '@/lib/question-bank'
 import { useProblemFlags, useProgress } from '@/lib/storage'
@@ -72,6 +73,7 @@ function BankRow({ question, query, progress, toggleTraderSaved }: {
     ? traderQuestionHref(question.id, traderBankQuery(query))
     : '/problems/' + slug + query
   const status = statusOf(slug, progress)
+  const tier = questionTier(track, slug)
 
   return <tr className="bank-row">
     <th scope="row" className="bank-question">
@@ -81,7 +83,12 @@ function BankRow({ question, query, progress, toggleTraderSaved }: {
         </span>
         <QuestionNumber track={track} position={question.position} />
         <div className="grid min-w-0 justify-items-start gap-1">
-          <Link prefetch={false} href={href}>{title}</Link>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <Link prefetch={false} href={href}>{title}</Link>
+            <span className="bank-access" data-tier={tier}>
+              {tier === 'Pro' && <LockKeyhole size={11} aria-hidden="true" />}{tier}
+            </span>
+          </div>
           <CompanyLabels slug={slug} />
         </div>
       </div>
@@ -182,6 +189,7 @@ export function ProblemBank({ problems }: { problems: ProblemSummary[] | null })
           value={filters.topic} change={topic => update({ topic })} />
         <Choice label="Difficulty" options={difficulties} value={filters.difficulty}
           change={difficulty => update({ difficulty })} />
+        <Choice label="Access" options={accessTiers} value={filters.access} change={access => update({ access })} />
         <Choice label="Company" options={companies} value={filters.company} change={company => update({ company })} />
         <Choice label="Status" options={filters.track === 'trading' ? tradingStatuses : statuses} value={filters.status}
           change={status => update({ status })} />

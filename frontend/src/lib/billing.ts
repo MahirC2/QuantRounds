@@ -3,6 +3,7 @@ type PlanPrice = { amount: number; currency: string; interval: string; intervalC
 export type BillingState = {
   enabled: boolean
   checkoutAvailable: boolean
+  benchmarksAvailable: boolean
   pro: boolean
   canManage: boolean
   subscriptionExists: boolean
@@ -34,10 +35,13 @@ export function formatPlanPrice(price: PlanPrice) {
 
 export function billingState(value: unknown): BillingState | undefined {
   if (!value || typeof value !== 'object') return
-  const { enabled, checkoutAvailable, pro, canManage, subscriptionExists, price } = value as Partial<BillingState>
+  const { enabled, checkoutAvailable, pro, canManage, subscriptionExists, benchmarksAvailable, price } = value as Partial<BillingState>
   if (typeof enabled === 'boolean' && typeof checkoutAvailable === 'boolean' && typeof pro === 'boolean'
     && typeof canManage === 'boolean' && typeof subscriptionExists === 'boolean') {
-    return { enabled, checkoutAvailable, pro, canManage, subscriptionExists, price: planPrice(price) }
+    return {
+      enabled, checkoutAvailable, pro, canManage, subscriptionExists, price: planPrice(price),
+      benchmarksAvailable: typeof benchmarksAvailable === 'boolean' ? benchmarksAvailable : checkoutAvailable,
+    }
   }
 }
 

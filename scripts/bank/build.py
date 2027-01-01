@@ -65,6 +65,7 @@ def trading_bank():
     keys = CONTENT / "trading-answers.json"
     answers = {key: value for key, value in json.loads(keys.read_text(encoding="utf-8")).items()
                if not key.startswith(("math-", "desk-"))}
+    free = set(json.loads((CONTENT / "free-questions.json").read_text(encoding="utf-8"))["trading"])
     summaries, solutions = [], {}
     titles, prompts = set(), set()
     pairs = zip(math_drills.drills(), markets.drills(), strict=True)
@@ -77,9 +78,10 @@ def trading_bank():
         assert drill["question"] not in prompts, drill["question"]
         titles.add(drill["title"])
         prompts.add(drill["question"])
-        solutions[key] = {field: drill[field] for field in ("hint", "explanation")}
+        solutions[key] = {field: drill[field] for field in ("question", "hint", "explanation")}
         summaries.append({**{field: value for field, value in drill.items()
-                             if field not in solutions[key]}, "position": position})
+                             if field not in solutions[key]}, "position": position,
+                          "summary": drill["question"] if key in free else ""})
         answers[key] = {"answer": answer, "unit": drill["unit"]}
     assert len(summaries) == 1970
     return {

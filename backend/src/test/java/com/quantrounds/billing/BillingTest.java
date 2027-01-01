@@ -32,6 +32,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import tools.jackson.databind.ObjectMapper;
 
@@ -119,16 +120,34 @@ class BillingTest {
     }
 
     @Test
-    void checkoutIsUnavailableWithoutNativeBenchmarksButExistingCustomersCanUseThePortal() throws Exception {
+    void questionSubscriptionsAndPortalAreAvailableWithoutNativeBenchmarks() throws Exception {
         UUID account = account();
         var session = signedIn(account);
-        startCheckout(account, session);
         doReturn(false).when(judge).benchmarksEnabled();
-        mvc.perform(get(BASE).session(session)).andExpect(jsonPath("$.checkoutAvailable").value(false));
-        mvc.perform(post(BASE + "/checkout").session(session).with(csrf()).header("X-Progress-Owner", account))
-                .andExpect(status().isServiceUnavailable());
+        mvc.perform(get(BASE).session(session)).andExpect(jsonPath("$.checkoutAvailable").value(true))
+                .andExpect(jsonPath("$.benchmarksAvailable").value(false));
+        startCheckout(account, session);
         mvc.perform(post(BASE + "/portal").session(session).with(csrf()).header("X-Progress-Owner", account))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.url").value(PORTAL_URL));
+    }
+
+    @Test
+    void guestsCanBrowseAndPracticeFreeQuestions() throws Exception {
+        var guest = new MockHttpSession();
+        mvc.perform(get("/api/problems")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.slug == 'tightest-spread')].title").isNotEmpty());
+        mvc.perform(get("/api/problems/market-data-gap")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.cases").isArray());
+        mvc.perform(get("/api/problems/tightest-spread")).andExpect(status().is(402))
+                .andExpect(content().string(""));
+        mvc.perform(get("/api/problems/unknown-question")).andExpect(status().isNotFound());
+        mvc.perform(get(BASE + "/access")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.proQuestions").value(false));
+        grade(guest, "guest", "without-replacement", "30").andExpect(status().isOk())
+                .andExpect(jsonPath("$.verdict").value("correct"));
+        grade(guest, "guest", "math-clock-race-1", "0.625").andExpect(status().is(402));
+        submitProblem(guest, "guest", "tightest-spread").andExpect(status().is(402));
+        submitProblem(guest, "guest", "unknown-question").andExpect(status().isNotFound());
     }
 
     @Test
@@ -158,10 +177,28 @@ class BillingTest {
         assertThat(stripe.subscriptionReads.get()).isEqualTo(reads);
         mvc.perform(get(BASE).session(session)).andExpect(status().isOk()).andExpect(jsonPath("$.pro").value(true));
         assertThat(submit(session, paying)).isTrue();
+        mvc.perform(get(BASE + "/access").session(session)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.proQuestions").value(true));
+        mvc.perform(get("/api/problems/tightest-spread").session(session)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.starter").isString());
+        var accepted = submitProblem(session, paying.toString(), "tightest-spread").andExpect(status().isAccepted());
+        UUID queued = UUID.fromString(json.readTree(accepted.andReturn().getResponse().getContentAsByteArray())
+                .path("id").asString());
+        submissionsCreated.add(queued);
+        jdbc.sql("DELETE FROM submissions WHERE id = ?").param(queued).update();
+        grade(session, paying.toString(), "math-clock-race-1", "0.625").andExpect(status().isOk())
+                .andExpect(jsonPath("$.verdict").value("correct"));
+        var freeSession = signedIn(free);
+        mvc.perform(get("/api/problems/tightest-spread").session(freeSession)).andExpect(status().is(402));
+        submitProblem(freeSession, free.toString(), "tightest-spread").andExpect(status().is(402));
+        grade(freeSession, free.toString(), "math-clock-race-1", "0.625").andExpect(status().is(402));
         assertThat(submit(signedIn(free), free)).isFalse();
         jdbc.sql("UPDATE account_billing SET access_until = CURRENT_TIMESTAMP - interval '1 second' WHERE account_id = ?")
                 .param(paying).update();
         mvc.perform(get(BASE).session(session)).andExpect(jsonPath("$.pro").value(false));
+
+        mvc.perform(get("/api/problems/tightest-spread").session(session)).andExpect(status().is(402));
+        grade(session, paying.toString(), "math-clock-race-1", "0.625").andExpect(status().is(402));
 
         stripe.status.set("canceled");
         webhook(event("customer.subscription.deleted"), 204);
@@ -190,9 +227,7 @@ class BillingTest {
     }
 
     private boolean submit(MockHttpSession session, UUID account) throws Exception {
-        var response = mvc.perform(post("/api/submissions").session(session).with(csrf()).header("X-Progress-Owner", account)
-                        .contentType("application/json")
-                        .content("{\"slug\":\"order-book-performance\",\"source\":\"int exercise() { return 0; }\"}"))
+        var response = submitProblem(session, account.toString(), "order-book-performance")
                 .andExpect(status().isAccepted()).andReturn().getResponse();
         UUID job = UUID.fromString(json.readTree(response.getContentAsByteArray()).path("id").asString());
         submissionsCreated.add(job);
@@ -200,6 +235,20 @@ class BillingTest {
                 .param(job).query(Boolean.class).single();
         jdbc.sql("DELETE FROM submissions WHERE id = ?").param(job).update();
         return benchmark;
+    }
+
+    private ResultActions submitProblem(MockHttpSession session, String owner, String slug)
+            throws Exception {
+        return mvc.perform(post("/api/submissions").session(session).with(csrf()).header("X-Progress-Owner", owner)
+                .contentType("application/json")
+                .content(json.writeValueAsString(Map.of("slug", slug, "source", "int exercise() { return 0; }"))));
+    }
+
+    private ResultActions grade(MockHttpSession session, String owner, String id, String answer)
+            throws Exception {
+        return mvc.perform(post("/api/trading/grade").session(session).with(csrf()).header("X-Progress-Owner", owner)
+                .contentType("application/json")
+                .content(json.writeValueAsString(Map.of("id", id, "answer", answer))));
     }
 
     private void webhook(String body, int expected) throws Exception {

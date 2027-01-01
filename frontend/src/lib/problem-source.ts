@@ -18,9 +18,12 @@ export async function readBundledProblems(): Promise<FileProblem[]> {
 
 const bundled = cache(readBundledProblems)
 
-async function request(path: string) {
+export const lockedProblem = Symbol('locked problem')
+
+async function request(path: string, session?: string) {
   return fetch(new URL('/api/problems' + path, process.env.BACKEND_URL), {
     cache: 'no-store',
+    headers: session ? { Cookie: session } : undefined,
     redirect: 'error',
     signal: AbortSignal.timeout(4000),
   })
@@ -44,14 +47,15 @@ export const getCatalog = cache(async (): Promise<ProblemSummary[] | null> => {
   }
 })
 
-export const getProblem = cache(async (slug: string): Promise<Problem | undefined | null> => {
+export const getProblem = cache(async (slug: string, session?: string): Promise<Problem | typeof lockedProblem | undefined | null> => {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return undefined
   if (!process.env.BACKEND_URL) {
     const problem = (await bundled()).find(item => item.slug === slug)
     return problem && toProblem(problem)
   }
   try {
-    const response = await request('/' + slug)
+    const response = await request('/' + slug, session)
+    if (response.status === 402) return lockedProblem
     if (response.status === 404) return undefined
     if (!response.ok) return null
     const content: ProblemContent = await response.json()

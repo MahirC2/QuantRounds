@@ -5,12 +5,13 @@ import { useState } from 'react'
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react'
 import { formatPlanPrice, stripeRedirect } from '@/lib/billing'
 import { useAccountProgress } from '@/lib/storage'
+import { freeQuestionCounts } from '@/lib/question-access'
 import { useBilling } from '@/lib/use-billing'
 import { AccountMenu } from './account-menu'
 import { Button } from './ui/button'
 
 const free = [
-  'All published C++ and Trading questions',
+  `${freeQuestionCounts.trading} Trading questions and ${freeQuestionCounts.development} C++ challenges`,
   'Trading and exchange simulators',
   'Public tests and server-side correctness grading',
   'Saved progress with a free account',
@@ -18,6 +19,7 @@ const free = [
 
 const pro = [
   'Everything in Free',
+  'Full Trading and C++ question bank',
   'Native C++ benchmarks in the Performance Lab',
   'Paired throughput and p99 latency measurements',
   'Best results and individual trial comparisons',
@@ -68,7 +70,7 @@ export function PricingPlans({ returned, cancelled }: { returned: boolean; cance
         <p className="pricing-rate">$0</p>
         <p>Build your skills with the question bank, guided paths, and visual labs.</p>
         <ul>{free.map(item => <li key={item}><Check size={16} aria-hidden="true" />{item}</li>)}</ul>
-        <Button asChild variant="outline"><Link href="/problems">Browse questions <ArrowRight size={16} aria-hidden="true" /></Link></Button>
+        <Button asChild variant="outline"><Link href="/problems?access=Free">Browse free questions <ArrowRight size={16} aria-hidden="true" /></Link></Button>
       </section>
       <section className="pricing-card" data-pro aria-labelledby="plan-pro">
         <div className="pricing-card-heading">
@@ -76,13 +78,13 @@ export function PricingPlans({ returned, cancelled }: { returned: boolean; cance
           {state?.pro && <span>Current plan</span>}
         </div>
         <p className="pricing-rate">{price ? <>{price.amount} <span>/ {price.interval}</span></> : 'Subscription'}</p>
-        <p>Measure how fast your C++ solution runs against a known baseline. Stripe shows the price and billing interval before payment.</p>
+        <p>Practice with the full question bank and benchmark your C++ solutions. Stripe shows the price and billing interval before payment.</p>
         <ul>{pro.map(item => <li key={item}><Check size={16} aria-hidden="true" />{item}</li>)}</ul>
         <div className="pricing-actions">
           {loading ? <p role="status">Checking plan availability…</p>
             : !state ? <Button variant="outline" onClick={refresh}>Retry billing status</Button>
             : !state.enabled ? <p>Paid plans aren’t enabled on this server.</p>
-            : !state.checkoutAvailable && !state.canManage ? <p>Subscriptions are unavailable while native benchmarks are disabled.</p>
+            : !state.checkoutAvailable && !state.canManage ? <p>Subscriptions are temporarily unavailable.</p>
             : !user ? (providers.length ? <><p>Sign in to subscribe.</p><AccountMenu /></> : <p>Sign-in is unavailable on this server.</p>)
             : <>
               {state.checkoutAvailable && !state.pro && !state.subscriptionExists && <Button disabled={!!pending} onClick={() => void start('checkout')}>

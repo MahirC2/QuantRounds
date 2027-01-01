@@ -26,7 +26,7 @@ export function TraderQuestion({ drill, context }: {
   const [answer, setAnswer] = useState('')
   const [result, setResult] = useState<TraderGrade['verdict']>()
   const [busy, setBusy] = useState(false)
-  const [gradeFailed, setGradeFailed] = useState(false)
+  const [gradeError, setGradeError] = useState<'unavailable' | 'pro'>()
   const currentSlug = 'trader:' + drill.id
   const scope = context.filters
   const sequenceUnavailable = !!(scope?.status || scope?.saved) && (!ready || error)
@@ -47,20 +47,24 @@ export function TraderQuestion({ drill, context }: {
     if (!ready || error || busy) return
     setBusy(true)
     setResult(undefined)
-    setGradeFailed(false)
+    setGradeError(undefined)
     try {
       const response = await fetch('/api/trading/grade', {
         method: 'POST', body: JSON.stringify({ id: drill.id, answer }), cache: 'no-store',
         headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken, 'X-Progress-Owner': user?.id ?? 'guest' },
         signal: AbortSignal.timeout(12_000),
       })
+      if (response.status === 402) {
+        setGradeError('pro')
+        return
+      }
       if (response.status === 401 || response.status === 403) void refresh()
       const grade = response.ok && traderGrade(await response.json())
       if (!grade) throw new Error('Trading grade unavailable')
       setResult(grade.verdict)
       await recordGrade(drill.id, grade)
     } catch {
-      setGradeFailed(true)
+      setGradeError('unavailable')
     } finally {
       setBusy(false)
     }
@@ -110,7 +114,7 @@ export function TraderQuestion({ drill, context }: {
           <label id="trading-answer-label" htmlFor="trading-answer">Your answer</label>
           <div className="trading-answer-field">
             <input id="trading-answer" value={answer} readOnly={busy}
-              onChange={event => { setAnswer(event.target.value); setResult(undefined); setGradeFailed(false) }}
+              onChange={event => { setAnswer(event.target.value); setResult(undefined); setGradeError(undefined) }}
               aria-label={'Your answer (' + drill.unit + ')'} aria-describedby="trading-answer-help"
               aria-invalid={result === 'invalid'} placeholder="Enter a number" autoComplete="off" maxLength={32} />
             <span aria-hidden="true">{drill.unit}</span>
@@ -127,7 +131,9 @@ export function TraderQuestion({ drill, context }: {
         {error && <p className="trading-answer-error" role="alert">Progress is unavailable.
           {' '}<button type="button" onClick={() => void refresh()}>Retry connection</button>
         </p>}
-        {gradeFailed && <p className="trading-answer-error" role="alert">Couldn’t check your answer. Try again.</p>}
+        {gradeError && <p className="trading-answer-error" role="alert">{gradeError === 'pro'
+          ? 'This question requires an active Pro subscription.'
+          : 'Couldn’t check your answer. Try again.'}</p>}
         {result && <div className="trading-answer-result" data-result={result} role="status">
           <strong>{result === 'correct' ? 'Correct' : result === 'incorrect' ? 'Try again' : 'Enter a valid number'}</strong>
           <p>{result === 'correct' ? drill.explanation : result === 'incorrect' ? drill.hint

@@ -33,7 +33,7 @@ export async function POST(request: Request) {
       method: 'POST', body: JSON.stringify({ id, answer }), headers, cache: 'no-store',
       redirect: 'error', signal: AbortSignal.timeout(10_000),
     })
-    if ([400, 401, 403, 404, 413, 429].includes(response.status)) return reject(response.status)
+    if ([400, 401, 402, 403, 404, 413, 429].includes(response.status)) return reject(response.status)
     if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return reject(503)
     const grade = traderGrade(await response.json())
     return grade ? Response.json(grade, { headers: privateHeaders }) : reject(503)

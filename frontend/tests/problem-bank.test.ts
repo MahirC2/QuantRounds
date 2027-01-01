@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getCatalog, getProblem, readBundledProblems } from '../src/lib/problem-source'
+import { getCatalog, getProblem, lockedProblem, readBundledProblems } from '../src/lib/problem-source'
 import { difficulties, toProblem, toSummary } from '../src/lib/problems'
 import { filterProblems, filterQuery, readFilters, topicsOf } from '../src/lib/problem-filter'
 import { hrtPrepSlugs } from '../src/lib/hrt-prep'
 import { questionBank, traderQuestions } from '../src/lib/question-bank'
+import { freeQuestionCounts, questionTier } from '../src/lib/question-access'
+import { assessmentSlugs } from '../src/lib/assessment'
+import generatedCatalog from '../content/trading-catalog.json'
 
 test('the public bundle preserves original links and supplies a unique, runnable catalog', async () => {
   const entries = await readBundledProblems()
@@ -43,6 +46,24 @@ test('shareable queries combine keywords, topic, difficulty, status and local bo
   progress.saved.delete('market-data-gap')
   assert.equal(filterProblems(catalog, saved, progress).length, 1)
   assert.equal(filterProblems(catalog, saved, progress, 'market-data-gap').length, 2)
+})
+
+test('the Free filter includes 200 Trading questions and 12 C++ challenges', async () => {
+  const catalog = questionBank((await readBundledProblems()).map(toSummary))
+  const progress = { saved: new Set<string>(), solved: new Set<string>() }
+  const topics = topicsOf(catalog)
+  const tierFilters = readFilters(new URLSearchParams('access=Free'), topics)
+  const free = filterProblems(catalog, tierFilters, progress)
+  assert.deepEqual(readFilters(new URLSearchParams(filterQuery(tierFilters)), topics), tierFilters)
+  assert.equal(free.filter(question => question.track === 'trading').length, freeQuestionCounts.trading)
+  assert.equal(free.filter(question => question.track === 'development').length, freeQuestionCounts.development)
+  assert.deepEqual(freeQuestionCounts, { trading: 200, development: 12 })
+  assert.equal(filterProblems(catalog, { ...tierFilters, access: 'Pro' }, progress).length, catalog.length - 212)
+  assert.ok(assessmentSlugs.every(slug => questionTier('development', slug) === 'Free'))
+
+  const paid = generatedCatalog.filter(({ id }) => questionTier('trading', id) === 'Pro')
+  assert.ok(paid.length > 0)
+  assert.ok(paid.every(item => !item.summary && !('question' in item) && !('explanation' in item)))
 })
 
 test('invalid filters are dropped and sorting never mutates the source', async () => {
@@ -138,8 +159,9 @@ test('a managed deployment respects missing, unpublished and unavailable API res
   const [entry] = await readBundledProblems()
   const legacy = toSummary(entry)
   delete legacy.position
-  const fetch = t.mock.method(globalThis, 'fetch', async (url: URL) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async (url: URL, _init?: RequestInit) => {
     assert.equal(url.origin, 'http://bank.test')
+    assert.equal(_init?.cache, 'no-store')
     if (url.pathname === '/api/problems') return Response.json([legacy])
     if (url.pathname === '/api/problems/' + entry.slug) return Response.json(entry)
     return new Response(null, { status: 404 })
@@ -149,6 +171,12 @@ test('a managed deployment respects missing, unpublished and unavailable API res
   assert.equal(await getProblem('tightest-spread'), undefined)
   assert.equal(await getProblem('../me'), undefined)
   assert.equal(fetch.mock.callCount(), 3)
+  fetch.mock.mockImplementation(async (_url: URL, init?: RequestInit) => {
+    if (new Headers(init?.headers).get('cookie') === 'QRSESSION=member-session') return Response.json(entry)
+    return new Response(null, { status: 402 })
+  })
+  assert.equal(await getProblem(entry.slug), lockedProblem)
+  assert.deepEqual(await getProblem(entry.slug, 'QRSESSION=member-session'), toProblem(entry))
   fetch.mock.mockImplementation(async () => new Response(null, { status: 503 }))
   assert.equal(await getCatalog(), null)
   assert.equal(await getProblem(entry.slug), null)

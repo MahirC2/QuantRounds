@@ -27,7 +27,7 @@ class SecurityConfiguration {
     @Bean
     SecurityFilterChain security(HttpSecurity http, LoginProviders providers, AccountService accounts) {
         http.authorizeHttpRequests(access -> access
-                        .requestMatchers(HttpMethod.GET, "/api/health", "/api/session", "/api/billing").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/health", "/api/session", "/api/billing", "/api/billing/access").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/problems", "/api/problems/{slug}").permitAll()
                         // The controller checks account or guest-session ownership. POST still requires CSRF.
                         .requestMatchers(HttpMethod.POST, "/api/submissions", "/api/trading/grade", "/api/billing/webhook").permitAll()

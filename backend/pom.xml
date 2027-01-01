@@ -89,6 +89,7 @@
                 <directory>${project.basedir}/../frontend/content</directory>
                 <includes>
                     <include>trading-answers.json</include>
+                    <include>free-questions.json</include>
                 </includes>
             </resource>
         </resources>

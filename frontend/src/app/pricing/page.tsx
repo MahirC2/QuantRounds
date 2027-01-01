@@ -15,7 +15,7 @@ export default async function PricingPage({ searchParams }: {
     <Header pricing />
     <main className="wrap pricing-page">
       <h1>Plans and pricing</h1>
-      <p>Practice both tracks for free. Add native benchmarks when you’re ready to measure performance.</p>
+      <p>Start with free Trading and C++ questions. Pro opens the full question bank and adds native benchmarks.</p>
       <PricingPlans returned={checkout === 'returned'} cancelled={checkout === 'cancelled'} />
     </main>
   </>

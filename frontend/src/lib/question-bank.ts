@@ -1,8 +1,8 @@
 import type { ProblemSummary } from './problems'
 import { traderDrills } from './quant-trader'
 
-export const traderQuestions = traderDrills.map(({ id, position, title, question, topic, difficulty }) => ({
-  id, position, slug: 'trader:' + id, title, summary: question, topic, difficulty, track: 'trading' as const,
+export const traderQuestions = traderDrills.map(({ id, position, title, summary, topic, difficulty }) => ({
+  id, position, slug: 'trader:' + id, title, summary, topic, difficulty, track: 'trading' as const,
 }))
 
 export function traderQuestionProgress(solved: ReadonlySet<string>, attempted: ReadonlySet<string>, saved: ReadonlySet<string>) {

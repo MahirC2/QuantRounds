@@ -5,11 +5,11 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
+import com.quantrounds.submission.Judge0Client;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Event;
 import com.stripe.net.Webhook;
-import com.quantrounds.submission.Judge0Client;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -35,14 +35,20 @@ record BillingController(BillingService billing, BillingSettings settings, Strip
             "invoice.paid", "invoice.payment_failed");
 
     record Redirect(String url) {}
+    record Access(boolean proQuestions) {}
     record View(boolean enabled, boolean checkoutAvailable, boolean pro, boolean canManage,
-                boolean subscriptionExists, StripeBilling.PlanPrice price) {}
+                boolean subscriptionExists, boolean benchmarksAvailable, StripeBilling.PlanPrice price) {}
 
     @GetMapping
     ResponseEntity<View> status(@AuthenticationPrincipal OAuth2User user) {
         var state = billing.state(id(user));
-        return ResponseEntity.ok().cacheControl(noStore()).body(new View(state.enabled(), state.enabled() && judge.benchmarksEnabled(), state.pro(),
-                state.canManage(), state.subscriptionExists(), stripe.planPrice()));
+        return ResponseEntity.ok().cacheControl(noStore()).body(new View(state.enabled(), state.enabled(), state.pro(),
+                state.canManage(), state.subscriptionExists(), judge.benchmarksEnabled(), stripe.planPrice()));
+    }
+
+    @GetMapping("/access")
+    ResponseEntity<Access> access(@AuthenticationPrincipal OAuth2User user) {
+        return ResponseEntity.ok().cacheControl(noStore()).body(new Access(billing.canAccessPro(id(user))));
     }
 
     @PostMapping("/checkout")
@@ -56,7 +62,7 @@ record BillingController(BillingService billing, BillingSettings settings, Strip
     }
 
     private ResponseEntity<Redirect> start(OAuth2User user, HttpServletRequest request, boolean portal) {
-        if (!settings.enabled || (!portal && !judge.benchmarksEnabled())) return error(503);
+        if (!settings.enabled) return error(503);
         UUID account = id(user);
         if (account == null) return error(401);
         if (!account.toString().equals(request.getHeader("X-Progress-Owner"))) return error(403);

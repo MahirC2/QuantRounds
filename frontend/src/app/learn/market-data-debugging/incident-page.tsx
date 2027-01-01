@@ -7,7 +7,9 @@ import { pathHref } from '@/lib/learning-path'
 import { debuggingIncidents, marketDataDebuggingSlug, marketDataRecoveryDebuggingSlug, type DebuggingSlug } from '@/lib/market-data-debugging'
 import { marketDataCapstoneHref, marketDataCapstoneSlug } from '@/lib/market-data-replay'
 import { marketDataRecoveryExercises, marketDataRecoveryId, marketDataRecoveryPlaylist } from '@/lib/practice-playlists'
-import { getCatalog, getProblem } from '@/lib/problem-source'
+import { getCatalog, lockedProblem } from '@/lib/problem-source'
+import { getRequestProblem } from '@/lib/server-question-access'
+import { QuestionPaywall } from '@/components/question-paywall'
 import '../path.css'
 import './debugging.css'
 
@@ -15,7 +17,7 @@ export async function DebuggingIncidentPage({ slug, searchParams }: {
   slug: DebuggingSlug; searchParams: Promise<{ path?: string | string[] }>
 }) {
   await connection()
-  const [problems, problem, params] = await Promise.all([getCatalog(), getProblem(slug), searchParams])
+  const [problems, problem, params] = await Promise.all([getCatalog(), getRequestProblem(slug), searchParams])
   if (problem === undefined || (problems && !problems.some(item => item.slug === slug))) notFound()
 
   const first = problems?.find(item => item.slug === marketDataDebuggingSlug)
@@ -35,7 +37,9 @@ export async function DebuggingIncidentPage({ slug, searchParams }: {
 
   return <>
     <Header learn />
-    <main>{problems && problem
+    <main>{problem === lockedProblem
+      ? <QuestionPaywall title={problems?.find(item => item.slug === slug)?.title ?? 'Market data debugging'} />
+      : problems && problem
       ? <MarketDataDebugging key={slug} slug={slug} title={problem.title} starter={problem.starter}
         reference={problem.reference} previous={previous} next={next} recoveryPlaylist={recoveryPlaylist} />
       : <BankNotice unavailable />}</main>

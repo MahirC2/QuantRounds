@@ -3,7 +3,9 @@ import { CodingAssessment } from '@/components/assessment'
 import { BankNotice } from '@/components/bank-notice'
 import { Header } from '@/components/catalog'
 import { assessmentProblem, assessmentSlugs } from '@/lib/assessment'
-import { getCatalog, getProblem } from '@/lib/problem-source'
+import { getCatalog, lockedProblem } from '@/lib/problem-source'
+import { getRequestProblem } from '@/lib/server-question-access'
+import { QuestionPaywall } from '@/components/question-paywall'
 import '../path.css'
 import '../../problems/[slug]/workspace.css'
 import './assessment.css'
@@ -18,17 +20,19 @@ export default async function AssessmentPage() {
   const [catalog, details] = await Promise.all([
     getCatalog(),
     Promise.all(assessmentSlugs.map(async slug => {
-      const problem = await getProblem(slug)
-      return problem ? assessmentProblem(problem, slug) : undefined
+      const problem = await getRequestProblem(slug)
+      return problem && problem !== lockedProblem ? assessmentProblem(problem, slug) : problem
     })),
   ])
-  const problems = details.filter(problem => problem && catalog?.some(item => item.slug === problem.slug))
-    .filter(problem => problem !== undefined)
+  const locked = details.includes(lockedProblem)
+  const problems = details.flatMap(problem => problem && problem !== lockedProblem &&
+    catalog?.some(item => item.slug === problem.slug) ? [problem] : [])
 
   return <>
     <Header learn />
     <main>
-      {problems.length === assessmentSlugs.length ? <CodingAssessment problems={problems} /> : <BankNotice unavailable />}
+      {locked ? <QuestionPaywall title={metadata.title} />
+        : problems.length === assessmentSlugs.length ? <CodingAssessment problems={problems} /> : <BankNotice unavailable />}
     </main>
   </>
 }

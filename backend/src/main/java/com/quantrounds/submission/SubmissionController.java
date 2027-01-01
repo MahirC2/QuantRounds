@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.UUID;
 
 import com.quantrounds.billing.BillingService;
+import com.quantrounds.billing.QuestionAccess;
 import com.quantrounds.problem.GradingPrograms;
 import com.quantrounds.submission.SubmissionQueue.Owner;
 import com.quantrounds.submission.SubmissionQueue.View;
@@ -35,14 +36,17 @@ class SubmissionController {
     private final GradingPrograms programs;
     private final Judge0Client judge;
     private final BillingService billing;
+    private final QuestionAccess access;
     private final boolean allowGuests;
 
     SubmissionController(SubmissionQueue queue, GradingPrograms programs, Judge0Client judge, BillingService billing,
+                         QuestionAccess access,
                          @Value("${SUBMISSIONS_ALLOW_GUESTS:false}") boolean allowGuests) {
         this.queue = queue;
         this.programs = programs;
         this.judge = judge;
         this.billing = billing;
+        this.access = access;
         this.allowGuests = allowGuests;
     }
 
@@ -74,10 +78,11 @@ class SubmissionController {
         if (source.getBytes(UTF_8).length > 32768) return error(413);
         if (source.isBlank() || source.indexOf('\0') >= 0 || slug.length() > 128
                 || !slug.matches("[a-z0-9]+(-[a-z0-9]+)*")) return error(400);
+        if (!access.canOpenDevelopment(slug, owner.accountId())) return error(programs.isPublished(slug) ? 402 : 404);
         GradingPrograms.Program program;
         try {
             boolean benchmark = GradingPrograms.BENCHMARK_SLUG.equals(slug) && judge.benchmarksEnabled()
-                    && billing.canBenchmark(owner.accountId());
+                    && billing.canAccessPro(owner.accountId());
             program = programs.create(slug, source, benchmark).orElse(null);
         } catch (IllegalStateException invalidSuite) {
             return error(503);

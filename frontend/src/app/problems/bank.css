@@ -149,6 +149,22 @@
   color: #79ddbd;
 }
 .bank-question-icon[data-track=trading] { background: #242a3d; color: #bac5ff; }
+.bank-access {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border: 1px solid #334451;
+  border-radius: 4px;
+  color: #b6c6d3;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.bank-access[data-tier="Free"] {
+  border-color: #2d554b;
+  color: #8ce6cc;
+}
 .bank-topic, .bank-track {
   display: inline-block;
   padding: 3px 7px;

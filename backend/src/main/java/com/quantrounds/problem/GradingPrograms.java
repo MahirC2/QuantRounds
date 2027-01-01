@@ -43,6 +43,10 @@ public class GradingPrograms {
         orderBookHarness = resources.getResource("classpath:benchmarks/order-book-v1.cpp").getContentAsString(UTF_8);
     }
 
+    public boolean isPublished(String slug) {
+        return bank.find(slug).isPresent();
+    }
+
     public Optional<Program> create(String slug, String source) {
         return create(slug, source, false);
     }

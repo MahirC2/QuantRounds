@@ -6,7 +6,7 @@ import { useBilling } from '@/lib/use-billing'
 export function BenchmarkPlanNote() {
   const { state } = useBilling()
   if (!state?.enabled) return null
-  if (!state.checkoutAvailable) return <p className="my-3 text-sm text-muted-foreground">
+  if (!state.benchmarksAvailable) return <p className="my-3 text-sm text-muted-foreground">
     Native benchmarks are disabled on this server. Correctness grading remains available.
   </p>
   if (state.pro) return null

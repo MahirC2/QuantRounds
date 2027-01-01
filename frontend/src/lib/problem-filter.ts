@@ -1,4 +1,5 @@
 import { companies, companyTags } from './company-tags'
+import { accessTiers, questionTier } from './question-access'
 import { questionNumber } from './question-number'
 import { difficulties, type ProblemSummary } from './problems'
 
@@ -11,6 +12,7 @@ export type Filters = {
   topic: string
   difficulty: string
   company: string
+  access: string
   status: string
   saved: boolean
   sort: string
@@ -45,6 +47,7 @@ export function readFilters(params: Pick<URLSearchParams, 'get'>, topics: string
     topic: choice('topic', topics),
     difficulty: choice('difficulty', difficulties),
     company: choice('company', companies),
+    access: choice('access', accessTiers),
     status: trading && params.get('status') === 'Practiced' ? '' : choice('status', statuses),
     saved: params.get('saved') === '1',
     sort: choice('sort', ['Difficulty', 'Title']),
@@ -73,6 +76,7 @@ export function filterProblems<T extends FilterableProblem>(problems: readonly T
     if (filters.track && filters.track !== track) return false
     if (filters.topic && filters.topic !== topic) return false
     if (filters.difficulty && filters.difficulty !== difficulty) return false
+    if (filters.access && filters.access !== questionTier(track, slug)) return false
     const tags = companyTags(slug)
     if (filters.company && !tags.some(tag => tag.company === filters.company)) return false
     if (filters.saved && !progress.saved.has(slug)) return false

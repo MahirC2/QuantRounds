@@ -76,7 +76,7 @@ export async function proxySubmission(request: Request) {
       method: request.method, headers: outgoing, body: JSON.stringify(submission),
       cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(10_000),
     })
-    if ([400, 401, 403, 404, 413, 429].includes(response.status)) return reject(response.status)
+    if ([400, 401, 402, 403, 404, 413, 429].includes(response.status)) return reject(response.status)
     if (response.status !== (create ? 202 : 200) || !response.headers.get('content-type')?.includes('application/json')) return reject(503)
     const view = submissionView(await response.json())
     if (!view || (submission ? view.slug !== submission.slug : view.id !== id)) return reject(503)
